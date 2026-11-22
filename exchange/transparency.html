@@ -134,6 +134,7 @@
   for (const t of C.tokens || []) tbl.appendChild(satir(`Token (${String(t.symbol).slice(0, 12)})`, adresHucre(t.address)));
   tbl.appendChild(satir("Liquidity lock", adresHucre(C.kilit)));
   tbl.appendChild(satir("Featured-token vote", adresHucre(C.oy)));
+  tbl.appendChild(satir("Launchpad", adresHucre(C.launchpad)));
 
   if (!C.factory || !RPC) { $("okuma-durum").textContent = "The exchange has not been deployed yet; on-chain values will appear here after deployment."; return; }
   try {
@@ -215,6 +216,12 @@
       const ok = new ethers.Contract(C.oy, ["function toplamKonan() view returns (uint256)", "function adaySayisi() view returns (uint256)"], p);
       const [b, tk, n] = await Promise.all([ag.balanceOf(C.oy), ok.toplamKonan(), ok.adaySayisi()]);
       tbl.appendChild(satir("AGI in the vote contract", `${Number(ethers.formatEther(tk)).toLocaleString("en-US")} AGI across ${n} candidates (voters can withdraw at any time; balance ${Number(ethers.formatEther(b)).toLocaleString("en-US")})`, b >= tk ? ["on-chain", "r-ok"] : ["check failed", "r-hata"]));
+    }
+    // Launchpad: yakılan AGI ve çıkarılan token sayısı
+    if (C.launchpad) {
+      const lf = new ethers.Contract(C.launchpad, ["function toplamYakilan() view returns (uint256)", "function tokenSayisi() view returns (uint256)", "function UCRET() view returns (uint256)"], p);
+      const [yk, ts, uc] = await Promise.all([lf.toplamYakilan(), lf.tokenSayisi(), lf.UCRET()]);
+      tbl.appendChild(satir("AGI burned by the launchpad", `${Number(ethers.formatEther(yk)).toLocaleString("en-US")} AGI from ${ts} launches (fee ${Number(ethers.formatEther(uc)).toLocaleString("en-US")} AGI each, sent to 0x…dEaD)`, ["on-chain", "r-ok"]));
     }
     // Kurucunun elindeki token payı: kilit havuzu korur ama kurucu satışını tek başına engellemez
     const ercO = (a) => new ethers.Contract(a, ["function totalSupply() view returns (uint256)", "function balanceOf(address) view returns (uint256)"], p);

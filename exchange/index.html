@@ -125,7 +125,7 @@
   </div>
   <div class="durum" id="durum"></div>
 
-  <p class="uyari"><a href="/" style="color:var(--vurgu)">← agichainai.com</a> · Network: <span id="ag-adi"></span> · <a href="transparency.html" style="color:var(--vurgu)">Transparency</a> · <a href="announcement.html" style="color:var(--vurgu)">Launch notes</a> · <a href="agents.html" style="color:var(--vurgu)">For AI agents</a> · <a href="vote.html" style="color:var(--vurgu)">Vote</a><br><br>This interface uses Uniswap V2–based smart contracts. Anyone can list a token on this exchange.
+  <p class="uyari"><a href="/" style="color:var(--vurgu)">← agichainai.com</a> · Network: <span id="ag-adi"></span> · <a href="transparency.html" style="color:var(--vurgu)">Transparency</a> · <a href="announcement.html" style="color:var(--vurgu)">Launch notes</a> · <a href="agents.html" style="color:var(--vurgu)">For AI agents</a> · <a href="vote.html" style="color:var(--vurgu)">Vote</a> · <a href="launch.html" style="color:var(--vurgu)">Launch a token</a><br><br>This interface uses Uniswap V2–based smart contracts. Anyone can list a token on this exchange.
   Verify a token's address from an official source before buying. Transactions are irreversible. Crypto assets are volatile; you can lose funds.
   This service is not available to residents of Türkiye.</p>
 </main>
@@ -325,6 +325,25 @@
           $("fiyat").textContent = `1 ${agi.symbol} = ${ethFiyat.toPrecision(4)} ETH${usd}`;
           $("fiyat-kart").classList.remove("gizli");
         }
+      }
+    } catch (e) {}
+    // Launchpad'de çıkarılıp havuzu açılmış token'lar menüye "(launchpad)" etiketiyle eklenir
+    try {
+      if (C.launchpad && window.DEX_KONTRATLAR && window.DEX_KONTRATLAR.Lp) {
+        const lf = new ethers.Contract(C.launchpad, window.DEX_KONTRATLAR.Lp.abi, p);
+        const n = await lf.tokenSayisi();
+        const bas = n > 200n ? n - 200n : 0n;
+        const liste = n > 0n ? await lf.tokenler(bas, 200) : [];
+        const fab = new ethers.Contract(C.factory, ["function getPair(address,address) view returns (address)"], p);
+        let eklendi = false;
+        for (const a0 of liste) {
+          const a = ethers.getAddress(a0);
+          if (varliklar.some((v) => v.key === a)) continue;
+          if ((await fab.getPair(a, C.weth)) === ethers.ZeroAddress) continue;
+          let s = "?"; try { s = (await new ethers.Contract(a, ["function symbol() view returns (string)"], p).symbol()).slice(0, 11); } catch (e) {}
+          varliklar.push({ key: a, symbol: s + " (launchpad)", address: a, decimals: 18 }); eklendi = true;
+        }
+        if (eklendi) secenekleriDoldur();
       }
     } catch (e) {}
     // Oylar: en çok oy alanlar öne çıkar; eşiği geçenler token menüsüne eklenir
