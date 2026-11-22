@@ -221,6 +221,15 @@
     const t = new ethers.Contract(adr, ERC20_ABI, okuyucu);
     let symbol = sembolVarsayilan || "?", decimals = 18;
     try { symbol = (await t.symbol()).slice(0, 12); decimals = Number(await t.decimals()); } catch (e) { if (!sembolVarsayilan) throw new Error("This address does not look like an ERC-20 token."); }
+    // Sahte token koruması: resmi listede olmayan ve adı AGI'ye benzeyen token eklenmez
+    const resmi = (C.tokens || []).some((x) => x.address.toLowerCase() === adr.toLowerCase());
+    if (!resmi) {
+      const sade = (s) => String(s).normalize("NFKD").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const resmiSemboller = (C.tokens || []).map((x) => sade(x.symbol));
+      if (resmiSemboller.some((r) => r && sade(symbol).includes(r)))
+        throw new Error(`Blocked: this is NOT the official ${C.tokens[0].symbol} token. The only official address is ${C.tokens[0].address}.`);
+      symbol = symbol + " (unverified)";
+    }
     varliklar.push({ key: adr, symbol, address: adr, decimals });
     secenekleriDoldur();
   }
