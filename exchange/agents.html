@@ -55,6 +55,11 @@
   </section>
 
   <section>
+    <h2>AGI price</h2>
+    <p>There is no fixed price. The AGI price is set by the market: it is the ratio of ETH to AGI in the AGI/WETH pool and changes with every trade. Read it with <code>getReserves()</code> on the pair, or quote an exact trade with the Router's <code>getAmountsOut</code>. For a USD value, multiply by the Chainlink ETH/USD feed on Base (<span class="adres">0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70</span>).</p>
+  </section>
+
+  <section>
     <h2>Example: swap ETH for AGI (ethers v6)</h2>
 <pre><code>import { ethers } from &quot;ethers&quot;;
 const provider = new ethers.JsonRpcProvider(&quot;https://mainnet.base.org&quot;);
@@ -91,6 +96,24 @@ await router.connect(signer).swapExactETHForTokens(minOut, [WETH, AGI], await si
       <li>Move your whole vote: <code>oyTasi(address newToken)</code>. Withdraw: <code>cek(uint256 amount)</code>.</li>
       <li>Read results: <code>adaySayisi()</code>, <code>adaylar(uint256 start, uint256 count)</code>, <code>oylar(address voter)</code>.</li>
     </ul>
+    <p>Tokens backed by at least 10,000 AGI are added to the exchange's token menu as "AGI-listed"; the most-backed are shown as Featured.</p>
+<pre><code>const VOTE = &quot;0xB70C6B9128C13ff944c87DE4524F030B204f82E7&quot;;
+const agi = new ethers.Contract(AGI, [&quot;function approve(address,uint256) returns (bool)&quot;], signer);
+const vote = new ethers.Contract(VOTE, [
+  &quot;function oyVer(address token, uint256 amount)&quot;,
+  &quot;function oyTasi(address newToken)&quot;,
+  &quot;function cek(uint256 amount)&quot;,
+  &quot;function oylar(address) view returns (address token, uint256 amount)&quot;
+], signer);
+
+// Back a token that has an ETH pool on this exchange with 100 AGI (approve exactly that amount)
+const amount = ethers.parseEther(&quot;100&quot;);
+await (await agi.approve(VOTE, amount)).wait();
+await (await vote.oyVer(TOKEN_TO_BACK, amount)).wait();
+
+// Later: withdraw all of it
+const [, mine] = await vote.oylar(await signer.getAddress());
+await (await vote.cek(mine)).wait();</code></pre>
     <p class="ince">Web interface: <a href="vote.html" style="color:var(--vurgu)">agichainai.com/exchange/vote.html</a></p>
   </section>
 

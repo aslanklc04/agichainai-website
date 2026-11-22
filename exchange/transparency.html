@@ -159,7 +159,15 @@
         const [rT, rE] = t0.toLowerCase() === t.address.toLowerCase() ? [r0, r1] : [r1, r0];
         tbl.appendChild(satir(`${ad}/ETH pool`, adresHucre(cift), ["on-chain", "r-ok"]));
         tbl.appendChild(satir(`${ad}/ETH pool reserves`, `${ethers.formatEther(rE)} ETH + ${Number(ethers.formatEther(rT)).toLocaleString("en-US")} ${ad}`, ["on-chain", "r-ok"]));
-        if (rT > 0n) tbl.appendChild(satir(`${ad} pool price`, `1 ${ad} = ${(Number(rE) / Number(rT)).toPrecision(4)} ETH (changes with every trade)`, ["on-chain", "r-ok"]));
+        if (rT > 0n) {
+          let usd = "";
+          if (C.ethUsdFeed) try {
+            const f = new ethers.Contract(C.ethUsdFeed, ["function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)", "function decimals() view returns (uint8)"], p);
+            const [[, cevap, , guncel], ond] = await Promise.all([f.latestRoundData(), f.decimals()]);
+            if (cevap > 0n && Date.now() / 1000 - Number(guncel) < 86400) usd = ` ≈ $${((Number(rE) / Number(rT)) * Number(cevap) / 10 ** Number(ond)).toPrecision(3)}`;
+          } catch (e) {}
+          tbl.appendChild(satir(`${ad} pool price`, `1 ${ad} = ${(Number(rE) / Number(rT)).toPrecision(4)} ETH${usd} (set by the market; changes with every trade)`, ["on-chain", "r-ok"]));
+        }
       }
     }
     // Kilitler (bağımsız inceleme F-05): her varlık için aktif kilit, süresi dolmuş ama çekilmemiş

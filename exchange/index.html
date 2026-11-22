@@ -61,10 +61,14 @@
       <li>Tap "Connect wallet" and use the <b>Swap</b> tab to trade ETH ↔ AGI.</li>
     </ol>
   </section>
+  <section class="kart gizli" id="fiyat-kart">
+    <b>AGI price</b> <span id="fiyat" style="font-size:14px"></span>
+    <div style="font-size:11px;opacity:.7;margin-top:4px">Set by the market: the AGI/ETH pool ratio, read live from Base. It changes with every trade. USD via the Chainlink ETH/USD feed.</div>
+  </section>
   <section class="kart gizli" id="one-cikan">
     <b>Featured by AGI holders</b> <a href="vote.html" style="color:var(--vurgu);font-size:13px">· vote</a>
     <div id="one-cikan-liste" style="font-size:13px;margin-top:6px"></div>
-    <div style="font-size:11px;opacity:.7;margin-top:6px">Ranked by AGI votes. A vote is not an endorsement; verify addresses yourself.</div>
+    <div style="font-size:11px;opacity:.7;margin-top:6px">Ranked by AGI votes. Tokens backed by at least <span id="esik-yazi">10,000</span> AGI are added to the token menu as "AGI-listed". A vote is not an endorsement; verify addresses yourself.</div>
   </section>
   <div class="sekmeler">
     <button data-sekme="takas" class="aktif">Swap</button>
@@ -292,30 +296,67 @@
   }
 
 
-  // Öne çıkanlar: oylama sözleşmesinden canlı okunur (cüzdan gerekmez)
+  // Canlı veriler (cüzdan gerekmez): AGI fiyatı, öne çıkanlar ve AGI oyuyla listelenen token'lar
   (async () => {
+    const RPC = C.rpc || { 8453: "https://mainnet.base.org", 84532: "https://sepolia.base.org" }[C.chainId];
+    if (!RPC) return;
+    const p = new ethers.JsonRpcProvider(RPC, Number(C.chainId), { staticNetwork: true });
+    const sade = (s) => String(s).normalize("NFKD").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const resmi = (a) => (C.tokens || []).some((x) => x.address.toLowerCase() === a.toLowerCase());
+    // Fiyat: havuz oranı (piyasa belirler) + Chainlink ETH/USD
     try {
-      const RPC = C.rpc || { 8453: "https://mainnet.base.org", 84532: "https://sepolia.base.org" }[C.chainId];
-      if (!C.oy || !RPC || !window.DEX_KONTRATLAR || !window.DEX_KONTRATLAR.Oy) return;
-      const p = new ethers.JsonRpcProvider(RPC, Number(C.chainId), { staticNetwork: true });
+      const agi = C.tokens && C.tokens[0];
+      const fab = new ethers.Contract(C.factory, ["function getPair(address,address) view returns (address)"], p);
+      const cift = await fab.getPair(agi.address, C.weth);
+      if (cift !== ethers.ZeroAddress) {
+        const pc = new ethers.Contract(cift, ["function getReserves() view returns (uint112,uint112,uint32)", "function token0() view returns (address)"], p);
+        const [[r0, r1], t0] = await Promise.all([pc.getReserves(), pc.token0()]);
+        const [rT, rE] = t0.toLowerCase() === agi.address.toLowerCase() ? [r0, r1] : [r1, r0];
+        if (rT > 0n) {
+          const ethFiyat = Number(rE) / Number(rT);
+          let usd = "";
+          if (C.ethUsdFeed) {
+            try {
+              const f = new ethers.Contract(C.ethUsdFeed, ["function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)", "function decimals() view returns (uint8)"], p);
+              const [[, cevap, , guncel], ond] = await Promise.all([f.latestRoundData(), f.decimals()]);
+              if (cevap > 0n && Date.now() / 1000 - Number(guncel) < 86400) usd = ` ≈ $${(ethFiyat * Number(cevap) / 10 ** Number(ond)).toPrecision(3)}`;
+            } catch (e) {}
+          }
+          $("fiyat").textContent = `1 ${agi.symbol} = ${ethFiyat.toPrecision(4)} ETH${usd}`;
+          $("fiyat-kart").classList.remove("gizli");
+        }
+      }
+    } catch (e) {}
+    // Oylar: en çok oy alanlar öne çıkar; eşiği geçenler token menüsüne eklenir
+    try {
+      if (!C.oy || !window.DEX_KONTRATLAR || !window.DEX_KONTRATLAR.Oy) return;
+      const esik = ethers.parseEther(String(C.listeEsigi || "10000"));
+      $("esik-yazi").textContent = Number(C.listeEsigi || 10000).toLocaleString("en-US");
       const kc = new ethers.Contract(C.oy, window.DEX_KONTRATLAR.Oy.abi, p);
       const n = Math.min(Number(await kc.adaySayisi()), 200);
       if (!n) return;
       const [l, o] = await kc.adaylar(0, n);
-      const sade = (s) => String(s).normalize("NFKD").toUpperCase().replace(/[^A-Z0-9]/g, "");
-      const resmi = (a) => (C.tokens || []).some((x) => x.address.toLowerCase() === a.toLowerCase());
-      const satirlar = [];
-      for (const i of [...l.keys()].filter((i) => o[i] > 0n).sort((x, y) => (o[y] > o[x] ? 1 : o[y] < o[x] ? -1 : 0))) {
-        let s = "?"; try { s = (await new ethers.Contract(l[i], ["function symbol() view returns (string)"], p).symbol()).slice(0, 12); } catch (e) {}
-        if (!resmi(l[i]) && (C.tokens || []).some((x) => sade(s).includes(sade(x.symbol)))) continue;
-        const d = document.createElement("div");
-        d.textContent = `${satirlar.length + 1}. ${s}${resmi(l[i]) ? " (official)" : " (unverified)"} — ${Number(ethers.formatEther(o[i])).toLocaleString("en-US", { maximumFractionDigits: 0 })} AGI · ${l[i].slice(0, 6)}…${l[i].slice(-4)}`;
-        satirlar.push(d); if (satirlar.length >= 5) break;
+      const sirali = [...l.keys()].filter((i) => o[i] > 0n).sort((x, y) => (o[y] > o[x] ? 1 : o[y] < o[x] ? -1 : 0));
+      const satirlar = []; let eklendi = false;
+      for (const i of sirali) {
+        const tk = new ethers.Contract(l[i], ["function symbol() view returns (string)", "function decimals() view returns (uint8)"], p);
+        let s = "?", d = 18; try { s = (await tk.symbol()).slice(0, 12); d = Number(await tk.decimals()); } catch (e) {}
+        if (!resmi(l[i]) && (C.tokens || []).some((x) => sade(s).includes(sade(x.symbol)))) continue; // AGI taklidi
+        if (satirlar.length < 5) {
+          const div = document.createElement("div");
+          div.textContent = `${satirlar.length + 1}. ${s}${resmi(l[i]) ? " (official)" : o[i] >= esik ? " (AGI-listed)" : " (unverified)"} — ${Number(ethers.formatEther(o[i])).toLocaleString("en-US", { maximumFractionDigits: 0 })} AGI · ${l[i].slice(0, 6)}…${l[i].slice(-4)}`;
+          satirlar.push(div);
+        }
+        if (o[i] >= esik && !resmi(l[i])) {
+          const a = ethers.getAddress(l[i]);
+          if (!varliklar.some((v) => v.key === a)) { varliklar.push({ key: a, symbol: s + " (AGI-listed)", address: a, decimals: d }); eklendi = true; }
+        }
       }
-      if (!satirlar.length) return;
-      $("one-cikan-liste").replaceChildren(...satirlar); $("one-cikan").classList.remove("gizli");
+      if (eklendi) secenekleriDoldur();
+      if (satirlar.length) { $("one-cikan-liste").replaceChildren(...satirlar); $("one-cikan").classList.remove("gizli"); }
     } catch (e) {}
   })();
+
   // ---------- Takas ----------
   // Her hesaplamaya sıra numarası verilir; sadece en son başlatılan sonuç ekrana yazılır.
   let tSira = 0, eSira = 0, cSira = 0;

@@ -22,10 +22,15 @@ The only official AGI token is the address above. Treat any other token named AG
 - Always set `amountOutMin` from a fresh quote with a slippage limit, and use a short deadline. Pools are small and prices move a lot per trade.
 - Fees: 0.30% per swap (0.25% to liquidity providers, 0.05% to the platform fee address). No deposit, withdrawal or listing fees.
 
+## AGI price
+
+There is no fixed price. The AGI price is set by the market as the ETH/AGI ratio in the AGI/WETH pair (`getReserves()`), and it changes with every trade. Quote exact trades with the Router's `getAmountsOut`. USD value: multiply by the Chainlink ETH/USD feed on Base, 0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70.
+
 ## Voting with AGI
 
 - Approve the vote contract for the exact AGI amount, then call `oyVer(address token, uint256 amount)` (minimum 1 AGI). The token must have an ETH pool on this exchange.
 - `oyTasi(address newToken)` moves your whole vote; `cek(uint256 amount)` withdraws AGI at any time.
+- Tokens backed by at least 10,000 AGI are added to the exchange token menu as "AGI-listed".
 - Results: `adaySayisi()`, `adaylar(uint256 start, uint256 count)`, `oylar(address voter)`. The most-backed tokens are shown as Featured on the exchange.
 
 ## Pages
