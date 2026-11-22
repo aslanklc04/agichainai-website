@@ -1,10 +1,13 @@
-// AGIChainAI Exchange — Base mainnet. Filled in after deployment.
+// AGIChainAI Exchange — Base mainnet. Deployed 22 Nov 2026 from the operator wallet.
 window.DEX_CONFIG = {
   "chainId": 8453,
   "weth": "0x4200000000000000000000000000000000000006",
-  "factory": null,
-  "router": null,
+  "factory": "0xCD7B0C7EA761565CA5A2444bf1cCcd29A126F824",
+  "router": "0x51847Dc7F3E075143751D93dd66E4322FB4BccbD",
   "isletmeci": "0x0F3A5d0f1977c2b3863a6903eD18568C55700426",
-  "platformUcreti": false,
-  "tokens": []
+  "platformUcreti": true,
+  "kilit": null,
+  "tokens": [
+    { "address": "0x77c444d787400be0DCE69626ef1234ce7E0CEE80", "symbol": "AGI" }
+  ]
 };
