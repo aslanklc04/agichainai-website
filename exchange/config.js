@@ -6,7 +6,7 @@ window.DEX_CONFIG = {
   "router": "0x51847Dc7F3E075143751D93dd66E4322FB4BccbD",
   "isletmeci": "0x0F3A5d0f1977c2b3863a6903eD18568C55700426",
   "platformUcreti": true,
-  "kilit": null,
+  "kilit": "0x3F6b4d102aFb926cb19Db347D8fE6E6a79eC0E7D",
   "tokens": [
     { "address": "0x77c444d787400be0DCE69626ef1234ce7E0CEE80", "symbol": "AGI" }
   ]
