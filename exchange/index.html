@@ -284,7 +284,7 @@
     const sira = ++tSira;
     $("t-cikti").value = ""; $("t-bilgi").textContent = ""; $("t-btn").disabled = true;
     const from = bul($("t-from").value), to = bul($("t-to").value);
-    const m = $("t-miktar").value.trim();
+    const m = sayiCoz($("t-miktar").value);
     if (!router || !m || from.key === to.key || !(parseFloat(m) > 0)) return null;
     try {
       const giris = ethers.parseUnits(m, from.decimals);
@@ -338,7 +338,7 @@
     if (a.key === b.key) { $("e-bilgi").textContent = "Select two different assets."; return; }
     const h = await havuz(a, b);
     if (sira !== eSira) return;
-    const m1 = $("e-m1").value.trim();
+    const m1 = sayiCoz($("e-m1").value);
     if (h && h.rA > 0n && m1 && parseFloat(m1) > 0) {
       const x = ethers.parseUnits(m1, a.decimals);
       $("e-m2").value = ethers.formatUnits((x * h.rB) / h.rA, b.decimals);
@@ -349,12 +349,33 @@
     $("e-btn").disabled = !($("e-m1").value && $("e-m2").value);
   }
 
+  // Kullanıcı girişini sayıya çevirir: "0,01", "1.000.000", "1 000 000" ve "1,000,000" kabul edilir.
+  function sayiCoz(s) {
+    s = String(s || "").replace(/[\s_\u00a0']/g, "");
+    if (!s) return "";
+    const v = s.indexOf(","), n = s.indexOf(".");
+    if (v >= 0 && n >= 0) {
+      const ondalik = s.lastIndexOf(",") > s.lastIndexOf(".") ? "," : ".";
+      const binlik = ondalik === "," ? "." : ",";
+      s = s.split(binlik).join("").replace(ondalik, ".");
+    } else if (v >= 0 || n >= 0) {
+      const ayr = v >= 0 ? "," : ".";
+      const parca = s.split(ayr);
+      if (parca.length > 2 && parca.slice(1).every(p => /^\d{3}$/.test(p))) s = parca.join("");
+      else if (parca.length === 2) s = parca[0] + "." + parca[1];
+      else s = "!";
+    }
+    return /^\d*\.?\d*$/.test(s) && s !== "." ? s : "!";
+  }
+
   async function likiditeEkle() {
     const a = bul($("e-a").value), b = bul($("e-b").value);
     $("e-btn").disabled = true;
     try {
-      const xa = ethers.parseUnits($("e-m1").value.trim(), a.decimals);
-      const xb = ethers.parseUnits($("e-m2").value.trim(), b.decimals);
+      const sa = sayiCoz($("e-m1").value), sb = sayiCoz($("e-m2").value);
+      if (sa === "!" || sb === "!" || !sa || !sb) throw new Error("Enter amounts as plain numbers, e.g. 0.01 and 1000000.");
+      const xa = ethers.parseUnits(sa, a.decimals);
+      const xb = ethers.parseUnits(sb, b.decimals);
       const bp = kayma();
       let tx;
       if (a.key === ETH || b.key === ETH) {
