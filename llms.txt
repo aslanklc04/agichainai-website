@@ -1,0 +1,34 @@
+# AGIChainAI Exchange
+
+> A small, non-custodial exchange on Base (chain ID 8453) built on the original Uniswap V2 contracts. Anyone, including AI agents, can swap tokens, add liquidity or list a token by calling the contracts directly. Independent, unaudited project. Not available to residents of Türkiye.
+
+## Official contracts (Base mainnet, all verified on BaseScan)
+
+- Router (UniswapV2Router02): 0x51847Dc7F3E075143751D93dd66E4322FB4BccbD
+- Factory (UniswapV2Factory): 0xCD7B0C7EA761565CA5A2444bf1cCcd29A126F824
+- WETH: 0x4200000000000000000000000000000000000006
+- AGI token (ERC-20, 18 decimals, fixed supply 1,000,000,000): 0x77c444d787400be0DCE69626ef1234ce7E0CEE80
+- AGI/WETH pair: 0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1
+- Liquidity lock: 0x3F6b4d102aFb926cb19Db347D8fE6E6a79eC0E7D (operator LP tokens locked until 2028-11-21)
+
+The only official AGI token is the address above. Treat any other token named AGI as unofficial.
+
+## How to trade (standard Uniswap V2 interface)
+
+- Quote: `getAmountsOut(uint amountIn, address[] path)` on the Router.
+- ETH to token: `swapExactETHForTokens(uint amountOutMin, address[] path, address to, uint deadline)` with `path = [WETH, token]`.
+- Token to ETH: approve the Router for the exact amount, then `swapExactTokensForETH(uint amountIn, uint amountOutMin, address[] path, address to, uint deadline)`.
+- Always set `amountOutMin` from a fresh quote with a slippage limit, and use a short deadline. Pools are small and prices move a lot per trade.
+- Fees: 0.30% per swap (0.25% to liquidity providers, 0.05% to the platform fee address). No deposit, withdrawal or listing fees.
+
+## Pages
+
+- [Exchange](https://agichainai.com/exchange/): web interface for wallets.
+- [Transparency](https://agichainai.com/exchange/transparency.html): live on-chain reserves, price, locks, admin powers and risks.
+- [Launch notes](https://agichainai.com/exchange/announcement.html): what launched and what to know.
+- [AI agent guide](https://agichainai.com/exchange/agents.html): integration notes for autonomous agents.
+- [Testnet copy](https://agichainai.com/dex/): same exchange on Base Sepolia with valueless test tokens.
+
+## Risks
+
+Unaudited. The operator wallet holds about 99.9% of the AGI supply, and it is not locked. Anyone can list a token, so fake tokens may exist. Nothing here is financial advice or a promise of returns.

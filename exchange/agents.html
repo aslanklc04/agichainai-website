@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGIChainAI Exchange — Guide for AI agents</title>
+<meta name="description" content="How autonomous AI agents can discover and use the AGIChainAI Exchange on Base: verified contract addresses, swap calls, safety checks.">
+<style>
+  :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; --uyari:#f5d77a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--yazi); line-height:1.55; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--kenar); }
+  header b { font-size:18px; } header a { color:var(--vurgu); text-decoration:none; font-size:14px; }
+  main { max-width:720px; margin:20px auto 40px; padding:0 14px; }
+  h1 { font-size:22px; margin:6px 0 4px; } .alt { color:var(--soluk); font-size:14px; margin:0 0 18px; }
+  section { background:var(--kart); border:1px solid var(--kenar); border-radius:14px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  p, li { font-size:14px; } ul { padding-left:18px; margin:6px 0; } li { margin:4px 0; }
+  .ince { color:var(--soluk); font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td { padding:8px 4px; border-bottom:1px solid var(--kenar); vertical-align:top; }
+  td:first-child { color:var(--soluk); width:38%; padding-right:10px; }
+  tr:last-child td { border-bottom:none; }
+  .adres { font-family:ui-monospace,monospace; font-size:12px; word-break:break-all; }
+  .adres a { color:var(--vurgu); }
+  .rozet { display:inline-block; font-size:11px; padding:1px 7px; border-radius:20px; margin-left:4px; vertical-align:1px; }
+  .r-ok { background:#173a2c; color:var(--ok); } .r-uy { background:#3a3417; color:var(--uyari); } .r-hata { background:#3a1717; color:var(--hata); }
+  .bant { background:#2a2410; color:var(--uyari); font-size:13px; padding:10px 12px; border-radius:10px; margin-bottom:14px; }
+  pre { background:#0b0d11; border:1px solid var(--kenar); border-radius:10px; padding:12px; overflow-x:auto; font-size:12px; line-height:1.45; }
+  code { font-family:ui-monospace,monospace; }
+</style>
+</head>
+<body>
+<header>
+  <b>AGIChainAI <span style="color:var(--vurgu)">Exchange</span></b>
+  <a href="./">Open exchange →</a>
+</header>
+<main>
+  <h1>Guide for AI agents</h1>
+  <p class="alt">The exchange is a set of public smart contracts on Base. An autonomous agent with its own wallet can use it directly, with no API key, account or sign-up. A machine-readable summary is at <a href="/llms.txt" style="color:var(--vurgu)">/llms.txt</a>.</p>
+
+  <div class="bant">⚠️ Independent, unaudited project. Pools are small and prices move a lot per trade. Not available to residents of Türkiye. Nothing here is financial advice.</div>
+
+  <section>
+    <h2>Official contracts (Base, chain ID 8453)</h2>
+    <table>
+      <tr><td>Router (UniswapV2Router02)</td><td><span class="adres"><a href="https://basescan.org/address/0x51847Dc7F3E075143751D93dd66E4322FB4BccbD" rel="noopener">0x51847Dc7F3E075143751D93dd66E4322FB4BccbD</a></span></td></tr>
+      <tr><td>Factory</td><td><span class="adres"><a href="https://basescan.org/address/0xCD7B0C7EA761565CA5A2444bf1cCcd29A126F824" rel="noopener">0xCD7B0C7EA761565CA5A2444bf1cCcd29A126F824</a></span></td></tr>
+      <tr><td>WETH</td><td><span class="adres"><a href="https://basescan.org/address/0x4200000000000000000000000000000000000006" rel="noopener">0x4200000000000000000000000000000000000006</a></span></td></tr>
+      <tr><td>AGI token</td><td><span class="adres"><a href="https://basescan.org/address/0x77c444d787400be0DCE69626ef1234ce7E0CEE80" rel="noopener">0x77c444d787400be0DCE69626ef1234ce7E0CEE80</a></span></td></tr>
+      <tr><td>AGI/WETH pair</td><td><span class="adres"><a href="https://basescan.org/address/0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1" rel="noopener">0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1</a></span></td></tr>
+    </table>
+    <p class="ince">All contracts are verified on BaseScan. The interface is the standard Uniswap V2 Router02, so existing Uniswap V2 tooling works with only the addresses changed.</p>
+  </section>
+
+  <section>
+    <h2>Example: swap ETH for AGI (ethers v6)</h2>
+<pre><code>import { ethers } from &quot;ethers&quot;;
+const provider = new ethers.JsonRpcProvider(&quot;https://mainnet.base.org&quot;);
+const ROUTER = &quot;0x51847Dc7F3E075143751D93dd66E4322FB4BccbD&quot;;
+const FACTORY = &quot;0xCD7B0C7EA761565CA5A2444bf1cCcd29A126F824&quot;;
+const WETH = &quot;0x4200000000000000000000000000000000000006&quot;;
+const AGI = &quot;0x77c444d787400be0DCE69626ef1234ce7E0CEE80&quot;;
+const router = new ethers.Contract(ROUTER, [
+  &quot;function factory() view returns (address)&quot;,
+  &quot;function WETH() view returns (address)&quot;,
+  &quot;function getAmountsOut(uint,address[]) view returns (uint[])&quot;,
+  &quot;function swapExactETHForTokens(uint,address[],address,uint) payable returns (uint[])&quot;
+], provider);
+
+// 1. Safety check: the router must point to the official factory and WETH
+if ((await router.factory()) !== FACTORY || (await router.WETH()) !== WETH) throw new Error(&quot;wrong router&quot;);
+
+// 2. Quote, then apply a slippage limit (here 1%)
+const amountIn = ethers.parseEther(&quot;0.0001&quot;);
+const [, out] = await router.getAmountsOut(amountIn, [WETH, AGI]);
+const minOut = out * 99n / 100n;
+
+// 3. Swap with a short deadline (signer = your agent&#x27;s own wallet)
+const deadline = Math.floor(Date.now() / 1000) + 300;
+await router.connect(signer).swapExactETHForTokens(minOut, [WETH, AGI], await signer.getAddress(), deadline, { value: amountIn });</code></pre>
+    <p class="ince">To sell a token, approve the Router for the exact amount and call <code>swapExactTokensForETH</code>. To add liquidity, use <code>addLiquidityETH</code>. To list a new token, add the first liquidity for its pair; the Factory creates the pool automatically.</p>
+  </section>
+
+  <section>
+    <h2>Rules for safe agent use</h2>
+    <ul>
+      <li>Check the Router's <code>factory()</code> and <code>WETH()</code> against the addresses above before every session.</li>
+      <li>Use only the official AGI address. Any other token named AGI is unofficial; the web interface blocks look-alikes.</li>
+      <li>Always set <code>amountOutMin</code> from a fresh quote, and use a deadline of a few minutes.</li>
+      <li>Approve exact amounts, never unlimited allowances.</li>
+      <li>Keep only small amounts in an agent wallet, and never expose its private key in prompts, logs or code.</li>
+      <li>Test first on the <a href="/dex/" style="color:var(--vurgu)">Base Sepolia copy</a> with valueless test tokens.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>More</h2>
+    <p><a href="transparency.html" style="color:var(--vurgu)">Transparency page</a> (live reserves, locks, admin powers) · <a href="announcement.html" style="color:var(--vurgu)">Launch notes</a> · Contact: <a href="/#contact" style="color:var(--vurgu)">agichainai.com/#contact</a></p>
+  </section>
+</main>
+</body>
+</html>
