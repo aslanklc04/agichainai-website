@@ -146,6 +146,21 @@
     tbl.appendChild(satir("Pools created", ciftler.toString(), ["on-chain", "r-ok"]));
     const dogru = rf.toLowerCase() === C.factory.toLowerCase() && rw.toLowerCase() === C.weth.toLowerCase();
     tbl.appendChild(satir("Router wiring", dogru ? "Router points to this Factory and WETH" : "MISMATCH — do not use", dogru ? ["on-chain", "r-ok"] : ["check failed", "r-hata"]));
+    // Havuz rezervleri ve fiyat: zincirden canlı okunur
+    {
+      const fp0 = new ethers.Contract(C.factory, ["function getPair(address,address) view returns (address)"], p);
+      for (const t of C.tokens || []) {
+        const cift = await fp0.getPair(t.address, C.weth);
+        const ad = String(t.symbol).slice(0, 12);
+        if (cift === ethers.ZeroAddress) { tbl.appendChild(satir(`${ad}/ETH pool`, "not created yet")); continue; }
+        const pc = new ethers.Contract(cift, ["function getReserves() view returns (uint112,uint112,uint32)", "function token0() view returns (address)"], p);
+        const [[r0, r1], t0] = await Promise.all([pc.getReserves(), pc.token0()]);
+        const [rT, rE] = t0.toLowerCase() === t.address.toLowerCase() ? [r0, r1] : [r1, r0];
+        tbl.appendChild(satir(`${ad}/ETH pool`, adresHucre(cift), ["on-chain", "r-ok"]));
+        tbl.appendChild(satir(`${ad}/ETH pool reserves`, `${ethers.formatEther(rE)} ETH + ${Number(ethers.formatEther(rT)).toLocaleString("en-US")} ${ad}`, ["on-chain", "r-ok"]));
+        if (rT > 0n) tbl.appendChild(satir(`${ad} pool price`, `1 ${ad} = ${(Number(rE) / Number(rT)).toPrecision(4)} ETH (changes with every trade)`, ["on-chain", "r-ok"]));
+      }
+    }
     // Kilitler (bağımsız inceleme F-05): her varlık için aktif kilit, süresi dolmuş ama çekilmemiş
     // miktar ve sözleşmenin GERÇEK bakiyesi ayrı gösterilir. "Tamamı kilitli" iddiası yapılmaz.
     if (C.kilit) {
@@ -184,12 +199,13 @@
         if (dolmus > 0n) tbl.appendChild(satir(v.ad + " — unlocked, not withdrawn", `${yuzde(dolmus)} (can be withdrawn at any time)`, ["on-chain", "r-hata"]));
         tbl.appendChild(satir(v.ad + " — held by lock contract", ethers.formatEther(bakiye), ["on-chain", "r-ok"]));
       }
-      // Kurucunun elindeki token payı: kilit havuzu korur ama kurucu satışını tek başına engellemez
-      if (C.isletmeci) for (const t of C.tokens || []) {
-        const [arz, b] = await Promise.all([erc(t.address).totalSupply(), erc(t.address).balanceOf(C.isletmeci)]);
+    }
+    // Kurucunun elindeki token payı: kilit havuzu korur ama kurucu satışını tek başına engellemez
+    const ercO = (a) => new ethers.Contract(a, ["function totalSupply() view returns (uint256)", "function balanceOf(address) view returns (uint256)"], p);
+    if (C.isletmeci) for (const t of C.tokens || []) {
+        const [arz, b] = await Promise.all([ercO(t.address).totalSupply(), ercO(t.address).balanceOf(C.isletmeci)]);
         tbl.appendChild(satir(`${String(t.symbol).slice(0, 12)} held by the operator wallet (unlocked)`, arz > 0n ? (Number((b * 10000n) / arz) / 100) + "% of supply" : "—", ["on-chain", "r-ok"]));
       }
-    }
     if (sifir) $("ucret-dagilim").textContent = "The platform fee is currently off, so the full 0.30% goes to liquidity providers.";
     $("okuma-durum").textContent = "Read live from " + AG + " just now.";
   } catch (e) {
