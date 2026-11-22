@@ -61,6 +61,11 @@
       <li>Tap "Connect wallet" and use the <b>Swap</b> tab to trade ETH ↔ AGI.</li>
     </ol>
   </section>
+  <section class="kart gizli" id="one-cikan">
+    <b>Featured by AGI holders</b> <a href="vote.html" style="color:var(--vurgu);font-size:13px">· vote</a>
+    <div id="one-cikan-liste" style="font-size:13px;margin-top:6px"></div>
+    <div style="font-size:11px;opacity:.7;margin-top:6px">Ranked by AGI votes. A vote is not an endorsement; verify addresses yourself.</div>
+  </section>
   <div class="sekmeler">
     <button data-sekme="takas" class="aktif">Swap</button>
     <button data-sekme="ekle">Add liquidity</button>
@@ -116,12 +121,13 @@
   </div>
   <div class="durum" id="durum"></div>
 
-  <p class="uyari"><a href="/" style="color:var(--vurgu)">← agichainai.com</a> · Network: <span id="ag-adi"></span> · <a href="transparency.html" style="color:var(--vurgu)">Transparency</a> · <a href="announcement.html" style="color:var(--vurgu)">Launch notes</a> · <a href="agents.html" style="color:var(--vurgu)">For AI agents</a><br><br>This interface uses Uniswap V2–based smart contracts. Anyone can list a token on this exchange.
+  <p class="uyari"><a href="/" style="color:var(--vurgu)">← agichainai.com</a> · Network: <span id="ag-adi"></span> · <a href="transparency.html" style="color:var(--vurgu)">Transparency</a> · <a href="announcement.html" style="color:var(--vurgu)">Launch notes</a> · <a href="agents.html" style="color:var(--vurgu)">For AI agents</a> · <a href="vote.html" style="color:var(--vurgu)">Vote</a><br><br>This interface uses Uniswap V2–based smart contracts. Anyone can list a token on this exchange.
   Verify a token's address from an official source before buying. Transactions are irreversible. Crypto assets are volatile; you can lose funds.
   This service is not available to residents of Türkiye.</p>
 </main>
 
 <script src="ethers.umd.min.js"></script>
+<script src="kontratlar.js"></script>
 <script>/* always load the latest config (bypass cache) */ document.write('<script src="config.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
 (() => {
@@ -285,6 +291,31 @@
     if (window.ethereum.on) { window.ethereum.on("accountsChanged", () => location.reload()); window.ethereum.on("chainChanged", () => location.reload()); }
   }
 
+
+  // Öne çıkanlar: oylama sözleşmesinden canlı okunur (cüzdan gerekmez)
+  (async () => {
+    try {
+      const RPC = C.rpc || { 8453: "https://mainnet.base.org", 84532: "https://sepolia.base.org" }[C.chainId];
+      if (!C.oy || !RPC || !window.DEX_KONTRATLAR || !window.DEX_KONTRATLAR.Oy) return;
+      const p = new ethers.JsonRpcProvider(RPC, Number(C.chainId), { staticNetwork: true });
+      const kc = new ethers.Contract(C.oy, window.DEX_KONTRATLAR.Oy.abi, p);
+      const n = Math.min(Number(await kc.adaySayisi()), 200);
+      if (!n) return;
+      const [l, o] = await kc.adaylar(0, n);
+      const sade = (s) => String(s).normalize("NFKD").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const resmi = (a) => (C.tokens || []).some((x) => x.address.toLowerCase() === a.toLowerCase());
+      const satirlar = [];
+      for (const i of [...l.keys()].filter((i) => o[i] > 0n).sort((x, y) => (o[y] > o[x] ? 1 : o[y] < o[x] ? -1 : 0))) {
+        let s = "?"; try { s = (await new ethers.Contract(l[i], ["function symbol() view returns (string)"], p).symbol()).slice(0, 12); } catch (e) {}
+        if (!resmi(l[i]) && (C.tokens || []).some((x) => sade(s).includes(sade(x.symbol)))) continue;
+        const d = document.createElement("div");
+        d.textContent = `${satirlar.length + 1}. ${s}${resmi(l[i]) ? " (official)" : " (unverified)"} — ${Number(ethers.formatEther(o[i])).toLocaleString("en-US", { maximumFractionDigits: 0 })} AGI · ${l[i].slice(0, 6)}…${l[i].slice(-4)}`;
+        satirlar.push(d); if (satirlar.length >= 5) break;
+      }
+      if (!satirlar.length) return;
+      $("one-cikan-liste").replaceChildren(...satirlar); $("one-cikan").classList.remove("gizli");
+    } catch (e) {}
+  })();
   // ---------- Takas ----------
   // Her hesaplamaya sıra numarası verilir; sadece en son başlatılan sonuç ekrana yazılır.
   let tSira = 0, eSira = 0, cSira = 0;

@@ -133,6 +133,7 @@
   tbl.appendChild(satir("WETH", adresHucre(C.weth)));
   for (const t of C.tokens || []) tbl.appendChild(satir(`Token (${String(t.symbol).slice(0, 12)})`, adresHucre(t.address)));
   tbl.appendChild(satir("Liquidity lock", adresHucre(C.kilit)));
+  tbl.appendChild(satir("Featured-token vote", adresHucre(C.oy)));
 
   if (!C.factory || !RPC) { $("okuma-durum").textContent = "The exchange has not been deployed yet; on-chain values will appear here after deployment."; return; }
   try {
@@ -199,6 +200,13 @@
         if (dolmus > 0n) tbl.appendChild(satir(v.ad + " — unlocked, not withdrawn", `${yuzde(dolmus)} (can be withdrawn at any time)`, ["on-chain", "r-hata"]));
         tbl.appendChild(satir(v.ad + " — held by lock contract", ethers.formatEther(bakiye), ["on-chain", "r-ok"]));
       }
+    }
+    // Oylama sözleşmesindeki AGI (oy verenlerin, her an geri çekebilecekleri)
+    if (C.oy && C.tokens && C.tokens[0]) {
+      const ag = new ethers.Contract(C.tokens[0].address, ["function balanceOf(address) view returns (uint256)"], p);
+      const ok = new ethers.Contract(C.oy, ["function toplamKonan() view returns (uint256)", "function adaySayisi() view returns (uint256)"], p);
+      const [b, tk, n] = await Promise.all([ag.balanceOf(C.oy), ok.toplamKonan(), ok.adaySayisi()]);
+      tbl.appendChild(satir("AGI in the vote contract", `${Number(ethers.formatEther(tk)).toLocaleString("en-US")} AGI across ${n} candidates (voters can withdraw at any time; balance ${Number(ethers.formatEther(b)).toLocaleString("en-US")})`, b >= tk ? ["on-chain", "r-ok"] : ["check failed", "r-hata"]));
     }
     // Kurucunun elindeki token payı: kilit havuzu korur ama kurucu satışını tek başına engellemez
     const ercO = (a) => new ethers.Contract(a, ["function totalSupply() view returns (uint256)", "function balanceOf(address) view returns (uint256)"], p);
