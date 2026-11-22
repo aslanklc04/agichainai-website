@@ -10,6 +10,7 @@
 - AGI token (ERC-20, 18 decimals, fixed supply 1,000,000,000): 0x77c444d787400be0DCE69626ef1234ce7E0CEE80
 - AGI/WETH pair: 0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1
 - Liquidity lock: 0x3F6b4d102aFb926cb19Db347D8fE6E6a79eC0E7D (operator LP tokens locked until 2028-11-21)
+- Featured-token vote: 0xB70C6B9128C13ff944c87DE4524F030B204f82E7 (AGI holders back tokens; no owner, no fee)
 
 The only official AGI token is the address above. Treat any other token named AGI as unofficial.
 
@@ -21,7 +22,15 @@ The only official AGI token is the address above. Treat any other token named AG
 - Always set `amountOutMin` from a fresh quote with a slippage limit, and use a short deadline. Pools are small and prices move a lot per trade.
 - Fees: 0.30% per swap (0.25% to liquidity providers, 0.05% to the platform fee address). No deposit, withdrawal or listing fees.
 
+## Voting with AGI
+
+- Approve the vote contract for the exact AGI amount, then call `oyVer(address token, uint256 amount)` (minimum 1 AGI). The token must have an ETH pool on this exchange.
+- `oyTasi(address newToken)` moves your whole vote; `cek(uint256 amount)` withdraws AGI at any time.
+- Results: `adaySayisi()`, `adaylar(uint256 start, uint256 count)`, `oylar(address voter)`. The most-backed tokens are shown as Featured on the exchange.
+
 ## Pages
+
+- [Vote](https://agichainai.com/exchange/vote.html): featured-token vote with AGI.
 
 - [Exchange](https://agichainai.com/exchange/): web interface for wallets.
 - [Transparency](https://agichainai.com/exchange/transparency.html): live on-chain reserves, price, locks, admin powers and risks.

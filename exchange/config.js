@@ -7,6 +7,7 @@ window.DEX_CONFIG = {
   "isletmeci": "0x0F3A5d0f1977c2b3863a6903eD18568C55700426",
   "platformUcreti": true,
   "kilit": "0x3F6b4d102aFb926cb19Db347D8fE6E6a79eC0E7D",
+  "oy": "0xB70C6B9128C13ff944c87DE4524F030B204f82E7",
   "tokens": [
     { "address": "0x77c444d787400be0DCE69626ef1234ce7E0CEE80", "symbol": "AGI" }
   ]

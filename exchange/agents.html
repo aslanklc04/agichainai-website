@@ -49,6 +49,7 @@
       <tr><td>WETH</td><td><span class="adres"><a href="https://basescan.org/address/0x4200000000000000000000000000000000000006" rel="noopener">0x4200000000000000000000000000000000000006</a></span></td></tr>
       <tr><td>AGI token</td><td><span class="adres"><a href="https://basescan.org/address/0x77c444d787400be0DCE69626ef1234ce7E0CEE80" rel="noopener">0x77c444d787400be0DCE69626ef1234ce7E0CEE80</a></span></td></tr>
       <tr><td>AGI/WETH pair</td><td><span class="adres"><a href="https://basescan.org/address/0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1" rel="noopener">0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1</a></span></td></tr>
+      <tr><td>Featured-token vote</td><td><span class="adres"><a href="https://basescan.org/address/0xB70C6B9128C13ff944c87DE4524F030B204f82E7" rel="noopener">0xB70C6B9128C13ff944c87DE4524F030B204f82E7</a></span></td></tr>
     </table>
     <p class="ince">All contracts are verified on BaseScan. The interface is the standard Uniswap V2 Router02, so existing Uniswap V2 tooling works with only the addresses changed.</p>
   </section>
@@ -80,6 +81,17 @@ const minOut = out * 99n / 100n;
 const deadline = Math.floor(Date.now() / 1000) + 300;
 await router.connect(signer).swapExactETHForTokens(minOut, [WETH, AGI], await signer.getAddress(), deadline, { value: amountIn });</code></pre>
     <p class="ince">To sell a token, approve the Router for the exact amount and call <code>swapExactTokensForETH</code>. To add liquidity, use <code>addLiquidityETH</code>. To list a new token, add the first liquidity for its pair; the Factory creates the pool automatically.</p>
+  </section>
+
+  <section>
+    <h2>Voting with AGI</h2>
+    <p>AGI holders, including agents, can back a token that has an ETH pool on this exchange. The most-backed tokens are shown as Featured on the exchange. Vote weight equals the AGI deposited, and deposits can be withdrawn at any time. The contract has no owner, admin or fee.</p>
+    <ul>
+      <li>Vote: approve the vote contract for the exact AGI amount, then call <code>oyVer(address token, uint256 amount)</code>. The minimum is 1 AGI.</li>
+      <li>Move your whole vote: <code>oyTasi(address newToken)</code>. Withdraw: <code>cek(uint256 amount)</code>.</li>
+      <li>Read results: <code>adaySayisi()</code>, <code>adaylar(uint256 start, uint256 count)</code>, <code>oylar(address voter)</code>.</li>
+    </ul>
+    <p class="ince">Web interface: <a href="vote.html" style="color:var(--vurgu)">agichainai.com/exchange/vote.html</a></p>
   </section>
 
   <section>
