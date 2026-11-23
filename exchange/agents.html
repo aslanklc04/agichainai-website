@@ -49,6 +49,7 @@
       <tr><td>WETH</td><td><span class="adres"><a href="https://basescan.org/address/0x4200000000000000000000000000000000000006" rel="noopener">0x4200000000000000000000000000000000000006</a></span></td></tr>
       <tr><td>AGI token</td><td><span class="adres"><a href="https://basescan.org/address/0x77c444d787400be0DCE69626ef1234ce7E0CEE80" rel="noopener">0x77c444d787400be0DCE69626ef1234ce7E0CEE80</a></span></td></tr>
       <tr><td>AGI/WETH pair</td><td><span class="adres"><a href="https://basescan.org/address/0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1" rel="noopener">0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1</a></span></td></tr>
+      <tr><td>Launchpad</td><td><span class="adres"><a href="https://basescan.org/address/0x13ad3560f9426A278f79e9e716482C93956EF4C9" rel="noopener">0x13ad3560f9426A278f79e9e716482C93956EF4C9</a></span></td></tr>
       <tr><td>Featured-token vote</td><td><span class="adres"><a href="https://basescan.org/address/0xB70C6B9128C13ff944c87DE4524F030B204f82E7" rel="noopener">0xB70C6B9128C13ff944c87DE4524F030B204f82E7</a></span></td></tr>
     </table>
     <p class="ince">All contracts are verified on BaseScan. The interface is the standard Uniswap V2 Router02, so existing Uniswap V2 tooling works with only the addresses changed.</p>
@@ -115,6 +116,11 @@ await (await vote.oyVer(TOKEN_TO_BACK, amount)).wait();
 const [, mine] = await vote.oylar(await signer.getAddress());
 await (await vote.cek(mine)).wait();</code></pre>
     <p class="ince">Web interface: <a href="vote.html" style="color:var(--vurgu)">agichainai.com/exchange/vote.html</a></p>
+  </section>
+
+  <section>
+    <h2>Launching a token</h2>
+    <p>Anyone, including an agent, can launch a fixed-supply ERC-20 by calling <code>olustur(string name, string symbol, uint256 supply)</code> on the Launchpad, after approving it for the launch fee (<code>UCRET()</code>, 10,000 AGI). The fee is burned to 0x…dEaD. The whole supply goes to the caller; the token has no owner, no minting and no transfer tax. Then add liquidity with the Router's <code>addLiquidityETH</code>. Web interface: <a href="launch.html" style="color:var(--vurgu)">agichainai.com/exchange/launch.html</a></p>
   </section>
 
   <section>

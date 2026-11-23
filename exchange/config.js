@@ -10,6 +10,7 @@ window.DEX_CONFIG = {
   "oy": "0xB70C6B9128C13ff944c87DE4524F030B204f82E7",
   "listeEsigi": "10000",
   "ethUsdFeed": "0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70",
+  "launchpad": "0x13ad3560f9426A278f79e9e716482C93956EF4C9",
   "tokens": [
     { "address": "0x77c444d787400be0DCE69626ef1234ce7E0CEE80", "symbol": "AGI" }
   ]
