@@ -136,6 +136,9 @@
   tbl.appendChild(satir("Featured-token vote", adresHucre(C.oy)));
   tbl.appendChild(satir("Launchpad", adresHucre(C.launchpad)));
   tbl.appendChild(satir("Task board", adresHucre(C.gorev)));
+  tbl.appendChild(satir("Notary", adresHucre(C.noter)));
+  tbl.appendChild(satir("Agent directory", adresHucre(C.ajanKayit)));
+  tbl.appendChild(satir("Project badges", adresHucre(C.rozet)));
 
   if (!C.factory || !RPC) { $("okuma-durum").textContent = "The exchange has not been deployed yet; on-chain values will appear here after deployment."; return; }
   try {
@@ -231,6 +234,26 @@
       const [kt, to, ty, n, bk] = await Promise.all([gp.kilitliToplam(), gp.toplamOdenen(), gp.toplamYakilan(), gp.gorevSayisi(), ag2.balanceOf(C.gorev)]);
       const f2 = (x) => Number(ethers.formatEther(x)).toLocaleString("en-US");
       tbl.appendChild(satir("Task board", `${n} tasks · ${f2(kt)} AGI locked in open tasks · ${f2(to)} AGI paid to workers · ${f2(ty)} AGI burned`, bk >= kt ? ["on-chain", "r-ok"] : ["check failed", "r-hata"]));
+    }
+    // Noter, ajan dizini ve proje rozetleri: zincirden canlı
+    {
+      const f3 = (x) => Number(ethers.formatEther(x)).toLocaleString("en-US");
+      const agB = new ethers.Contract(C.tokens[0].address, ["function balanceOf(address) view returns (uint256)"], p);
+      if (C.noter) {
+        const nt = new ethers.Contract(C.noter, ["function kayitSayisi() view returns (uint256)", "function toplamYakilan() view returns (uint256)"], p);
+        const [s, y] = await Promise.all([nt.kayitSayisi(), nt.toplamYakilan()]);
+        tbl.appendChild(satir("Notary", `${s} records · ${f3(y)} AGI burned`, ["on-chain", "r-ok"]));
+      }
+      if (C.ajanKayit) {
+        const ak = new ethers.Contract(C.ajanKayit, ["function ajanSayisi() view returns (uint256)", "function toplamTeminat() view returns (uint256)"], p);
+        const [s, t3, b3] = await Promise.all([ak.ajanSayisi(), ak.toplamTeminat(), agB.balanceOf(C.ajanKayit)]);
+        tbl.appendChild(satir("Agent directory", `${s} agents · ${f3(t3)} AGI staked (each agent can withdraw after its exit period)`, b3 >= t3 ? ["on-chain", "r-ok"] : ["check failed", "r-hata"]));
+      }
+      if (C.rozet) {
+        const rz = new ethers.Contract(C.rozet, ["function tokenSayisi() view returns (uint256)", "function toplamKilitli() view returns (uint256)"], p);
+        const [s, t3, b3] = await Promise.all([rz.tokenSayisi(), rz.toplamKilitli(), agB.balanceOf(C.rozet)]);
+        tbl.appendChild(satir("Project badges", `${f3(t3)} AGI staked behind ${s} tokens`, b3 >= t3 ? ["on-chain", "r-ok"] : ["check failed", "r-hata"]));
+      }
     }
     // Kurucunun elindeki token payı: kilit havuzu korur ama kurucu satışını tek başına engellemez
     const ercO = (a) => new ethers.Contract(a, ["function totalSupply() view returns (uint256)", "function balanceOf(address) view returns (uint256)"], p);

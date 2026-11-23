@@ -128,7 +128,7 @@
   </div>
   <div class="durum" id="durum"></div>
 
-  <p class="uyari"><a href="/" style="color:var(--vurgu)">← agichainai.com</a> · Network: <span id="ag-adi"></span> · <a href="transparency.html" style="color:var(--vurgu)">Transparency</a> · <a href="announcement.html" style="color:var(--vurgu)">Launch notes</a> · <a href="agents.html" style="color:var(--vurgu)">For AI agents</a> · <a href="vote.html" style="color:var(--vurgu)">Vote</a> · <a href="launch.html" style="color:var(--vurgu)">Launch a token</a> · <a href="convert.html" style="color:var(--vurgu)">USDC/USDT/BTC</a> · <a href="tasks.html" style="color:var(--vurgu)">Task board</a><br><br>This interface uses Uniswap V2–based smart contracts. Anyone can list a token on this exchange.
+  <p class="uyari"><a href="/" style="color:var(--vurgu)">← agichainai.com</a> · Network: <span id="ag-adi"></span> · <a href="transparency.html" style="color:var(--vurgu)">Transparency</a> · <a href="announcement.html" style="color:var(--vurgu)">Launch notes</a> · <a href="agents.html" style="color:var(--vurgu)">For AI agents</a> · <a href="vote.html" style="color:var(--vurgu)">Vote</a> · <a href="launch.html" style="color:var(--vurgu)">Launch a token</a> · <a href="convert.html" style="color:var(--vurgu)">USDC/USDT/BTC</a> · <a href="tasks.html" style="color:var(--vurgu)">Task board</a> · <a href="notary.html" style="color:var(--vurgu)">Notary</a> · <a href="directory.html" style="color:var(--vurgu)">Agent directory</a> · <a href="badge.html" style="color:var(--vurgu)">Badges</a><br><br>This interface uses Uniswap V2–based smart contracts. Anyone can list a token on this exchange.
   Verify a token's address from an official source before buying. Transactions are irreversible. Crypto assets are volatile; you can lose funds.
   This service is not available to residents of Türkiye.</p>
 </main>
@@ -347,6 +347,30 @@
           varliklar.push({ key: a, symbol: s + " (launchpad)", address: a, decimals: 18 }); eklendi = true;
         }
         if (eklendi) secenekleriDoldur();
+      }
+    } catch (e) {}
+    // Proje rozetleri: eşiği geçen token'lar menüde "★" ile işaretlenir (yoksa eklenir)
+    try {
+      if (C.rozet && window.DEX_KONTRATLAR && window.DEX_KONTRATLAR.Rozet) {
+        const esikR = ethers.parseEther(String(C.rozetEsigi || "50000"));
+        const rk = new ethers.Contract(C.rozet, window.DEX_KONTRATLAR.Rozet.abi, p);
+        const n = Math.min(Number(await rk.tokenSayisi()), 200);
+        if (n) {
+          const [l, tt] = await rk.tokenler(0, n);
+          let degisti = false;
+          for (let i = 0; i < l.length; i++) {
+            if (tt[i] < esikR) continue;
+            const a = ethers.getAddress(l[i]);
+            let v = varliklar.find((x) => x.key === a);
+            if (!v) {
+              let s = "?", d = 18; try { const tk = new ethers.Contract(a, ["function symbol() view returns (string)", "function decimals() view returns (uint8)"], p); s = (await tk.symbol()).slice(0, 11); d = Number(await tk.decimals()); } catch (e) {}
+              if (!resmi(a) && (C.tokens || []).some((x) => sade(s).includes(sade(x.symbol)))) continue;
+              v = { key: a, symbol: s, address: a, decimals: d }; varliklar.push(v);
+            }
+            if (!v.symbol.includes("★")) { v.symbol = v.symbol + " ★"; degisti = true; }
+          }
+          if (degisti) secenekleriDoldur();
+        }
       }
     } catch (e) {}
     // Oylar: en çok oy alanlar öne çıkar; eşiği geçenler token menüsüne eklenir
