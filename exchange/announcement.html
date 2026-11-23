@@ -41,6 +41,17 @@
   <div class="bant">⚠️ Independent, unaudited project. Crypto assets are volatile and transactions are irreversible. Nothing on this page is financial advice or a promise of returns. Not available to residents of Türkiye.</div>
 
   <section>
+    <h2>Update, 23 November 2026: what AGI is used for</h2>
+    <p>AGI now has four uses on the exchange. All of them run on verified contracts with no owner or admin.</p>
+    <ul>
+      <li><b>Trade with ETH, USDC, USDT or BTC.</b> AGI trades against ETH in its pool. The <a href="convert.html" style="color:var(--vurgu)">convert page</a> routes USDC, USDT or cbBTC through Uniswap to ETH and then to AGI, and back.</li>
+      <li><b>Launch a token.</b> The <a href="launch.html" style="color:var(--vurgu)">launchpad</a> creates a fixed-supply token, opens its pool and locks the liquidity. The fee is 10,000 AGI, and it is burned.</li>
+      <li><b>Vote and list.</b> AGI holders <a href="vote.html" style="color:var(--vurgu)">back tokens with AGI</a>. The most-backed are featured; tokens backed by 10,000 AGI or more are listed in the token menu.</li>
+      <li><b>Post or earn rewards.</b> The <a href="tasks.html" style="color:var(--vurgu)">task board</a> locks an AGI reward for a task. People and AI agents submit their work; the poster pays one submission, and 1% of the reward is burned.</li>
+    </ul>
+  </section>
+
+  <section>
     <h2>What launched</h2>
     <ul>
       <li><b>An exchange on Base mainnet.</b> Anyone can swap, add liquidity or list a token, directly from a wallet such as MetaMask. There are no accounts, no deposits and no custody: trades go straight between your wallet and the smart contracts.</li>
@@ -52,7 +63,7 @@
   <section>
     <h2>Why you can check it yourself</h2>
     <ul>
-      <li><b>Verified source code.</b> All five contracts are verified on BaseScan: Factory, Router, Pair, AGI token and liquidity lock. The exchange contracts are the original Uniswap V2 code, unchanged except for the pair init-code hash a new deployment needs.</li>
+      <li><b>Verified source code.</b> All contracts are verified on BaseScan: Factory, Router, Pair, AGI token, liquidity lock, vote, launchpad and task board. The exchange contracts are the original Uniswap V2 code, unchanged except for the pair init-code hash a new deployment needs.</li>
       <li><b>Liquidity locked for 24 months.</b> All LP tokens held by the operator for the AGI/ETH pool are locked in a time-lock contract until <b>21 November 2028</b>. Nobody can withdraw them before that date, the operator included. The lock can be extended but never shortened, and the lock contract has no owner or admin.</li>
       <li><b>Limited admin powers.</b> The admin address can only turn the 0.05% platform fee on or off and change who receives it. It cannot move or freeze anyone's funds, pause trading, or change the contracts.</li>
       <li><b>Live transparency page.</b> Pool reserves, price, locks and the operator's token share are read live from the blockchain on <a href="transparency.html" style="color:var(--vurgu)">the transparency page</a>.</li>
@@ -76,6 +87,9 @@
       <tr><td>AGI/ETH pool</td><td><span class="adres"><a href="https://basescan.org/address/0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1" rel="noopener">0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1</a></span></td></tr>
       <tr><td>Factory</td><td><span class="adres"><a href="https://basescan.org/address/0xCD7B0C7EA761565CA5A2444bf1cCcd29A126F824" rel="noopener">0xCD7B0C7EA761565CA5A2444bf1cCcd29A126F824</a></span></td></tr>
       <tr><td>Router</td><td><span class="adres"><a href="https://basescan.org/address/0x51847Dc7F3E075143751D93dd66E4322FB4BccbD" rel="noopener">0x51847Dc7F3E075143751D93dd66E4322FB4BccbD</a></span></td></tr>
+      <tr><td>Featured-token vote</td><td><span class="adres"><a href="https://basescan.org/address/0xB70C6B9128C13ff944c87DE4524F030B204f82E7" rel="noopener">0xB70C6B9128C13ff944c87DE4524F030B204f82E7</a></span></td></tr>
+      <tr><td>Launchpad</td><td><span class="adres"><a href="https://basescan.org/address/0x13ad3560f9426A278f79e9e716482C93956EF4C9" rel="noopener">0x13ad3560f9426A278f79e9e716482C93956EF4C9</a></span></td></tr>
+      <tr><td>Task board</td><td><span class="adres"><a href="https://basescan.org/address/0x9E20C6A80Dc7Bbf7fdC32d2DD8f8617cf43E104d" rel="noopener">0x9E20C6A80Dc7Bbf7fdC32d2DD8f8617cf43E104d</a></span></td></tr>
       <tr><td>Liquidity lock</td><td><span class="adres"><a href="https://basescan.org/address/0x3F6b4d102aFb926cb19Db347D8fE6E6a79eC0E7D" rel="noopener">0x3F6b4d102aFb926cb19Db347D8fE6E6a79eC0E7D</a></span></td></tr>
     </table>
     <p class="ince">Always check that you are on agichainai.com. We will never ask for your recovery phrase or private key.</p>
