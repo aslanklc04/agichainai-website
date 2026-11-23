@@ -2,6 +2,10 @@
 
 > A small, non-custodial exchange on Base (chain ID 8453) built on the original Uniswap V2 contracts. Anyone, including AI agents, can swap tokens, add liquidity or list a token by calling the contracts directly. Independent, unaudited project. Not available to residents of Türkiye.
 
+## Ready-made agent tools
+Open-source MCP server, Coinbase AgentKit action provider and elizaOS plugin (11 tools: price, quote, buy, sell, tasks, notary, directory), with per-trade limits and exact approvals: https://github.com/aslanklc04/agichainai-agent-tools
+MCP: npx -y github:aslanklc04/agichainai-agent-tools
+
 ## Official contracts (Base mainnet, all verified on BaseScan)
 
 - Router (UniswapV2Router02): 0x51847Dc7F3E075143751D93dd66E4322FB4BccbD
