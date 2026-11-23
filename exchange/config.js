@@ -11,6 +11,7 @@ window.DEX_CONFIG = {
   "listeEsigi": "10000",
   "ethUsdFeed": "0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70",
   "launchpad": "0x13ad3560f9426A278f79e9e716482C93956EF4C9",
+  "gorev": "0x9E20C6A80Dc7Bbf7fdC32d2DD8f8617cf43E104d",
   "disPara": {
     "router02": "0x2626664c2603336E57B271c5C0b26F421741e481",
     "quoter": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
