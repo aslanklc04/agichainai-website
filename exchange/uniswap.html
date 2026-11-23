@@ -36,8 +36,8 @@
 <main>
   <section class="kart">
     <h2>What this does</h2>
-    <p class="ince">Places AGI from the operator wallet into a <b>single-sided Uniswap V3 position</b> on Base (AGI/WETH, 1% fee tier). No ETH is needed. The AGI is offered only at prices from just above today's AGIChainAI pool price up to the chosen multiple: as people buy AGI on Uniswap, AGI is sold and their ETH accumulates in the position. AGI is never sold below today's price.</p>
-    <p class="ince"><b>Safety:</b> only the official Uniswap contracts are used (checked on-chain before every step); the position NFT goes to your own wallet, so only you can withdraw; the approval is for the exact AGI amount; the pool is created and the position added in one transaction; the tool refuses if an existing Uniswap pool shows a different price.</p>
+    <p class="ince">Places AGI from the operator wallet into a <b>single-sided Uniswap V3 position</b> on Base (AGI/WETH or AGI/USDC, 1% fee tier). No ETH or USDC is needed. The AGI is offered only at prices from just above today's AGIChainAI pool price up to the chosen multiple: as people buy AGI on Uniswap, AGI is sold and their ETH or USDC accumulates in the position. AGI is never sold below today's price. For the USDC pair, today's price is converted to dollars with the Chainlink ETH/USD feed.</p>
+    <p class="ince"><b>Safety:</b> only the official Uniswap contracts are used (checked on-chain before every step); the position NFT goes to your own wallet, so only you can withdraw; the approval is for the exact AGI amount; the pool is created and the position added in one transaction; the tool refuses if an existing Uniswap pool shows a different price, or if the ETH/USD feed is more than 2 hours old.</p>
   </section>
 
   <section class="kart">
@@ -52,6 +52,8 @@
 
   <section class="kart gizli" id="ac-kart">
     <h2>New position</h2>
+    <label for="eslik">Pair</label>
+    <select id="eslik"></select>
     <label for="miktar">AGI to place</label>
     <input id="miktar" inputmode="numeric" value="10000000">
     <label for="kat">Up to (× today's price)</label>
@@ -148,10 +150,16 @@
 
 
 
-  const [t0, t1] = AGI && C.weth && AGI.address.toLowerCase() < C.weth.toLowerCase() ? [AGI.address, C.weth] : [C.weth, AGI && AGI.address];
-  const agiToken0 = AGI && t0.toLowerCase() === AGI.address.toLowerCase();
+  // Eşlenecek para birimleri: WETH her zaman; USDC, Chainlink ETH/USD beslemesi varsa.
+  const ESLER = {};
+  if (C.weth) ESLER.weth = { ad: "ETH", sembol: "WETH", adres: C.weth, ond: 18 };
+  const usdcT = ((C.disPara && C.disPara.tokens) || []).find((t) => t.symbol === "USDC");
+  if (usdcT && C.ethUsdFeed) ESLER.usdc = { ad: "USDC", sembol: "USDC", adres: usdcT.address, ond: Number(usdcT.decimals) };
+  const cift = (q) => { const agi0 = AGI.address.toLowerCase() < q.adres.toLowerCase(); return { t0: agi0 ? AGI.address : q.adres, t1: agi0 ? q.adres : AGI.address, agi0 }; };
+  const secili = () => ESLER[$("eslik").value] || ESLER.weth;
   function karekok(n) { if (n < 2n) return n; let x = n, y = (x + 1n) / 2n; while (y < x) { x = y; y = (x + n / x) / 2n; } return x; }
   const tikHesapla = (fiyat) => Math.floor(Math.log(fiyat) / Math.log(1.0001));
+  const qFmt = (x, q) => Number(ethers.formatUnits(x, q.ond)).toLocaleString("en-US", { maximumFractionDigits: q.ond === 18 ? 8 : 2 });
 
   async function uniswapResmi() {
     const n = new ethers.Contract(U.npm, NPM, okur);
@@ -161,41 +169,60 @@
 
   async function bizimFiyat() {
     const fab = new ethers.Contract(C.factory, ["function getPair(address,address) view returns (address)"], okur);
-    const cift = await fab.getPair(AGI.address, C.weth);
-    if (cift === ethers.ZeroAddress) throw new Error("The AGI/ETH pool on this exchange was not found.");
-    const pc = new ethers.Contract(cift, ["function getReserves() view returns (uint112,uint112,uint32)", "function token0() view returns (address)"], okur);
+    const cf = await fab.getPair(AGI.address, C.weth);
+    if (cf === ethers.ZeroAddress) throw new Error("The AGI/ETH pool on this exchange was not found.");
+    const pc = new ethers.Contract(cf, ["function getReserves() view returns (uint112,uint112,uint32)", "function token0() view returns (address)"], okur);
     const [[r0, r1], c0] = await Promise.all([pc.getReserves(), pc.token0()]);
     const [rA, rE] = c0.toLowerCase() === AGI.address.toLowerCase() ? [r0, r1] : [r1, r0];
     return { rA, rE };
   }
 
+  // ETH/USD (8 ondalık), en fazla 2 saatlik olmalı
+  async function ethUsdHam(siki) {
+    if (!C.ethUsdFeed) { if (siki) throw new Error("No ETH/USD feed configured."); return null; }
+    try {
+      const f = new ethers.Contract(C.ethUsdFeed, ["function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)"], okur);
+      const [[, c, , z], blok] = await Promise.all([f.latestRoundData(), okur.getBlock("latest")]);
+      if (c <= 0n || BigInt(blok.timestamp) - z > 7200n) throw new Error("The ETH/USD price feed is out of date; try again later. Nothing was sent.");
+      return c;
+    } catch (e) { if (siki) throw e; return null; }
+  }
+  async function usd() { const c = await ethUsdHam(false); return c == null ? null : Number(c) / 1e8; }
+
+  // Bugünkü AGI fiyatı, eş paranın ham birimi / AGI ham birimi olarak kesir
+  async function referans(q) {
+    const { rA, rE } = await bizimFiyat();
+    if (q.sembol === "WETH") return { pay: rE, payda: rA };
+    const c = await ethUsdHam(true);
+    return { pay: rE * c * 10n ** BigInt(q.ond), payda: rA * 10n ** 8n * 10n ** 18n };
+  }
+
   // Uniswap fiyatı = token1/token0 (ham birim). AGI token1 ise AGI fiyatı yükseldikçe P düşer.
-  function plan(rA, rE, kat) {
-    const [h0, h1] = agiToken0 ? [rA, rE] : [rE, rA];
+  function plan(ref, kat, agi0) {
+    const [h1, h0] = agi0 ? [ref.pay, ref.payda] : [ref.payda, ref.pay];
     const sqrtP = karekok((h1 << 192n) / h0);
-    const P = Number(h1) / Number(h0);
-    const tik = tikHesapla(P);
+    const tik = tikHesapla(Number(h1) / Number(h0));
     const genislik = Math.ceil(Math.log(kat) / Math.log(1.0001) / ARALIK) * ARALIK;
     let alt, ust;
-    if (agiToken0) { alt = (Math.floor(tik / ARALIK) + 1) * ARALIK; ust = alt + genislik; }
+    if (agi0) { alt = (Math.floor(tik / ARALIK) + 1) * ARALIK; ust = alt + genislik; }
     else { ust = Math.floor(tik / ARALIK) * ARALIK - (tik % ARALIK === 0 ? ARALIK : 0); alt = ust - genislik; }
     if (alt < -887200 || ust > 887200) throw new Error("The price range is out of bounds; choose a smaller multiple.");
     return { sqrtP, tik, alt, ust };
   }
-  const agiFiyatiTikte = (t) => agiToken0 ? Math.pow(1.0001, t) : 1 / Math.pow(1.0001, t); // ETH başına AGI → AGI başına ETH
-
-  async function usd() {
-    if (!C.ethUsdFeed) return null;
-    try { const f = new ethers.Contract(C.ethUsdFeed, ["function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)"], okur); const [, c] = await f.latestRoundData(); return Number(c) / 1e8; } catch (e) { return null; }
-  }
+  // Tikteki fiyat → 1 AGI kaç eş para (insan birimi)
+  const agiFiyatiTikte = (t, q, agi0) => { const k = Math.pow(10, 18 - q.ond); return agi0 ? Math.pow(1.0001, t) * k : k / Math.pow(1.0001, t); };
+  const paraYaz = (v, q, u) => q.sembol === "WETH" ? `${v.toPrecision(4)} ETH${u ? ` ($${(v * u).toPrecision(3)})` : ""}` : `$${v.toPrecision(4)}`;
 
   async function goster() {
     const { rA, rE } = await bizimFiyat();
     const p = Number(rE) / Number(rA), u = await usd();
     let h = `AGIChainAI pool: 1 AGI = ${p.toPrecision(4)} ETH${u ? ` ≈ $${(p * u).toPrecision(3)}` : ""}.`;
-    const havuz = await new ethers.Contract(U.fabrika, FAB3, okur).getPool(t0, t1, UCRET);
-    if (havuz === ethers.ZeroAddress) h += "<br>Uniswap AGI/WETH 1% pool: not created yet (this tool will create it at today's price).";
-    else { const s = await new ethers.Contract(havuz, HAVUZ3, okur).slot0(); h += `<br>Uniswap AGI/WETH 1% pool: ${kasif(havuz)} · 1 AGI ≈ ${agiFiyatiTikte(Number(s.tick)).toPrecision(4)} ETH.`; }
+    for (const q of Object.values(ESLER)) {
+      const { t0, t1, agi0 } = cift(q);
+      const havuz = await new ethers.Contract(U.fabrika, FAB3, okur).getPool(t0, t1, UCRET);
+      if (havuz === ethers.ZeroAddress) h += `<br>Uniswap AGI/${q.sembol} 1% pool: not created yet (this tool can create it at today's price).`;
+      else { const s = await new ethers.Contract(havuz, HAVUZ3, okur).slot0(); h += `<br>Uniswap AGI/${q.sembol} 1% pool: ${kasif(havuz)} · 1 AGI ≈ ${paraYaz(agiFiyatiTikte(Number(s.tick), q, agi0), q, u)}.`; }
+    }
     $("fiyatlar").innerHTML = h;
     onizle();
   }
@@ -204,10 +231,11 @@
     try {
       const kat = Number(sayiCoz($("kat").value)), m = sayiCoz($("miktar").value);
       if (!(kat >= 2 && kat <= 100000) || !m || m === "!") { $("onizleme").textContent = ""; return; }
-      const { rA, rE } = await bizimFiyat();
-      const pl = plan(rA, rE, kat), u = await usd();
-      const lo = agiToken0 ? agiFiyatiTikte(pl.alt) : agiFiyatiTikte(pl.ust), hi = agiToken0 ? agiFiyatiTikte(pl.ust) : agiFiyatiTikte(pl.alt);
-      $("onizleme").innerHTML = `${Number(m).toLocaleString("en-US")} AGI will be offered from <b>${lo.toPrecision(4)} ETH${u ? ` ($${(lo * u).toPrecision(3)})` : ""}</b> up to <b>${hi.toPrecision(4)} ETH${u ? ` ($${(hi * u).toPrecision(3)})` : ""}</b> per AGI. Nothing is sold below the first price.`;
+      const q = secili(), { agi0 } = cift(q);
+      const pl = plan(await referans(q), kat, agi0), u = await usd();
+      const a = agiFiyatiTikte(pl.alt, q, agi0), b = agiFiyatiTikte(pl.ust, q, agi0);
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      $("onizleme").innerHTML = `${Number(m).toLocaleString("en-US")} AGI will be offered for ${q.ad} from <b>${paraYaz(lo, q, u)}</b> up to <b>${paraYaz(hi, q, u)}</b> per AGI. Nothing is sold below the first price.`;
     } catch (e) { $("onizleme").textContent = hataMetni(e); }
   }
 
@@ -236,37 +264,45 @@
   async function ac() {
     try {
       await uniswapResmi();
+      const q = secili(), { t0, t1, agi0 } = cift(q);
       const kat = Number(sayiCoz($("kat").value));
       if (!(kat >= 2 && kat <= 100000)) throw new Error("The multiple must be between 2 and 100,000.");
       const ms = sayiCoz($("miktar").value); if (!ms || ms === "!" || ms.includes(".")) throw new Error("Enter a whole AGI amount.");
       const miktar = ethers.parseEther(ms);
       const agi = new ethers.Contract(AGI.address, ERC20, okur);
       if ((await agi.balanceOf(hesap)) < miktar) throw new Error("You do not have that much AGI.");
-      const { rA, rE } = await bizimFiyat();
-      const pl = plan(rA, rE, kat);
+      const pl = plan(await referans(q), kat, agi0);
       // Var olan bir Uniswap havuzu farklı bir fiyattaysa dur (AGI ucuza satılmasın)
       const havuz = await new ethers.Contract(U.fabrika, FAB3, okur).getPool(t0, t1, UCRET);
       if (havuz !== ethers.ZeroAddress) {
         const t = Number((await new ethers.Contract(havuz, HAVUZ3, okur).slot0()).tick);
-        const guvenli = agiToken0 ? t < pl.alt : t >= pl.ust;
+        const guvenli = agi0 ? t < pl.alt : t >= pl.ust;
         if (!guvenli) throw new Error("Stopped for safety: the existing Uniswap pool's price is inside or below your range, so AGI could be sold too cheaply. Nothing was sent.");
       }
       if ((await agi.allowance(hesap, U.npm)) < miktar) {
         durum(`Step 1/2: allow the official Uniswap position manager to take exactly ${Number(ms).toLocaleString("en-US")} AGI…`);
         await gonderVeBekle(AGI.address, new ethers.Interface(ERC20).encodeFunctionData("approve", [U.npm, miktar]), 80_000n);
       }
-      durum("Step 2/2: creating the pool (if needed) and the position in one transaction…");
+      durum(`Step 2/2: creating the AGI/${q.sembol} pool (if needed) and the position in one transaction…`);
       const son = BigInt((await okur.getBlock("latest")).timestamp + 1200);
       const iN = new ethers.Interface(NPM);
-      const [a0, a1] = agiToken0 ? [miktar, 0n] : [0n, miktar];
+      const [a0, a1] = agi0 ? [miktar, 0n] : [0n, miktar];
       const veri = iN.encodeFunctionData("multicall", [[
         iN.encodeFunctionData("createAndInitializePoolIfNecessary", [t0, t1, UCRET, pl.sqrtP]),
         iN.encodeFunctionData("mint", [{ token0: t0, token1: t1, fee: UCRET, tickLower: pl.alt, tickUpper: pl.ust, amount0Desired: a0, amount1Desired: a1, amount0Min: (a0 * 99n) / 100n, amount1Min: (a1 * 99n) / 100n, recipient: hesap, deadline: son }])]]);
       const m = await gonderVeBekle(U.npm, veri, 6_000_000n);
       const ev = m.logs.map((l) => { try { return iN.parseLog(l); } catch (e) { return null; } }).find((x) => x && x.name === "IncreaseLiquidity");
-      durum(`Done. Position #${ev ? ev.args.tokenId : "?"} is in your wallet. AGI can now be bought on Uniswap.`, "ok");
+      durum(`Done. Position #${ev ? ev.args.tokenId : "?"} (AGI/${q.sembol}) is in your wallet. AGI can now be bought with ${q.ad} on Uniswap.`, "ok");
       await goster(); await pozisyonlar();
     } catch (e) { durum(hataMetni(e), "hata"); }
+  }
+
+  function esiBul(p) {
+    for (const q of Object.values(ESLER)) {
+      const c = cift(q);
+      if (Number(p.fee) === UCRET && p.token0.toLowerCase() === c.t0.toLowerCase() && p.token1.toLowerCase() === c.t1.toLowerCase()) return { q, agi0: c.agi0 };
+    }
+    return null;
   }
 
   async function pozisyonlar() {
@@ -277,17 +313,17 @@
     for (let i = 0; i < Math.min(say, 30); i++) {
       const id = await n.tokenOfOwnerByIndex(hesap, i);
       const p = await n.positions(id);
-      if (Number(p.fee) !== UCRET || p.token0.toLowerCase() !== t0.toLowerCase() || p.token1.toLowerCase() !== t1.toLowerCase()) continue;
+      const e = esiBul(p); if (!e) continue;
       let ozet = "";
       try {
         const [d0, d1] = p.liquidity > 0n ? await n.decreaseLiquidity.staticCall({ tokenId: id, liquidity: p.liquidity, amount0Min: 0, amount1Min: 0, deadline: 9999999999 }, { from: hesap }) : [0n, 0n];
         const [f0, f1] = await n.collect.staticCall({ tokenId: id, recipient: hesap, amount0Max: MAKS128, amount1Max: MAKS128 }, { from: hesap });
-        const [agiM, ethM] = agiToken0 ? [d0, d1] : [d1, d0], [agiF, ethF] = agiToken0 ? [f0, f1] : [f1, f0];
-        ozet = `holds ${fmt(agiM)} AGI + ${ethers.formatEther(ethM)} ETH · fees ${fmt(agiF)} AGI + ${ethers.formatEther(ethF)} ETH`;
-      } catch (e) { ozet = "amounts unavailable right now"; }
-      satir.push(`<div class="satir2"><b>Position #${id}</b> · ${ozet}<br><button class="kucuk" data-topla="${id}">Collect fees</button><button class="kucuk ikincil" data-cek="${id}">Withdraw everything</button></div>`);
+        const [agiM, qM] = e.agi0 ? [d0, d1] : [d1, d0], [agiF, qF] = e.agi0 ? [f0, f1] : [f1, f0];
+        ozet = `holds ${fmt(agiM)} AGI + ${qFmt(qM, e.q)} ${e.q.ad} · fees ${fmt(agiF)} AGI + ${qFmt(qF, e.q)} ${e.q.ad}`;
+      } catch (x) { ozet = "amounts unavailable right now"; }
+      satir.push(`<div class="satir2"><b>Position #${id}</b> · AGI/${e.q.sembol} · ${ozet}<br><button class="kucuk" data-topla="${id}">Collect fees</button><button class="kucuk ikincil" data-cek="${id}">Withdraw everything</button></div>`);
     }
-    $("pozlar").innerHTML = satir.join("") || "No AGI/WETH 1% positions yet.";
+    $("pozlar").innerHTML = satir.join("") || "No AGI positions on Uniswap yet.";
   }
 
   async function eylem(ev) {
@@ -296,32 +332,35 @@
       await uniswapResmi();
       const iN = new ethers.Interface(NPM), n = new ethers.Contract(U.npm, NPM, okur);
       const son = BigInt((await okur.getBlock("latest")).timestamp + 1200);
-      const topla = (id) => [
+      const id = BigInt(b.dataset.topla || b.dataset.cek || 0); if (!id) return;
+      const p = await n.positions(id);
+      const e = esiBul(p); if (!e) throw new Error("Unknown position.");
+      // WETH: ETH olarak cüzdana; USDC ve AGI: doğrudan cüzdana
+      const topla = e.q.sembol === "WETH" ? [
         iN.encodeFunctionData("collect", [{ tokenId: id, recipient: ethers.ZeroAddress, amount0Max: MAKS128, amount1Max: MAKS128 }]),
         iN.encodeFunctionData("unwrapWETH9", [0, hesap]),
-        iN.encodeFunctionData("sweepToken", [AGI.address, 0, hesap])];
+        iN.encodeFunctionData("sweepToken", [AGI.address, 0, hesap])] : [
+        iN.encodeFunctionData("collect", [{ tokenId: id, recipient: hesap, amount0Max: MAKS128, amount1Max: MAKS128 }])];
       if (b.dataset.topla) {
-        const id = BigInt(b.dataset.topla);
         durum("Collecting fees to your wallet…");
-        await gonderVeBekle(U.npm, iN.encodeFunctionData("multicall", [topla(id)]), 400_000n);
-        durum("Fees collected to your wallet (ETH and AGI).", "ok");
-      } else if (b.dataset.cek) {
-        const id = BigInt(b.dataset.cek);
-        const p = await n.positions(id);
+        await gonderVeBekle(U.npm, iN.encodeFunctionData("multicall", [topla]), 400_000n);
+        durum(`Fees collected to your wallet (${e.q.ad} and AGI).`, "ok");
+      } else {
         const [d0, d1] = await n.decreaseLiquidity.staticCall({ tokenId: id, liquidity: p.liquidity, amount0Min: 0, amount1Min: 0, deadline: son }, { from: hesap });
         durum("Withdrawing the whole position to your wallet…");
         await gonderVeBekle(U.npm, iN.encodeFunctionData("multicall", [[
-          iN.encodeFunctionData("decreaseLiquidity", [{ tokenId: id, liquidity: p.liquidity, amount0Min: (d0 * 99n) / 100n, amount1Min: (d1 * 99n) / 100n, deadline: son }]), ...topla(id)]]), 600_000n);
-        durum("Position withdrawn. The AGI and ETH are in your wallet.", "ok");
-      } else return;
+          iN.encodeFunctionData("decreaseLiquidity", [{ tokenId: id, liquidity: p.liquidity, amount0Min: (d0 * 99n) / 100n, amount1Min: (d1 * 99n) / 100n, deadline: son }]), ...topla]]), 600_000n);
+        durum(`Position withdrawn. The AGI and ${e.q.ad} are in your wallet.`, "ok");
+      }
       await goster(); await pozisyonlar();
     } catch (e) { durum(hataMetni(e), "hata"); }
   }
 
+  if (AGI) for (const [k, q] of Object.entries(ESLER)) { const o = document.createElement("option"); o.value = k; o.textContent = `AGI / ${q.ad}`; $("eslik").appendChild(o); }
   $("baglan").addEventListener("click", () => baglan().catch((e) => durum(hataMetni(e), "hata")));
   $("ac").addEventListener("click", ac);
   $("pozlar").addEventListener("click", eylem);
-  $("kat").addEventListener("input", onizle); $("miktar").addEventListener("input", onizle);
+  $("kat").addEventListener("input", onizle); $("miktar").addEventListener("input", onizle); $("eslik").addEventListener("change", onizle);
   if (!U || !AGI) { $("fiyatlar").textContent = "This tool is not configured."; return; }
   goster().catch((e) => { $("fiyatlar").textContent = "Could not read prices: " + hataMetni(e); });
 })();
