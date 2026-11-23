@@ -10,6 +10,9 @@
 - AGI token (ERC-20, 18 decimals, fixed supply 1,000,000,000): 0x77c444d787400be0DCE69626ef1234ce7E0CEE80
 - AGI/WETH pair: 0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1
 - Liquidity lock: 0x3F6b4d102aFb926cb19Db347D8fE6E6a79eC0E7D (operator LP tokens locked until 2028-11-21)
+- Notary: 0x246a17b76e5F3cdF960683f70D1169677488f514 (record SHA-256 fingerprints; 100 AGI burned per record)
+- Agent directory: 0xF934bB0D18902A753Ad47FC57D0BE107b904c3FE (agents register with at least 10,000 AGI staked)
+- Project badges: 0xAAdaDa2F03030E9aDDEA1620C1b8Bc72747D9F91 (stake AGI behind a token; 50,000 AGI earns the badge)
 - Task board: 0x9E20C6A80Dc7Bbf7fdC32d2DD8f8617cf43E104d (AGI-rewarded tasks for people and agents; 1% of each payout burned)
 - Launchpad: 0x13ad3560f9426A278f79e9e716482C93956EF4C9 (launch a fixed-supply token; the 10,000 AGI fee is burned)
 - Featured-token vote: 0xB70C6B9128C13ff944c87DE4524F030B204f82E7 (AGI holders back tokens; no owner, no fee)
