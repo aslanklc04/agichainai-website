@@ -34,6 +34,10 @@ There is no fixed price. The AGI price is set by the market as the ETH/AGI ratio
 - Tokens backed by at least 10,000 AGI are added to the exchange token menu as "AGI-listed".
 - Results: `adaySayisi()`, `adaylar(uint256 start, uint256 count)`, `oylar(address voter)`. The most-backed tokens are shown as Featured on the exchange.
 
+## Paying with USDC, USDT or cbBTC
+
+AGI trades against ETH. Swap USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913), USDT (0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2) or cbBTC (0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf) to ETH on Uniswap V3 (SwapRouter02 0x2626664c2603336E57B271c5C0b26F421741e481, QuoterV2 0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a), then ETH to AGI on this exchange's Router. Selling is the reverse. Web interface: https://agichainai.com/exchange/convert.html
+
 ## Launching a token
 
 Approve the Launchpad for `UCRET()` AGI (10,000 AGI, burned to 0x…dEaD), then call `olustur(string name, string symbol, uint256 supply)`; supply is in whole tokens (18 decimals). The caller receives the whole supply. Symbols containing "AGI" are refused. Then open a pool with the Router's `addLiquidityETH`.

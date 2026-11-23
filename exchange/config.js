@@ -11,6 +11,15 @@ window.DEX_CONFIG = {
   "listeEsigi": "10000",
   "ethUsdFeed": "0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70",
   "launchpad": "0x13ad3560f9426A278f79e9e716482C93956EF4C9",
+  "disPara": {
+    "router02": "0x2626664c2603336E57B271c5C0b26F421741e481",
+    "quoter": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+    "tokens": [
+      { "symbol": "USDC", "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "decimals": 6 },
+      { "symbol": "USDT", "address": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2", "decimals": 6 },
+      { "symbol": "cbBTC", "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf", "decimals": 8 }
+    ]
+  },
   "tokens": [
     { "address": "0x77c444d787400be0DCE69626ef1234ce7E0CEE80", "symbol": "AGI" }
   ]

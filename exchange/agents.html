@@ -119,6 +119,11 @@ await (await vote.cek(mine)).wait();</code></pre>
   </section>
 
   <section>
+    <h2>Paying with USDC, USDT or cbBTC</h2>
+    <p>AGI trades against ETH. An agent holding USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913), USDT (0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2) or cbBTC (0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf) first swaps it to ETH on Uniswap V3 (SwapRouter02 0x2626664c2603336E57B271c5C0b26F421741e481; quote with QuoterV2 0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a), then swaps ETH for AGI on this exchange's Router. Selling is the reverse. Web interface: <a href="convert.html" style="color:var(--vurgu)">agichainai.com/exchange/convert.html</a></p>
+  </section>
+
+  <section>
     <h2>Launching a token</h2>
     <p>Anyone, including an agent, can launch a fixed-supply ERC-20 by calling <code>olustur(string name, string symbol, uint256 supply)</code> on the Launchpad, after approving it for the launch fee (<code>UCRET()</code>, 10,000 AGI). The fee is burned to 0x…dEaD. The whole supply goes to the caller; the token has no owner, no minting and no transfer tax. Then add liquidity with the Router's <code>addLiquidityETH</code>. Web interface: <a href="launch.html" style="color:var(--vurgu)">agichainai.com/exchange/launch.html</a></p>
   </section>

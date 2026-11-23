@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGIChainAI — Buy or sell AGI with USDC, USDT or BTC</title>
+<meta name="description" content="Buy or sell AGI on Base with USDC, USDT or cbBTC. Converted through Uniswap to ETH, then traded in the AGI/ETH pool of the AGIChainAI Exchange.">
+<style>
+  :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--yazi); }
+  header { padding:14px 18px; border-bottom:1px solid var(--kenar); font-weight:700; font-size:18px; }
+  main { max-width:460px; margin:20px auto; padding:0 14px; }
+  .kart { background:var(--kart); border:1px solid var(--kenar); border-radius:14px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  label { display:block; font-size:12px; color:var(--soluk); margin:10px 0 4px; }
+  select, input { width:100%; background:var(--bg); border:1px solid var(--kenar); border-radius:8px; color:var(--yazi); font-size:16px; padding:10px; }
+  button { width:100%; background:var(--vurgu); color:#fff; border:none; border-radius:10px; padding:13px; font-size:16px; margin-top:12px; cursor:pointer; }
+  button.ikincil { background:transparent; border:1px solid var(--kenar); color:var(--yazi); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .ince { font-size:13px; color:var(--soluk); line-height:1.5; }
+  .adres { font-family:ui-monospace,monospace; font-size:12px; color:var(--soluk); word-break:break-all; }
+  .adres a, a { color:var(--vurgu); }
+  .durum { min-height:20px; font-size:13px; margin-top:10px; word-break:break-word; }
+  .durum.hata { color:var(--hata); } .durum.ok { color:var(--ok); }
+  .satir { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--kenar); font-size:14px; }
+  .satir:last-child { border-bottom:none; }
+  .gizli { display:none; }
+  .bar { height:6px; background:var(--kenar); border-radius:4px; margin-top:4px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--vurgu); }
+  .resmi { color:var(--ok); font-size:11px; margin-left:4px; } .uyar { color:#f5d77a; font-size:11px; margin-left:4px; }
+</style>
+</head>
+<body>
+<header>Buy or sell AGI with USDC, USDT or BTC</header>
+<main>
+  <section class="kart">
+    <h2>How it works</h2>
+    <p class="ince">AGI trades against ETH on this exchange. To pay or get paid in USDC, USDT or BTC (cbBTC on Base), this page makes two trades in a row: your coin ↔ ETH on <b>Uniswap</b>, Base's largest exchange, then ETH ↔ AGI in our AGI/ETH pool. You confirm each step in your wallet. Prices come from the pools and change with every trade.</p>
+  </section>
+
+  <section class="kart">
+    <button id="baglan">Connect wallet</button>
+    <div class="ince" id="cuzdan" style="margin-top:8px"></div>
+  </section>
+
+  <section class="kart">
+    <div style="display:flex;gap:8px">
+      <button id="mod-al" style="margin:0">Buy AGI</button>
+      <button id="mod-sat" class="ikincil" style="margin:0">Sell AGI</button>
+    </div>
+    <label for="para">Coin</label>
+    <select id="para"></select>
+    <label for="miktar" id="miktar-etiket">You pay</label>
+    <input id="miktar" inputmode="decimal" placeholder="e.g. 10" autocomplete="off">
+    <div class="ince" id="bakiye"></div>
+    <label for="kayma">Max price change per step (%)</label>
+    <input id="kayma" inputmode="decimal" value="1">
+    <div class="kart" style="margin-top:12px;padding:12px" id="teklif-kart">
+      <div id="teklif" class="ince">Enter an amount to see a quote.</div>
+      <div id="rota" class="ince" style="margin-top:6px"></div>
+    </div>
+    <button id="islem" disabled>Connect your wallet first</button>
+    <p class="ince">Keep a little ETH for network fees. If the second step fails or you reject it, the ETH from the first step stays in your wallet; you can use it on the <a href="./">exchange</a>.</p>
+  </section>
+
+  <div class="durum" id="durum"></div>
+  <p class="ince"><a href="./">← Exchange</a> · <a href="transparency.html">Transparency</a> · Not available to residents of Türkiye.</p>
+</main>
+
+<script src="ethers.umd.min.js"></script>
+<script>document.write('<script src="config.js?v=' + Date.now() + '"><\/script>');</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const C = window.DEX_CONFIG || {};
+  const D = C.disPara || null;
+  const HEDEF = Number(C.chainId || 8453);
+  const RPC = C.rpc || { 8453: "https://mainnet.base.org", 84532: "https://sepolia.base.org" }[HEDEF];
+  const KASIF = { 84532: "https://sepolia.basescan.org", 8453: "https://basescan.org" }[HEDEF] || null;
+  const AGLAR = { 8453: { chainId: "0x2105", chainName: "Base", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: ["https://mainnet.base.org"], blockExplorerUrls: ["https://basescan.org"] } };
+  const AGI = (C.tokens && C.tokens[0]) || null;
+  const ERC20 = ["function balanceOf(address) view returns (uint256)", "function approve(address,uint256) returns (bool)", "function allowance(address,address) view returns (uint256)"];
+  const V2 = ["function getAmountsOut(uint256,address[]) view returns (uint256[])", "function swapExactETHForTokens(uint256,address[],address,uint256) payable returns (uint256[])", "function swapExactTokensForETH(uint256,uint256,address[],address,uint256) returns (uint256[])"];
+  const Q2 = ["function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96)) returns (uint256 amountOut,uint160,uint32,uint256)"];
+  const R02 = ["function exactInputSingle((address tokenIn,address tokenOut,uint24 fee,address recipient,uint256 amountIn,uint256 amountOutMinimum,uint160 sqrtPriceLimitX96)) payable returns (uint256)", "function unwrapWETH9(uint256 amountMinimum,address recipient) payable", "function multicall(uint256 deadline,bytes[] data) payable returns (bytes[])"];
+  const WETH_OLAY = new ethers.Interface(["event Withdrawal(address indexed src, uint256 wad)"]);
+  const ROUTER_KENDI = "0x0000000000000000000000000000000000000002"; // SwapRouter02: ADDRESS_THIS
+  const UCRETLER = [100, 500, 3000, 10000];
+  const GAS = { approve: 90_000n, v3: 400_000n, v2: 250_000n };
+  const trBolge = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Istanbul"; } catch (e) { return false; } })();
+  const okur = RPC ? new ethers.JsonRpcProvider(RPC, HEDEF, { staticNetwork: true }) : null;
+  let provider, hesap, mod = "al", sonTeklif = null, sayac = 0;
+
+  const durum = (m, tur) => { $("durum").textContent = m || ""; $("durum").className = "durum" + (tur ? " " + tur : ""); };
+  const kasif = (x) => KASIF ? `<a href="${KASIF}/address/${x}" target="_blank" rel="noopener">${x}</a>` : x;
+  const hataMetni = (e) => (e && (e.code === 4001 || e.code === "ACTION_REJECTED")) ? "You rejected the transaction in MetaMask." : ("Error: " + ((e && (e.shortMessage || e.message)) || String(e))).slice(0, 240);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const sade = (s) => String(s).normalize("NFKD").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const resmiMi = (a) => (C.tokens || []).some((t) => t.address.toLowerCase() === a.toLowerCase());
+  const benzerMi = (sym, a) => !resmiMi(a) && (C.tokens || []).some((t) => sade(sym).includes(sade(t.symbol)));
+  function sayiCoz(s) {
+    s = String(s || "").replace(/[\s_\u00a0']/g, ""); if (!s) return "";
+    const v = s.indexOf(","), n = s.indexOf(".");
+    if (v >= 0 && n >= 0) { const o = s.lastIndexOf(",") > s.lastIndexOf(".") ? "," : "."; s = s.split(o === "," ? "." : ",").join("").replace(o, "."); }
+    else if (v >= 0 || n >= 0) { const ay = v >= 0 ? "," : "."; const p = s.split(ay); if (p.length > 2 && p.slice(1).every((x) => /^\d{3}$/.test(x))) s = p.join(""); else if (p.length === 2) s = p[0] + "." + p[1]; else s = "!"; }
+    return /^\d*\.?\d*$/.test(s) && s !== "." ? s : "!";
+  }
+  const fmt = (x) => Number(ethers.formatEther(x)).toLocaleString("en-US", { maximumFractionDigits: 2 });
+
+  // MetaMask mobil, site iznini ağ başına tutuyor; ağ değişince 'from' reddedilebiliyor.
+  async function guvenliGonder(tx) {
+    const adresHatasi = (e) => /must provide an Ethereum address|not been authorized|unauthorized/i.test((e && e.message) || "") || (e && e.code === 4100);
+    const gonder = (t) => window.ethereum.request({ method: "eth_sendTransaction", params: [t] });
+    try { return await gonder({ ...tx, from: tx.from.toLowerCase() }); }
+    catch (e1) {
+      if (!adresHatasi(e1)) throw e1;
+      try {
+        await window.ethereum.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] });
+        const h = await window.ethereum.request({ method: "eth_accounts" });
+        if (h && h.length) return await gonder({ ...tx, from: h[0].toLowerCase() });
+      } catch (e2) { if (e2 && e2.code === 4001) throw e2; if (!adresHatasi(e2)) throw e2; }
+      const { from, ...adressiz } = tx;
+      return await gonder(adressiz);
+    }
+  }
+  async function gonderVeBekle(to, data, gas, deger) {
+    durum("Waiting for approval in MetaMask…");
+    const tx = { from: hesap, data, gas: "0x" + gas.toString(16) }; if (to) tx.to = to; if (deger) tx.value = "0x" + deger.toString(16);
+    const hash = await guvenliGonder(tx);
+    durum("Sent; waiting for the blockchain… (" + hash.slice(0, 12) + "…)");
+    for (let i = 0; i < 180; i++) {
+      const m = await provider.getTransactionReceipt(hash).catch(() => null);
+      if (m) { if (m.status === 0) throw new Error("revert: " + hash); return m; }
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+    throw new Error("timeout: " + hash);
+  }
+
+
+
+
+  const paraBul = () => D.tokens.find((t) => t.address === $("para").value);
+  const bicim = (x, d, n = 6) => Number(ethers.formatUnits(x, d)).toLocaleString("en-US", { maximumFractionDigits: n });
+  const kaymaBp = () => { const k = Number(sayiCoz($("kayma").value)); if (!(k > 0 && k <= 20)) throw new Error("Max price change must be between 0.1 and 20%."); return BigInt(Math.round(k * 100)); };
+  const eksi = (x, bp) => (x * (10000n - bp)) / 10000n;
+
+  async function enIyiV3(tokenIn, tokenOut, amountIn) {
+    const q = new ethers.Contract(D.quoter, Q2, okur);
+    let en = null;
+    for (const fee of UCRETLER) {
+      try {
+        const [out] = await q.quoteExactInputSingle.staticCall({ tokenIn, tokenOut, amountIn, fee, sqrtPriceLimitX96: 0 });
+        if (!en || out > en.out) en = { fee, out };
+      } catch (e) {}
+    }
+    if (!en || en.out === 0n) throw new Error("No Uniswap pool can take this trade right now.");
+    return en;
+  }
+
+  async function teklifAl() {
+    const benim = ++sayac;
+    sonTeklif = null; $("islem").disabled = true;
+    const s = sayiCoz($("miktar").value);
+    if (!s || s === "!" || Number(s) <= 0) { $("teklif").textContent = "Enter an amount to see a quote."; $("rota").textContent = ""; islemDugmesi(); return; }
+    const p = paraBul();
+    const v2 = new ethers.Contract(C.router, V2, okur);
+    $("teklif").textContent = "Getting a quote…";
+    try {
+      let t;
+      if (mod === "al") {
+        const girdi = ethers.parseUnits(s, p.decimals);
+        const v3 = await enIyiV3(p.address, C.weth, girdi);
+        const [, agi] = await v2.getAmountsOut(v3.out, [C.weth, AGI.address]);
+        t = { mod, p, girdi, v3, eth: v3.out, cikti: agi };
+        if (benim !== sayac) return;
+        $("teklif").innerHTML = `You pay <b>${bicim(girdi, p.decimals)} ${esc(p.symbol)}</b> and get about <b>${bicim(agi, 18, 2)} AGI</b>.`;
+        $("rota").textContent = `Route: ${p.symbol} → ${bicim(v3.out, 18)} ETH on Uniswap (pool fee ${v3.fee / 10000}%) → AGI in the AGIChainAI pool (fee 0.3%).`;
+      } else {
+        const girdi = ethers.parseEther(s);
+        const [, eth] = await v2.getAmountsOut(girdi, [AGI.address, C.weth]);
+        const v3 = await enIyiV3(C.weth, p.address, eth);
+        t = { mod, p, girdi, v3, eth, cikti: v3.out };
+        if (benim !== sayac) return;
+        $("teklif").innerHTML = `You sell <b>${bicim(girdi, 18, 2)} AGI</b> and get about <b>${bicim(v3.out, p.decimals)} ${esc(p.symbol)}</b>.`;
+        $("rota").textContent = `Route: AGI → ${bicim(eth, 18)} ETH in the AGIChainAI pool (fee 0.3%) → ${p.symbol} on Uniswap (pool fee ${v3.fee / 10000}%).`;
+      }
+      sonTeklif = t; islemDugmesi();
+    } catch (e) { if (benim === sayac) { $("teklif").textContent = hataMetni(e).replace(/^Error: /, ""); $("rota").textContent = ""; } }
+  }
+
+  function islemDugmesi() {
+    const b = $("islem");
+    if (!hesap) { b.textContent = "Connect your wallet first"; b.disabled = true; return; }
+    b.textContent = mod === "al" ? "Buy AGI" : "Sell AGI";
+    b.disabled = !sonTeklif;
+  }
+
+  async function bakiyeGoster() {
+    if (!hesap) return;
+    const p = paraBul();
+    const [b, a, e] = await Promise.all([new ethers.Contract(p.address, ERC20, okur).balanceOf(hesap), new ethers.Contract(AGI.address, ERC20, okur).balanceOf(hesap), okur.getBalance(hesap)]);
+    $("bakiye").textContent = `In your wallet: ${bicim(b, p.decimals)} ${p.symbol} · ${bicim(a, 18, 2)} AGI · ${bicim(e, 18)} ETH`;
+  }
+
+  async function onayGerekirse(token, harcayan, miktar, etiket) {
+    const t = new ethers.Contract(token, ERC20, okur);
+    if ((await t.allowance(hesap, harcayan)) >= miktar) return;
+    durum(etiket);
+    await gonderVeBekle(token, new ethers.Interface(ERC20).encodeFunctionData("approve", [harcayan, miktar]), GAS.approve);
+  }
+  const cekilenEth = (m, kaynak) => {
+    let top = 0n;
+    for (const l of m.logs) {
+      if (l.address.toLowerCase() !== C.weth.toLowerCase()) continue;
+      try { const o = WETH_OLAY.parseLog(l); if (o && o.args.src.toLowerCase() === kaynak.toLowerCase()) top += o.args.wad; } catch (e) {}
+    }
+    return top;
+  };
+
+  async function islem() {
+    try {
+      if (!sonTeklif) return;
+      const t = sonTeklif, bp = kaymaBp(), p = t.p;
+      const son = BigInt((await okur.getBlock("latest")).timestamp + 1200);
+      const iR = new ethers.Interface(R02), iV = new ethers.Interface(V2);
+      if (t.mod === "al") {
+        if ((await new ethers.Contract(p.address, ERC20, okur).balanceOf(hesap)) < t.girdi) throw new Error(`You do not have that much ${p.symbol}.`);
+        await onayGerekirse(p.address, D.router02, t.girdi, `Step 1/3: allow Uniswap to take exactly ${bicim(t.girdi, p.decimals)} ${p.symbol}…`);
+        durum(`Step 2/3: ${p.symbol} → ETH on Uniswap…`);
+        const v3 = await enIyiV3(p.address, C.weth, t.girdi);
+        const minEth = eksi(v3.out, bp);
+        const veri = iR.encodeFunctionData("multicall", [son, [
+          iR.encodeFunctionData("exactInputSingle", [{ tokenIn: p.address, tokenOut: C.weth, fee: v3.fee, recipient: ROUTER_KENDI, amountIn: t.girdi, amountOutMinimum: minEth, sqrtPriceLimitX96: 0 }]),
+          iR.encodeFunctionData("unwrapWETH9", [minEth, hesap])]]);
+        const m1 = await gonderVeBekle(D.router02, veri, GAS.v3);
+        const eth = cekilenEth(m1, D.router02);
+        if (eth === 0n) throw new Error("Could not read the ETH received in step 2. Check your wallet; you can finish on the exchange.");
+        durum(`Step 3/3: ${bicim(eth, 18)} ETH → AGI…`);
+        const [, agi] = await new ethers.Contract(C.router, V2, okur).getAmountsOut(eth, [C.weth, AGI.address]);
+        await gonderVeBekle(C.router, iV.encodeFunctionData("swapExactETHForTokens", [eksi(agi, bp), [C.weth, AGI.address], hesap, son]), GAS.v2, eth);
+        durum(`Done. You bought about ${bicim(agi, 18, 2)} AGI with ${bicim(t.girdi, p.decimals)} ${p.symbol}.`, "ok");
+      } else {
+        if ((await new ethers.Contract(AGI.address, ERC20, okur).balanceOf(hesap)) < t.girdi) throw new Error("You do not have that much AGI.");
+        await onayGerekirse(AGI.address, C.router, t.girdi, `Step 1/3: allow the exchange to take exactly ${bicim(t.girdi, 18, 2)} AGI…`);
+        durum("Step 2/3: AGI → ETH on the AGIChainAI pool…");
+        const [, eth0] = await new ethers.Contract(C.router, V2, okur).getAmountsOut(t.girdi, [AGI.address, C.weth]);
+        const m1 = await gonderVeBekle(C.router, iV.encodeFunctionData("swapExactTokensForETH", [t.girdi, eksi(eth0, bp), [AGI.address, C.weth], hesap, son]), GAS.v2);
+        const eth = cekilenEth(m1, C.router);
+        if (eth === 0n) throw new Error("Could not read the ETH received in step 2. Check your wallet.");
+        durum(`Step 3/3: ${bicim(eth, 18)} ETH → ${p.symbol} on Uniswap…`);
+        const v3 = await enIyiV3(C.weth, p.address, eth);
+        const veri = iR.encodeFunctionData("multicall", [son, [
+          iR.encodeFunctionData("exactInputSingle", [{ tokenIn: C.weth, tokenOut: p.address, fee: v3.fee, recipient: hesap, amountIn: eth, amountOutMinimum: eksi(v3.out, bp), sqrtPriceLimitX96: 0 }])]]);
+        await gonderVeBekle(D.router02, veri, GAS.v3, eth);
+        durum(`Done. You sold ${bicim(t.girdi, 18, 2)} AGI for about ${bicim(v3.out, p.decimals)} ${p.symbol}.`, "ok");
+      }
+      await bakiyeGoster(); await teklifAl();
+    } catch (e) { durum(hataMetni(e), "hata"); }
+  }
+
+  async function baglan() {
+    if (!window.ethereum) { durum("No wallet found. Open this page in the MetaMask app's browser.", "hata"); return; }
+    provider = new ethers.BrowserProvider(window.ethereum);
+    await provider.send("eth_requestAccounts", []);
+    if (Number((await provider.getNetwork()).chainId) !== HEDEF) {
+      try {
+        try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x" + HEDEF.toString(16) }] }); }
+        catch (e) { if (AGLAR[HEDEF]) await window.ethereum.request({ method: "wallet_addEthereumChain", params: [AGLAR[HEDEF]] }); else throw e; }
+        provider = new ethers.BrowserProvider(window.ethereum);
+      } catch (e) { durum("Switch your wallet to the Base network and try again.", "hata"); return; }
+    }
+    let h = await window.ethereum.request({ method: "eth_accounts" });
+    if (!h || !h.length) h = await window.ethereum.request({ method: "eth_requestAccounts" });
+    const adr = ethers.getAddress(h[0]);
+    const isletmeci = C.isletmeci && adr.toLowerCase() === C.isletmeci.toLowerCase();
+    if (trBolge && !isletmeci) { durum("This service is not available to residents of Türkiye.", "hata"); return; }
+    hesap = adr;
+    $("cuzdan").textContent = hesap.slice(0, 8) + "…" + hesap.slice(-6);
+    $("baglan").textContent = "Connected"; $("baglan").disabled = true;
+    islemDugmesi(); await bakiyeGoster();
+  }
+
+  function modSec(m) {
+    mod = m;
+    $("mod-al").className = m === "al" ? "" : "ikincil"; $("mod-sat").className = m === "sat" ? "" : "ikincil";
+    $("miktar-etiket").textContent = m === "al" ? "You pay" : "AGI to sell";
+    $("miktar").placeholder = m === "al" ? "e.g. 10" : "e.g. 100000";
+    teklifAl();
+  }
+
+  if (!D || !AGI || !C.router) { $("teklif").textContent = "This page is not configured."; return; }
+  for (const t of D.tokens) { const o = document.createElement("option"); o.value = t.address; o.textContent = t.symbol; $("para").appendChild(o); }
+  let zaman = null; const gecikmeli = () => { clearTimeout(zaman); zaman = setTimeout(teklifAl, 400); };
+  $("miktar").addEventListener("input", gecikmeli);
+  $("para").addEventListener("change", () => { teklifAl(); bakiyeGoster().catch(() => {}); });
+  $("mod-al").addEventListener("click", () => modSec("al"));
+  $("mod-sat").addEventListener("click", () => modSec("sat"));
+  $("baglan").addEventListener("click", () => baglan().catch((e) => durum(hataMetni(e), "hata")));
+  $("islem").addEventListener("click", islem);
+})();
+</script>
+</body>
+</html>
