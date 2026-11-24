@@ -46,6 +46,12 @@
   </section>
 
   <section>
+    <h2>AGI allocation</h2>
+    <p class="ince">Where the AGI supply is, read live from the blockchain. All of these wallets belong to the founder; they are separated by purpose so anyone can follow how AGI is used. Nothing here is locked unless stated.</p>
+    <table id="dagilim"><tr><td colspan="2" class="ince">Loading…</td></tr></table>
+  </section>
+
+  <section>
     <h2>Fees</h2>
     <ul>
       <li><b>0.30%</b> per swap, paid by the trader — the standard Uniswap V2 fee.</li>
@@ -143,6 +149,7 @@
   if (!C.factory || !RPC) { $("okuma-durum").textContent = "The exchange has not been deployed yet; on-chain values will appear here after deployment."; return; }
   try {
     const p = new ethers.JsonRpcProvider(RPC, Number(C.chainId), { staticNetwork: true });
+    const ercO2 = (a) => new ethers.Contract(a, ["function totalSupply() view returns (uint256)", "function balanceOf(address) view returns (uint256)"], p);
     const f = new ethers.Contract(C.factory, ["function feeTo() view returns (address)", "function feeToSetter() view returns (address)", "function allPairsLength() view returns (uint)"], p);
     const r = new ethers.Contract(C.router, ["function factory() view returns (address)", "function WETH() view returns (address)"], p);
     const [feeTo, setter, ciftler, rf, rw] = await Promise.all([f.feeTo(), f.feeToSetter(), f.allPairsLength(), r.factory(), r.WETH()]);
@@ -271,8 +278,38 @@
         tbl.appendChild(satir(`AGI/${q.ad} pool holds`, `${Number(ethers.formatEther(ba)).toLocaleString("en-US")} AGI + ${Number(ethers.formatUnits(bq, q.ond)).toLocaleString("en-US", { maximumFractionDigits: 8 })} ${q.birim}. The operator placed AGI there single-sided: it is sold only as the price rises, and the operator can withdraw it.`, ["on-chain", "r-ok"]));
       }
     }
+    // AGI dağılımı: amaçlarına göre ayrılmış kurucu cüzdanları + havuzlar, canlı bakiye ve arz payı
+    if (C.agiCuzdanlar && C.tokens && C.tokens[0]) {
+      const dt = $("dagilim"); dt.innerHTML = "";
+      const agi = ercO2(C.tokens[0].address);
+      const arz = await agi.totalSupply();
+      const yuzde = (x) => arz > 0n ? (Number((x * 10000n) / arz) / 100).toLocaleString("en-US") + "%" : "—";
+      const sayi = (x) => Number(ethers.formatEther(x)).toLocaleString("en-US", { maximumFractionDigits: 0 });
+      let toplam = 0n;
+      for (const w of C.agiCuzdanlar) {
+        const b = await agi.balanceOf(w.adres); toplam += b;
+        const d = document.createElement("span");
+        d.append(document.createTextNode(`${sayi(b)} AGI (${yuzde(b)} of supply) · planned ${Number(w.plan).toLocaleString("en-US")} AGI`));
+        d.append(document.createElement("br"));
+        const n = document.createElement("span"); n.className = "ince"; n.textContent = w.amac; d.append(n, document.createElement("br"), adresHucre(w.adres));
+        dt.appendChild(satir(w.ad, d));
+      }
+      const havuzlar = [];
+      const cf = await new ethers.Contract(C.factory, ["function getPair(address,address) view returns (address)"], p).getPair(C.tokens[0].address, C.weth);
+      if (cf !== ethers.ZeroAddress) havuzlar.push(["AGIChainAI AGI/ETH pool (LP locked)", cf]);
+      if (C.uniswapV3) {
+        const f5 = new ethers.Contract(C.uniswapV3.fabrika, ["function getPool(address,address,uint24) view returns (address)"], p);
+        const usdc = ((C.disPara && C.disPara.tokens) || []).find((t) => t.symbol === "USDC");
+        for (const [ad, q] of [["Uniswap AGI/WETH pool (sold only as price rises)", C.weth], ["Uniswap AGI/USDC pool (sold only as price rises)", usdc && usdc.address]]) {
+          if (!q) continue; const h = await f5.getPool(C.tokens[0].address, q, 10000); if (h !== ethers.ZeroAddress) havuzlar.push([ad, h]);
+        }
+      }
+      for (const [ad, h] of havuzlar) { const b = await agi.balanceOf(h); toplam += b; dt.appendChild(satir(ad, `${sayi(b)} AGI (${yuzde(b)} of supply)`)); }
+      const kalan = arz > toplam ? arz - toplam : 0n;
+      dt.appendChild(satir("Everyone else", `${sayi(kalan)} AGI (${yuzde(kalan)} of supply) — buyers, task rewards and AGI held in contracts`));
+    }
     // Kurucunun elindeki token payı: kilit havuzu korur ama kurucu satışını tek başına engellemez
-    const ercO = (a) => new ethers.Contract(a, ["function totalSupply() view returns (uint256)", "function balanceOf(address) view returns (uint256)"], p);
+    const ercO = ercO2;
     if (C.isletmeci) for (const t of C.tokens || []) {
         const [arz, b] = await Promise.all([ercO(t.address).totalSupply(), ercO(t.address).balanceOf(C.isletmeci)]);
         tbl.appendChild(satir(`${String(t.symbol).slice(0, 12)} held by the operator wallet (unlocked)`, arz > 0n ? (Number((b * 10000n) / arz) / 100) + "% of supply" : "—", ["on-chain", "r-ok"]));

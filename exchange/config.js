@@ -5,6 +5,12 @@ window.DEX_CONFIG = {
   "factory": "0xCD7B0C7EA761565CA5A2444bf1cCcd29A126F824",
   "router": "0x51847Dc7F3E075143751D93dd66E4322FB4BccbD",
   "isletmeci": "0x0F3A5d0f1977c2b3863a6903eD18568C55700426",
+  "agiCuzdanlar": [
+    { "ad": "Founder (operator wallet)", "adres": "0x0F3A5d0f1977c2b3863a6903eD18568C55700426", "plan": "400000000", "amac": "Founder share. Also signs operator actions (Uniswap positions, featured tokens)." },
+    { "ad": "Treasury", "adres": "0xd92c9311941e486a1cE7Ef7f33e5Eb6ae67159d7", "plan": "250000000", "amac": "Development, running costs and partnerships." },
+    { "ad": "Rewards", "adres": "0x3FdF54A1D7379Ab484AFdc1Fb3574F67BcC7CaAD", "plan": "200000000", "amac": "Task-board bounties and rewards for agents that integrate AGI." },
+    { "ad": "Liquidity reserve", "adres": "0xB4D2dBa940336B131a067c4093B1e7Bc845106CD", "plan": "125000000", "amac": "Future pools and single-sided Uniswap positions." }
+  ],
   "platformUcreti": true,
   "kilit": "0x3F6b4d102aFb926cb19Db347D8fE6E6a79eC0E7D",
   "oy": "0xB70C6B9128C13ff944c87DE4524F030B204f82E7",
