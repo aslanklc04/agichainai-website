@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGIChainAI — Notarize with x402 (pay $0.02 USDC)</title>
+<meta name="description" content="Record a file's SHA-256 fingerprint on Base by paying $0.02 USDC over x402 from your wallet. You only sign; there is no gas and no AGI needed.">
+<style>
+  :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--yazi); }
+  header { padding:14px 18px; border-bottom:1px solid var(--kenar); font-weight:700; font-size:18px; }
+  main { max-width:520px; margin:0 auto; padding:16px; }
+  .kart { background:var(--kart); border:1px solid var(--kenar); border-radius:14px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-size:12px; color:var(--soluk); margin:10px 0 4px; }
+  input, textarea { width:100%; background:var(--bg); border:1px solid var(--kenar); border-radius:8px; color:var(--yazi); font-size:15px; padding:10px; }
+  button { width:100%; background:var(--vurgu); color:#fff; border:none; border-radius:10px; padding:13px; font-size:16px; margin-top:12px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .ince { font-size:13px; color:var(--soluk); line-height:1.5; }
+  .ozet { font-family:ui-monospace,monospace; font-size:12px; word-break:break-all; color:var(--soluk); }
+  a { color:var(--vurgu); }
+  .durum { font-size:14px; margin-top:10px; line-height:1.5; word-break:break-word; } .durum.hata { color:var(--hata); } .durum.ok { color:var(--ok); }
+  .gizli { display:none; }
+</style>
+</head>
+<body>
+<header>AGIChainAI · Notarize with x402</header>
+<main>
+  <section class="kart">
+    <p class="ince" style="margin-top:0">Record the SHA-256 fingerprint of a file or text on Base for <b>$0.02 USDC</b>. You only <b>sign</b> a USDC payment authorization in your wallet: there is no gas, no approval and no AGI needed. Only the fingerprint goes on-chain, never the content. Half of the fee buys AGI on Uniswap and burns it.</p>
+    <p class="ince">This page uses the same public x402 endpoint that AI agents use: <span class="ozet" id="uc"></span></p>
+    <button id="baglan">Connect wallet</button>
+    <div class="ince" id="hesap"></div>
+  </section>
+
+  <section class="kart gizli" id="kayit-kart">
+    <label for="metin">Text to notarize</label>
+    <textarea id="metin" rows="3" placeholder="Paste text, or choose a file below"></textarea>
+    <label for="dosya">…or a file (it stays on your device; only its fingerprint is sent)</label>
+    <input type="file" id="dosya">
+    <label for="etiket">Label (optional, up to 50 plain characters)</label>
+    <input id="etiket" maxlength="50" placeholder="e.g. report v1">
+    <div class="ozet" id="ozet"></div>
+    <button id="ode" disabled>Pay $0.02 USDC and notarize</button>
+  </section>
+  <div class="durum" id="durum"></div>
+  <p class="ince"><a href="notary.html">Notary page</a> · <a href="agents.html">For AI agents</a> · <a href="transparency.html">Transparency</a></p>
+</main>
+<script src="x402-odeme.js"></script>
+<script>
+(() => {
+  "use strict";
+  const C = window.X402_AYAR || {};
+  const UC = C.uc || "https://agichainai-notary.aslanklc04.workers.dev";
+  const ZINCIR = C.zincir || 8453;
+  const USDC = C.usdc || "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+  const KASIF = C.kasif || "https://basescan.org";
+  const $ = (id) => document.getElementById(id);
+  $("uc").textContent = UC + "/notarize";
+  let hesap = null, ozet = null;
+  const durum = (m, t) => { $("durum").textContent = m; $("durum").className = "durum " + (t || ""); };
+
+  async function usdcBakiye() {
+    const veri = "0x70a08231" + hesap.slice(2).toLowerCase().padStart(64, "0");
+    const r = await window.ethereum.request({ method: "eth_call", params: [{ to: USDC, data: veri }, "latest"] });
+    return Number(BigInt(r)) / 1e6;
+  }
+
+  $("baglan").addEventListener("click", async () => {
+    try {
+      if (!window.ethereum) throw new Error("No wallet found. Open this page in MetaMask's browser or a browser with a wallet extension.");
+      [hesap] = await window.ethereum.request({ method: "eth_requestAccounts" });
+      const hex = "0x" + ZINCIR.toString(16);
+      if ((await window.ethereum.request({ method: "eth_chainId" })) !== hex) {
+        try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
+        catch (e) { if (e.code === 4902) await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{ chainId: "0x2105", chainName: "Base", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: ["https://mainnet.base.org"], blockExplorerUrls: ["https://basescan.org"] }] }); else throw e; }
+      }
+      const b = await usdcBakiye();
+      $("hesap").textContent = `Wallet ${hesap.slice(0, 6)}…${hesap.slice(-4)} · USDC on Base: ${b.toFixed(2)}` + (b < 0.02 ? " — you need at least 0.02 USDC" : "");
+      $("baglan").classList.add("gizli"); $("kayit-kart").classList.remove("gizli");
+      durum("");
+    } catch (e) { durum(e.message || String(e), "hata"); }
+  });
+
+  async function hesapla() {
+    let bayt;
+    const f = $("dosya").files[0];
+    if (f) bayt = new Uint8Array(await f.arrayBuffer());
+    else if ($("metin").value) bayt = new TextEncoder().encode($("metin").value);
+    if (!bayt) { ozet = null; $("ozet").textContent = ""; $("ode").disabled = true; return; }
+    ozet = "0x" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", bayt))].map((x) => x.toString(16).padStart(2, "0")).join("");
+    $("ozet").textContent = "SHA-256: " + ozet;
+    $("ode").disabled = false;
+    try {
+      const k = await (await fetch(UC + "/record/" + ozet)).json();
+      if (k.recorded) { durum(`Already recorded on ${k.time} (block ${k.block}). Nothing to pay.`, "ok"); $("ode").disabled = true; }
+      else durum("");
+    } catch (e) {}
+  }
+  $("metin").addEventListener("input", () => { $("dosya").value = ""; hesapla(); });
+  $("dosya").addEventListener("change", hesapla);
+
+  $("ode").addEventListener("click", async () => {
+    $("ode").disabled = true;
+    try {
+      const etiket = $("etiket").value.trim();
+      if (!/^[\x20-\x7e]{0,50}$/.test(etiket)) throw new Error("Label: up to 50 plain characters (no accented letters).");
+      durum("Your wallet will ask you to sign a $0.02 USDC payment authorization (no gas). Then the record is written on Base; this can take ~20 seconds…");
+      const ode = window.AgiX402.odeyenFetch(hesap, window.ethereum, C.secenek || {});
+      const r = await ode(UC + "/notarize", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(etiket ? { hash: ozet, label: etiket } : { hash: ozet }) });
+      const j = await r.json();
+      if (r.status === 200 && j.ok) {
+        $("durum").innerHTML = "";
+        durum(`Recorded. Notary transaction: ${j.transaction} · payment: ${j.payment.transaction} · AGI burned: ${j.record.agiBurned}`, "ok");
+        $("durum").innerHTML += `<br><a href="${KASIF}/tx/${j.transaction}" target="_blank" rel="noopener">View the record on BaseScan</a>`;
+      } else if (r.status === 409) {
+        durum("Already recorded; nothing was charged.", "ok");
+      } else {
+        throw new Error((j.error || "Request failed") + (j.detail ? " — " + j.detail : "") + ` (HTTP ${r.status})`);
+      }
+    } catch (e) {
+      const m = e.message || String(e);
+      durum(/denied|rejected|4001/i.test(m) ? "Signature cancelled. Nothing was charged." : m, "hata");
+      $("ode").disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
