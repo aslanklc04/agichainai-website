@@ -36,7 +36,7 @@
 <main>
   <section class="kart">
     <h2>How it works</h2>
-    <p class="ince">Choose a file or type a text. Your browser computes its SHA-256 fingerprint; <b>the file itself never leaves your device</b> and is never put on the blockchain. Recording the fingerprint on Base proves the exact content existed no later than that moment. Each fingerprint can be recorded only once, so the first record wins. A record costs <span id="ucret-yazi">…</span> AGI, which is burned.</p>
+    <p class="ince">Choose a file or type a text. Your browser computes its SHA-256 fingerprint; <b>the file itself never leaves your device</b> and is never put on the blockchain. Recording the fingerprint on Base proves the exact content existed no later than that moment. Each fingerprint can be recorded only once, so the first record wins. A record costs <span id="ucret-yazi">…</span> AGI, which is burned<span id="usdc-yazi" class="gizli">, or <b>0.01 USDC</b>: the USDC buys AGI on Uniswap and all of that AGI is burned</span>.</p>
     <p class="ince">Useful for: reports, contracts, designs, AI model outputs and datasets. Anyone can verify a file later on this page, with nothing but the file. <span id="istatistik"></span></p>
   </section>
 
@@ -55,6 +55,10 @@
     <h2>2. Record it</h2>
     <label for="etiket">Public label (optional, up to 100 characters; never put personal data here)</label>
     <input id="etiket" maxlength="100" placeholder="e.g. Audit report v1">
+    <div id="odeme-kutu" class="gizli" style="margin-top:8px">
+      <label><input type="radio" name="odeme" value="usdc" checked style="width:auto"> Pay <b>0.01 USDC</b> (buys AGI on Uniswap and burns it)</label><br>
+      <label><input type="radio" name="odeme" value="agi" style="width:auto"> Pay <span class="agi-ucret">100</span> AGI (burned)</label>
+    </div>
     <button id="baglan">Connect wallet</button>
     <div class="ince" id="cuzdan" style="margin-top:8px"></div>
     <button id="kaydet" class="gizli">Record fingerprint</button>
@@ -64,6 +68,12 @@
     <h2>Set up the notary</h2>
     <p class="ince">No notary contract is configured yet. The operator deploys it once; then its address is added to the site.</p>
     <button id="kur">Deploy notary (fee: <span id="kur-ucret"></span> AGI, burned)</button>
+  </section>
+
+  <section class="kart gizli" id="kur-usdc-kart">
+    <h2>Set up the USDC notary</h2>
+    <p class="ince">Operator only. Deploys the contract that takes 0.01 USDC per record, buys AGI with it on the official Uniswap AGI/USDC 1% pool and burns all of it. It has no owner and holds no funds.</p>
+    <button id="kur-usdc">Deploy USDC notary</button>
   </section>
 
   <div class="durum" id="durum"></div>
@@ -86,7 +96,12 @@
   const SAKLA = "agichain-noter-" + HEDEF;
   const UCRET_VARSAYILAN = String(C.noterUcreti || "100");
   const ERC20 = ["function balanceOf(address) view returns (uint256)", "function approve(address,uint256) returns (bool)", "function allowance(address,address) view returns (uint256)"];
-  const GAS = { kur: 1_200_000n, approve: 80_000n, kaydet: 250_000n };
+  const GAS = { kur: 1_200_000n, kurUsdc: 1_600_000n, approve: 80_000n, kaydet: 250_000n, kaydetUsdc: 400_000n };
+  const SAKLA_USDC = "agichain-noter-usdc-" + HEDEF;
+  const USDC_T = ((C.disPara && C.disPara.tokens) || []).find((t) => t.symbol === "USDC") || null;
+  const USDC_UCRET = 10_000n; // 0,01 USDC
+  const QUOTER = ["function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96)) returns (uint256 amountOut,uint160,uint32,uint256)"];
+  let adrUsdc = C.noterUsdc || (() => { try { return localStorage.getItem(SAKLA_USDC); } catch (e) { return null; } })();
   const trBolge = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Istanbul"; } catch (e) { return false; } })();
   const okur = RPC ? new ethers.JsonRpcProvider(RPC, HEDEF, { staticNetwork: true }) : null;
   let provider, hesap, ozet = null, ucret = null, adr = C.noter || (() => { try { return localStorage.getItem(SAKLA); } catch (e) { return null; } })();
@@ -141,13 +156,23 @@
 
   const sonuc = (m, tur) => { $("sonuc").innerHTML = m || ""; $("sonuc").className = "durum" + (tur ? " " + tur : ""); };
   const sozlesme = () => new ethers.Contract(adr, K.Noter.abi, okur);
+  const sozlesmeUsdc = () => new ethers.Contract(adrUsdc, K.NoterUsdc.abi, okur);
+  const odeme = () => (adrUsdc && (document.querySelector('input[name="odeme"]:checked') || {}).value === "usdc") ? "usdc" : "agi";
 
   async function bilgi() {
     if (!adr) { $("ucret-yazi").textContent = Number(UCRET_VARSAYILAN).toLocaleString("en-US"); return; }
     const n = sozlesme();
     const [u, s, y] = await Promise.all([n.UCRET(), n.kayitSayisi(), n.toplamYakilan()]);
     ucret = u; $("ucret-yazi").textContent = fmt(u);
-    $("istatistik").innerHTML = `Records so far: ${s} · AGI burned: ${fmt(y)} · Contract: ${kasif(adr)}`;
+    let h = `Records so far: ${s} · AGI burned: ${fmt(y)} · Contract: ${kasif(adr)}`;
+    if (adrUsdc && K.NoterUsdc) {
+      const nu = sozlesmeUsdc();
+      const [s2, y2, u2] = await Promise.all([nu.kayitSayisi(), nu.toplamYakilan(), nu.toplamUsdc()]);
+      h += `<br>USDC notary: ${s2} records · ${ethers.formatUnits(u2, 6)} USDC spent buying AGI · ${fmt(y2)} AGI burned · Contract: ${kasif(adrUsdc)}`;
+      $("usdc-yazi").classList.remove("gizli"); $("odeme-kutu").classList.remove("gizli");
+    }
+    document.querySelectorAll(".agi-ucret").forEach((e) => { e.textContent = fmt(u); });
+    $("istatistik").innerHTML = h;
   }
 
   async function ozetle(baytlar) {
@@ -162,7 +187,8 @@
     if (!ozet) return;
     if (!adr) { sonuc("The notary has not been set up yet."); $("kayit-kart").classList.add("gizli"); return; }
     sonuc("Checking the blockchain…");
-    const k = await sozlesme().kayit(ozet);
+    let k = await sozlesme().kayit(ozet);
+    if (k.zaman === 0n && adrUsdc && K.NoterUsdc) k = await sozlesmeUsdc().kayit(ozet);
     if (k.zaman > 0n) {
       const t = new Date(Number(k.zaman) * 1000);
       sonuc(`✔ <b>Recorded</b> on ${esc(t.toUTCString())} (block ${k.blok}) by ${kasif(k.kaydeden)}${k.etiket ? ` · label: “${esc(k.etiket)}”` : ""}. This exact content existed no later than that moment.`, "ok");
@@ -209,12 +235,51 @@
     } catch (e) { durum(hataMetni(e), "hata"); }
   }
 
+  // Operatör: USDC noterini kurar (sahibi yok; ücret sabit 0,01 USDC; resmi Uniswap AGI/USDC %1 havuzu)
+  async function kurUsdc() {
+    try {
+      if (!hesap) await baglan();
+      if (!hesap) return;
+      if (!C.isletmeci || hesap.toLowerCase() !== C.isletmeci.toLowerCase()) throw new Error("Only the operator wallet deploys the USDC notary.");
+      if (!USDC_T || !C.disPara || !C.disPara.router02) throw new Error("USDC or the Uniswap router is not configured.");
+      const f = new ethers.ContractFactory(K.NoterUsdc.abi, K.NoterUsdc.bytecode);
+      const { data } = await f.getDeployTransaction(AGI.address, USDC_T.address, C.disPara.router02, 10000, USDC_UCRET);
+      const m = await gonderVeBekle(null, data, GAS.kurUsdc);
+      adrUsdc = ethers.getAddress(m.contractAddress); try { localStorage.setItem(SAKLA_USDC, adrUsdc); } catch (e) {}
+      durum("USDC notary deployed. Send this address so it can be added to the site: " + adrUsdc, "ok");
+      $("kur-usdc-kart").classList.add("gizli");
+      await bilgi(); await kontrol();
+    } catch (e) { durum(hataMetni(e), "hata"); }
+  }
+
+  async function kaydetUsdc(etiket) {
+    const usdc = new ethers.Contract(USDC_T.address, ERC20, okur);
+    if ((await usdc.balanceOf(hesap)) < USDC_UCRET) throw new Error("You need 0.01 USDC on Base.");
+    // ön teklif: beklenen AGI'nin %95'i asgari (kayma koruması)
+    const q = new ethers.Contract(C.disPara.quoter, QUOTER, okur);
+    const [beklenen] = await q.quoteExactInputSingle.staticCall({ tokenIn: USDC_T.address, tokenOut: AGI.address, amountIn: USDC_UCRET, fee: 10000, sqrtPriceLimitX96: 0 });
+    if (beklenen === 0n) throw new Error("The AGI/USDC pool has no AGI to sell right now.");
+    const asgari = (beklenen * 95n) / 100n;
+    if ((await usdc.allowance(hesap, adrUsdc)) < USDC_UCRET) {
+      durum("Step 1/2: allow the notary to take exactly 0.01 USDC…");
+      await gonderVeBekle(USDC_T.address, new ethers.Interface(ERC20).encodeFunctionData("approve", [adrUsdc, USDC_UCRET]), GAS.approve);
+    }
+    durum(`Step 2/2: recording the fingerprint (about ${fmt(beklenen)} AGI will be bought and burned)…`);
+    await gonderVeBekle(adrUsdc, new ethers.Interface(K.NoterUsdc.abi).encodeFunctionData("kaydet", [ozet, etiket, asgari]), GAS.kaydetUsdc);
+  }
+
   async function kaydet() {
     try {
       if (!ozet) throw new Error("Choose a file or type a text first.");
       const etiket = $("etiket").value.trim();
       if (new TextEncoder().encode(etiket).length > 100) throw new Error("The label is too long (100 bytes max).");
-      if ((await sozlesme().kayit(ozet)).zaman > 0n) { await kontrol(); throw new Error("This fingerprint is already recorded."); }
+      if ((await sozlesme().kayit(ozet)).zaman > 0n || (adrUsdc && K.NoterUsdc && (await sozlesmeUsdc().kayit(ozet)).zaman > 0n)) { await kontrol(); throw new Error("This fingerprint is already recorded."); }
+      if (odeme() === "usdc") {
+        await kaydetUsdc(etiket);
+        durum("Recorded. The 0.01 USDC bought AGI and burned it. Share this page's link, or keep the file: anyone can verify it here.", "ok");
+        await bilgi(); await kontrol();
+        return;
+      }
       const agi = new ethers.Contract(AGI.address, ERC20, okur);
       if ((await agi.balanceOf(hesap)) < ucret) throw new Error(`You need ${fmt(ucret)} AGI. Buy AGI on the exchange first.`);
       if (ucret > 0n && (await agi.allowance(hesap, adr)) < ucret) {
@@ -233,9 +298,11 @@
   $("baglan").addEventListener("click", () => baglan().catch((e) => durum(hataMetni(e), "hata")));
   $("kaydet").addEventListener("click", kaydet);
   $("kur").addEventListener("click", kur);
+  $("kur-usdc").addEventListener("click", kurUsdc);
   if (!AGI) { sonuc("The exchange is not configured."); return; }
   $("kur-ucret").textContent = Number(UCRET_VARSAYILAN).toLocaleString("en-US");
   if (!adr) $("kur-kart").classList.remove("gizli");
+  if (adr && !adrUsdc && K.NoterUsdc && USDC_T) $("kur-usdc-kart").classList.remove("gizli");
   bilgi().then(() => {
     const m = /#h=(0x[0-9a-fA-F]{64})/.exec(location.hash);
     if (m) { ozet = m[1].toLowerCase(); $("ozet").textContent = ozet; kontrol().catch(() => {}); }
