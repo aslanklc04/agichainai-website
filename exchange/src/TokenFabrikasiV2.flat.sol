@@ -1301,112 +1301,6 @@ abstract contract ReentrancyGuard {
 }
 
 
-// File contracts/launchpad/TokenFabrikasi.sol
-
-// Original license: SPDX_License_Identifier: MIT
-pragma solidity ^0.8.20;
-
-
-
-/// @title BaslatilanToken — Launchpad ile çıkarılan sabit arzlı token
-/// @notice Tüm arz kurulumda yaratıcıya basılır. Yeni token basılamaz; sahibi, yöneticisi,
-///         dondurma, kara liste veya transfer vergisi yoktur.
-contract BaslatilanToken is ERC20 {
-    address public immutable YARATICI;
-    address public immutable FABRIKA;
-
-    constructor(string memory ad, string memory sembol, uint256 arz, address yaratici) ERC20(ad, sembol) {
-        YARATICI = yaratici;
-        FABRIKA = msg.sender;
-        _mint(yaratici, arz);
-    }
-}
-
-/// @title TokenFabrikasi — AGIChainAI Launchpad
-/// @notice Herkes sabit arzlı bir ERC-20 çıkarabilir. Ücret AGI ile ödenir ve ödenen AGI
-///         geri dönüşsüz yakma adresine gönderilir (yakılır). Fabrikanın sahibi, yöneticisi,
-///         ücret alıcısı veya yükseltme yolu yoktur; ücret kurulumda sabitlenir.
-/// @dev AGI taklidini önlemek için sembol yalnızca harf/rakam olabilir ve "AGI" içeremez.
-contract TokenFabrikasi is ReentrancyGuard {
-    address public constant YAKMA = 0x000000000000000000000000000000000000dEaD;
-    IERC20 public immutable AGI;
-    uint256 public immutable UCRET;
-    uint256 public constant AZAMI_ARZ = 1e15; // tam token (18 ondalık eklenir)
-    uint256 public constant AZAMI_SAYFA = 200;
-
-    address[] private _tokenler;
-    mapping(address => bool) public buradanMi;
-    uint256 public toplamYakilan;
-
-    event TokenOlusturuldu(address indexed token, address indexed yaratici, string ad, string sembol, uint256 arz, uint256 yakilanAgi);
-
-    error GecersizAdres();
-    error GecersizAd();
-    error GecersizSembol();
-    error TaklitSembol();
-    error GecersizArz();
-    error YakmaBasarisiz();
-
-    constructor(address agi, uint256 ucret) {
-        if (agi == address(0)) revert GecersizAdres();
-        AGI = IERC20(agi);
-        UCRET = ucret;
-    }
-
-    /// @param ad   1–32 bayt, yazdırılabilir ASCII
-    /// @param sembol 1–11 karakter, yalnızca A–Z, a–z, 0–9; "AGI" içeremez (büyük/küçük harf fark etmez)
-    /// @param arz  tam token sayısı (1 … 10^15); 18 ondalıkla basılır
-    function olustur(string calldata ad, string calldata sembol, uint256 arz) external nonReentrant returns (address token) {
-        _adKontrol(bytes(ad));
-        _sembolKontrol(bytes(sembol));
-        if (arz == 0 || arz > AZAMI_ARZ) revert GecersizArz();
-
-        if (UCRET > 0) {
-            uint256 once = AGI.balanceOf(YAKMA);
-            if (!AGI.transferFrom(msg.sender, YAKMA, UCRET)) revert YakmaBasarisiz();
-            if (AGI.balanceOf(YAKMA) - once != UCRET) revert YakmaBasarisiz();
-            toplamYakilan += UCRET;
-        }
-
-        token = address(new BaslatilanToken(ad, sembol, arz * 1e18, msg.sender));
-        buradanMi[token] = true;
-        _tokenler.push(token);
-        emit TokenOlusturuldu(token, msg.sender, ad, sembol, arz, UCRET);
-    }
-
-    function tokenSayisi() external view returns (uint256) { return _tokenler.length; }
-
-    function tokenler(uint256 baslangic, uint256 adet) external view returns (address[] memory liste) {
-        uint256 n = _tokenler.length;
-        if (adet > AZAMI_SAYFA) adet = AZAMI_SAYFA;
-        if (baslangic >= n) return new address[](0);
-        uint256 son = baslangic + adet > n ? n : baslangic + adet;
-        liste = new address[](son - baslangic);
-        for (uint256 i = baslangic; i < son; i++) liste[i - baslangic] = _tokenler[i];
-    }
-
-    function _adKontrol(bytes calldata b) private pure {
-        if (b.length == 0 || b.length > 32) revert GecersizAd();
-        for (uint256 i; i < b.length; i++) if (b[i] < 0x20 || b[i] > 0x7e) revert GecersizAd();
-    }
-
-    function _sembolKontrol(bytes calldata b) private pure {
-        if (b.length == 0 || b.length > 11) revert GecersizSembol();
-        bytes memory u = new bytes(b.length);
-        for (uint256 i; i < b.length; i++) {
-            bytes1 c = b[i];
-            bool rakam = c >= 0x30 && c <= 0x39;
-            bool buyuk = c >= 0x41 && c <= 0x5a;
-            bool kucuk = c >= 0x61 && c <= 0x7a;
-            if (!(rakam || buyuk || kucuk)) revert GecersizSembol();
-            u[i] = kucuk ? bytes1(uint8(c) - 32) : c;
-        }
-        for (uint256 i; i + 2 < u.length; i++)
-            if (u[i] == "A" && u[i + 1] == "G" && u[i + 2] == "I") revert TaklitSembol();
-    }
-}
-
-
 // File contracts/launchpad/TokenFabrikasiV2.sol
 
 // Original license: SPDX_License_Identifier: MIT
@@ -1429,142 +1323,272 @@ interface IV3SwapRouterLp {
     function exactInputSingle(ExactInputSingleParams calldata params) external payable returns (uint256 amountOut);
 }
 
-/// @title TokenFabrikasiV2 — AGIChainAI Launchpad, ETH / USDC / AGI ile ödeme
-/// @notice Sabit arzlı ERC-20 çıkarır (V1 ile aynı token sözleşmesi ve aynı kurallar). Ücret üç yoldan biriyle
-///         ödenir ve her durumda AGI yakılır:
-///         - ETH: sabit ETH ücreti Uniswap V3 AGI/WETH havuzunda AGI'ye çevrilir, AGI'nin tamamı yakılır;
-///         - USDC: sabit USDC ücreti Uniswap V3 AGI/USDC havuzunda AGI'ye çevrilir, AGI'nin tamamı yakılır;
-///         - AGI: sabit AGI ücreti doğrudan yakılır.
-///         Böylece AGI'si olmayan biri de token çıkarabilir ve her çıkış piyasadan gerçek bir AGI alımıdır.
+interface IV2RouterLp {
+    function factory() external view returns (address);
+    function WETH() external view returns (address);
+    function addLiquidityETH(address token, uint256 amountTokenDesired, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline)
+        external payable returns (uint256 amountToken, uint256 amountETH, uint256 liquidity);
+}
+
+interface IV2FactoryLp {
+    function getPair(address, address) external view returns (address);
+}
+
+interface ILikiditeKilidiLp {
+    function FABRIKA() external view returns (address);
+    function kilitle(address token, uint256 miktar, uint64 acilis, address sahip) external returns (uint256 id);
+}
+
+/// @title GuvenceliToken — Launchpad v2 ile çıkarılan sabit arzlı token
+/// @notice Tüm arz kurulumda fabrikaya basılır; fabrika aynı işlemde havuz payını havuza koyar, kalanı yaratıcıya
+///         gönderir. Yeni token basılamaz; sahibi, yöneticisi, dondurma, kara liste veya transfer vergisi yoktur.
+contract GuvenceliToken is ERC20 {
+    address public immutable YARATICI;
+    address public immutable FABRIKA;
+
+    constructor(string memory ad, string memory sembol, uint256 arz, address yaratici) ERC20(ad, sembol) {
+        YARATICI = yaratici;
+        FABRIKA = msg.sender;
+        _mint(msg.sender, arz);
+    }
+}
+
+/// @title TokenFabrikasiV2 — AGIChainAI Launchpad (dolandırıcılığa karşı korumalı)
+/// @notice Tek işlemde: token çıkarılır, arzın en az yarısı ETH ile birlikte AGIChainAI borsasında havuza konur ve
+///         havuz payları en az 180 gün kilitlenir. Havuzsuz veya kilitsiz token çıkarmak mümkün değildir; bu yüzden
+///         yaratıcı likiditeyi çekip kaçamaz (rug pull). Token'da vergi, basma, dondurma veya sahip yoktur
+///         (honeypot olamaz). AGI ve büyük token'ları (ETH, USDC, USDT…) taklit eden adlar/semboller reddedilir.
+///         Ücret ETH, USDC veya AGI ile ödenir ve her durumda AGI yakılır: ETH ve USDC önce Uniswap V3'te AGI alır.
 ///         Sahibi, yöneticisi, ücret alıcısı veya yükseltme yolu yoktur; sözleşme hiç bakiye tutmaz.
 contract TokenFabrikasiV2 is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     address public constant YAKMA = 0x000000000000000000000000000000000000dEaD;
-    uint256 public constant AZAMI_ARZ = 1e15;
+    uint256 public constant AZAMI_ARZ = 1e15; // tam token
     uint256 public constant AZAMI_SAYFA = 200;
+    uint16 public constant ASGARI_HAVUZ_PAYI = 5000; // binde on bin üzerinden: arzın en az %50'si havuza
+    uint32 public constant ASGARI_KILIT_GUN = 180;
+    uint32 public constant AZAMI_KILIT_GUN = 3650;
 
     IERC20 public immutable AGI;
     IERC20 public immutable USDC;
     address public immutable WETH;
-    IV3SwapRouterLp public immutable YONLENDIRICI;
+    IV3SwapRouterLp public immutable YONLENDIRICI_V3;
     uint24 public immutable HAVUZ_UCRETI;
+    IV2RouterLp public immutable BORSA_ROUTER;
+    IV2FactoryLp public immutable BORSA_FABRIKA;
+    ILikiditeKilidiLp public immutable KILIT;
     uint256 public immutable UCRET_ETH;
     uint256 public immutable UCRET_USDC;
     uint256 public immutable UCRET_AGI;
+    uint256 public immutable ASGARI_LIKIDITE_ETH;
 
-    address[] private _tokenler;
-    mapping(address => bool) public buradanMi;
-    uint256 public toplamYakilan;
-    uint256 public toplamEth;
-    uint256 public toplamUsdc;
+    struct Baslatma {
+        string ad;
+        string sembol;
+        uint256 arz;        // tam token
+        uint16 havuzPayi;   // 5000–10000 (on binde): arzın havuza giden kısmı
+        uint32 kilitGun;    // 180–3650
+    }
+
+    struct Bilgi {
+        address yaratici;
+        address cift;
+        uint256 kilitId;
+        uint64 kilitAcilis;
+        uint16 havuzPayi;
+        uint256 likiditeEth;
+    }
 
     enum Odeme { ETH, USDC, AGI }
 
-    event TokenOlusturuldu(address indexed token, address indexed yaratici, string ad, string sembol, uint256 arz, Odeme odeme, uint256 yakilanAgi);
+    address[] private _tokenler;
+    mapping(address => bool) public buradanMi;
+    mapping(address => Bilgi) public bilgi;
+    uint256 public toplamYakilan;
+    uint256 public toplamEth;
+    uint256 public toplamUsdc;
+    uint256 public toplamLikiditeEth;
+
+    /// @dev Havuz payı, likidite ve kilit ayrıntıları `bilgi(token)` ile okunur.
+    event TokenOlusturuldu(
+        address indexed token, address indexed yaratici, string ad, string sembol, uint256 arz,
+        Odeme odeme, uint256 yakilanAgi, address cift
+    );
 
     error GecersizAdres();
     error GecersizAd();
     error GecersizSembol();
     error TaklitSembol();
+    error TaklitAd();
     error GecersizArz();
-    error YanlisEthMiktari();
+    error GecersizHavuzPayi();
+    error GecersizKilitSuresi();
+    error YetersizLikidite();
     error YakmaBasarisiz();
 
     constructor(
-        address agi, address usdc, address weth, address yonlendirici, uint24 havuzUcreti,
-        uint256 ucretEth, uint256 ucretUsdc, uint256 ucretAgi
+        address agi, address usdc, address yonlendiriciV3, uint24 havuzUcreti, address borsaRouter, address kilit,
+        uint256 ucretEth, uint256 ucretUsdc, uint256 ucretAgi, uint256 asgariLikiditeEth
     ) {
-        if (agi == address(0) || usdc == address(0) || weth == address(0) || yonlendirici == address(0)) revert GecersizAdres();
+        if (agi == address(0) || usdc == address(0) || yonlendiriciV3 == address(0) || borsaRouter == address(0) || kilit == address(0)) revert GecersizAdres();
         AGI = IERC20(agi);
         USDC = IERC20(usdc);
-        WETH = weth;
-        YONLENDIRICI = IV3SwapRouterLp(yonlendirici);
+        YONLENDIRICI_V3 = IV3SwapRouterLp(yonlendiriciV3);
         HAVUZ_UCRETI = havuzUcreti;
+        BORSA_ROUTER = IV2RouterLp(borsaRouter);
+        WETH = IV2RouterLp(borsaRouter).WETH();
+        BORSA_FABRIKA = IV2FactoryLp(IV2RouterLp(borsaRouter).factory());
+        // Kilit, borsanın havuzlarını kabul etmeli; yoksa her başlatma geri alınır.
+        if (ILikiditeKilidiLp(kilit).FABRIKA() != address(BORSA_FABRIKA)) revert GecersizAdres();
+        KILIT = ILikiditeKilidiLp(kilit);
         UCRET_ETH = ucretEth;
         UCRET_USDC = ucretUsdc;
         UCRET_AGI = ucretAgi;
+        ASGARI_LIKIDITE_ETH = asgariLikiditeEth;
     }
 
-    /// @notice Ücreti ETH ile öde: tam olarak UCRET_ETH gönderin. asgariAgi = kayma koruması.
-    function olusturEth(string calldata ad, string calldata sembol, uint256 arz, uint256 asgariAgi)
-        external payable nonReentrant returns (address token)
-    {
-        _kontrol(ad, sembol, arz);
-        if (msg.value != UCRET_ETH) revert YanlisEthMiktari();
-        uint256 yakilan = UCRET_ETH == 0 ? 0 : YONLENDIRICI.exactInputSingle{value: UCRET_ETH}(
+    /// @notice Ücreti ETH ile öde. Gönderilen ETH = UCRET_ETH + havuza konacak ETH. asgariAgi = kayma koruması.
+    function baslatEth(Baslatma calldata b, uint256 asgariAgi) external payable nonReentrant returns (address token) {
+        _kontrol(b);
+        if (msg.value < UCRET_ETH) revert YetersizLikidite();
+        uint256 yakilan = UCRET_ETH == 0 ? 0 : YONLENDIRICI_V3.exactInputSingle{value: UCRET_ETH}(
             IV3SwapRouterLp.ExactInputSingleParams(WETH, address(AGI), HAVUZ_UCRETI, YAKMA, UCRET_ETH, asgariAgi, 0)
         );
         unchecked { toplamEth += UCRET_ETH; }
-        token = _bas(ad, sembol, arz, Odeme.ETH, yakilan);
+        token = _bas(b, Odeme.ETH, yakilan, msg.value - UCRET_ETH);
     }
 
-    /// @notice Ücreti USDC ile öde: önce UCRET_USDC kadar onay verin. asgariAgi = kayma koruması.
-    function olusturUsdc(string calldata ad, string calldata sembol, uint256 arz, uint256 asgariAgi)
-        external nonReentrant returns (address token)
-    {
-        _kontrol(ad, sembol, arz);
+    /// @notice Ücreti USDC ile öde (önce UCRET_USDC kadar onay). Gönderilen ETH'nin tamamı havuza konur.
+    function baslatUsdc(Baslatma calldata b, uint256 asgariAgi) external payable nonReentrant returns (address token) {
+        _kontrol(b);
         uint256 yakilan;
         if (UCRET_USDC > 0) {
             USDC.safeTransferFrom(msg.sender, address(this), UCRET_USDC);
-            USDC.forceApprove(address(YONLENDIRICI), UCRET_USDC);
-            yakilan = YONLENDIRICI.exactInputSingle(
+            USDC.forceApprove(address(YONLENDIRICI_V3), UCRET_USDC);
+            yakilan = YONLENDIRICI_V3.exactInputSingle(
                 IV3SwapRouterLp.ExactInputSingleParams(address(USDC), address(AGI), HAVUZ_UCRETI, YAKMA, UCRET_USDC, asgariAgi, 0)
             );
             unchecked { toplamUsdc += UCRET_USDC; }
         }
-        token = _bas(ad, sembol, arz, Odeme.USDC, yakilan);
+        token = _bas(b, Odeme.USDC, yakilan, msg.value);
     }
 
-    /// @notice Ücreti AGI ile öde: önce UCRET_AGI kadar onay verin; AGI doğrudan yakılır.
-    function olusturAgi(string calldata ad, string calldata sembol, uint256 arz)
-        external nonReentrant returns (address token)
-    {
-        _kontrol(ad, sembol, arz);
+    /// @notice Ücreti AGI ile öde (önce UCRET_AGI kadar onay); AGI doğrudan yakılır. Gönderilen ETH havuza konur.
+    function baslatAgi(Baslatma calldata b) external payable nonReentrant returns (address token) {
+        _kontrol(b);
         if (UCRET_AGI > 0) {
             uint256 once = AGI.balanceOf(YAKMA);
             AGI.safeTransferFrom(msg.sender, YAKMA, UCRET_AGI);
             if (AGI.balanceOf(YAKMA) - once != UCRET_AGI) revert YakmaBasarisiz();
         }
-        token = _bas(ad, sembol, arz, Odeme.AGI, UCRET_AGI);
+        token = _bas(b, Odeme.AGI, UCRET_AGI, msg.value);
     }
 
     function tokenSayisi() external view returns (uint256) { return _tokenler.length; }
 
     function tokenler(uint256 baslangic, uint256 adet) external view returns (address[] memory liste) {
-        uint256 n = _tokenler.length;
         if (adet > AZAMI_SAYFA) adet = AZAMI_SAYFA;
+        uint256 n = _tokenler.length;
         if (baslangic >= n) return new address[](0);
         uint256 son = baslangic + adet > n ? n : baslangic + adet;
         liste = new address[](son - baslangic);
         for (uint256 i = baslangic; i < son; i++) liste[i - baslangic] = _tokenler[i];
     }
 
-    function _bas(string calldata ad, string calldata sembol, uint256 arz, Odeme odeme, uint256 yakilan) private returns (address token) {
-        token = address(new BaslatilanToken(ad, sembol, arz * 1e18, msg.sender));
+    function _bas(Baslatma calldata b, Odeme odeme, uint256 yakilan, uint256 likiditeEth) private returns (address token) {
+        if (likiditeEth < ASGARI_LIKIDITE_ETH || likiditeEth == 0) revert YetersizLikidite();
+        uint256 toplam = b.arz * 1e18;
+        token = address(new GuvenceliToken(b.ad, b.sembol, toplam, msg.sender));
+        _havuzVeKilit(token, (toplam * b.havuzPayi) / 10000, likiditeEth, b.kilitGun, b.havuzPayi);
+
+        uint256 kalan = IERC20(token).balanceOf(address(this));
+        if (kalan > 0) IERC20(token).safeTransfer(msg.sender, kalan);
+
         buradanMi[token] = true;
         _tokenler.push(token);
-        unchecked { toplamYakilan += yakilan; }
-        emit TokenOlusturuldu(token, msg.sender, ad, sembol, arz, odeme, yakilan);
+        unchecked { toplamYakilan += yakilan; toplamLikiditeEth += likiditeEth; }
+        _olay(token, b, odeme, yakilan);
     }
 
-    function _kontrol(string calldata ad, string calldata sembol, uint256 arz) private pure {
-        bytes calldata a = bytes(ad);
+    function _olay(address token, Baslatma calldata b, Odeme odeme, uint256 yakilan) private {
+        emit TokenOlusturuldu(token, msg.sender, b.ad, b.sembol, b.arz, odeme, yakilan, bilgi[token].cift);
+    }
+
+    /// @dev Havuzu açar ve LP'nin tamamını yaratıcı adına kilitler; LP hiçbir an yaratıcının elinde olmaz.
+    function _havuzVeKilit(address token, uint256 havuzMiktari, uint256 likiditeEth, uint32 kilitGun, uint16 havuzPayi) private {
+        IERC20(token).forceApprove(address(BORSA_ROUTER), havuzMiktari);
+        (, , uint256 lp) = BORSA_ROUTER.addLiquidityETH{value: likiditeEth}(
+            token, havuzMiktari, havuzMiktari, likiditeEth, address(this), block.timestamp
+        );
+        address cift = BORSA_FABRIKA.getPair(token, WETH);
+        uint64 acilis = uint64(block.timestamp + uint256(kilitGun) * 1 days);
+        IERC20(cift).forceApprove(address(KILIT), lp);
+        uint256 kilitId = KILIT.kilitle(cift, lp, acilis, msg.sender);
+        bilgi[token] = Bilgi(msg.sender, cift, kilitId, acilis, havuzPayi, likiditeEth);
+    }
+
+    // ---- kurallar ----
+
+    function _kontrol(Baslatma calldata b) private pure {
+        if (b.arz == 0 || b.arz > AZAMI_ARZ) revert GecersizArz();
+        if (b.havuzPayi < ASGARI_HAVUZ_PAYI || b.havuzPayi > 10000) revert GecersizHavuzPayi();
+        if (b.kilitGun < ASGARI_KILIT_GUN || b.kilitGun > AZAMI_KILIT_GUN) revert GecersizKilitSuresi();
+
+        bytes calldata a = bytes(b.ad);
         if (a.length == 0 || a.length > 32) revert GecersizAd();
         for (uint256 i; i < a.length; i++) if (a[i] < 0x20 || a[i] > 0x7e) revert GecersizAd();
-        bytes calldata b = bytes(sembol);
-        if (b.length == 0 || b.length > 11) revert GecersizSembol();
-        bytes memory u = new bytes(b.length);
-        for (uint256 i; i < b.length; i++) {
-            bytes1 c = b[i];
+
+        bytes calldata s = bytes(b.sembol);
+        if (s.length == 0 || s.length > 11) revert GecersizSembol();
+        bytes memory u = new bytes(s.length);
+        for (uint256 i; i < s.length; i++) {
+            bytes1 c = s[i];
             bool rakam = c >= 0x30 && c <= 0x39;
             bool buyuk = c >= 0x41 && c <= 0x5a;
             bool kucuk = c >= 0x61 && c <= 0x7a;
             if (!(rakam || buyuk || kucuk)) revert GecersizSembol();
             u[i] = kucuk ? bytes1(uint8(c) - 32) : c;
         }
-        for (uint256 i; i + 2 < u.length; i++)
-            if (u[i] == "A" && u[i + 1] == "G" && u[i + 2] == "I") revert TaklitSembol();
-        if (arz == 0 || arz > AZAMI_ARZ) revert GecersizArz();
+        if (_icerir(u, "AGI") || _yasakSembol(keccak256(u))) revert TaklitSembol();
+
+        // Ad: yalnız harf ve rakamlar, büyük harfe çevrilerek karşılaştırılır ("Agi Chain" = "AGICHAIN").
+        bytes memory n = _sade(a);
+        if (
+            keccak256(n) == keccak256("AGI") || _icerir(n, "AGICHAIN") || _icerir(n, "AGITOKEN") ||
+            _icerir(n, "COINBASE") || _icerir(n, "UNISWAP") || _icerir(n, "TETHER") || _icerir(n, "USDCOIN") ||
+            _yasakSembol(keccak256(n)) ||
+            keccak256(n) == keccak256("ETHEREUM") || keccak256(n) == keccak256("BITCOIN") ||
+            keccak256(n) == keccak256("WRAPPEDETHER") || keccak256(n) == keccak256("WRAPPEDBITCOIN")
+        ) revert TaklitAd();
     }
+
+    function _yasakSembol(bytes32 h) private pure returns (bool) {
+        return h == keccak256("ETH") || h == keccak256("WETH") || h == keccak256("USDC") || h == keccak256("USDT") ||
+            h == keccak256("DAI") || h == keccak256("BTC") || h == keccak256("WBTC") || h == keccak256("CBBTC") ||
+            h == keccak256("CBETH") || h == keccak256("EURC") || h == keccak256("BASE") || h == keccak256("USDBC");
+    }
+
+    function _sade(bytes calldata a) private pure returns (bytes memory r) {
+        uint256 k;
+        r = new bytes(a.length);
+        for (uint256 i; i < a.length; i++) {
+            bytes1 c = a[i];
+            if (c >= 0x61 && c <= 0x7a) r[k++] = bytes1(uint8(c) - 32);
+            else if ((c >= 0x41 && c <= 0x5a) || (c >= 0x30 && c <= 0x39)) r[k++] = c;
+        }
+        assembly { mstore(r, k) }
+    }
+
+    function _icerir(bytes memory h, bytes memory n) private pure returns (bool) {
+        if (n.length > h.length) return false;
+        for (uint256 i; i + n.length <= h.length; i++) {
+            bool es = true;
+            for (uint256 j; j < n.length; j++) if (h[i + j] != n[j]) { es = false; break; }
+            if (es) return true;
+        }
+        return false;
+    }
+
+    receive() external payable { revert(); }
 }

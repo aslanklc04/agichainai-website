@@ -333,23 +333,33 @@
     // Launchpad'de çıkarılıp havuzu açılmış token'lar menüye "(launchpad)" etiketiyle eklenir
     try {
       const LISTE_ABI = ["function tokenSayisi() view returns (uint256)", "function tokenler(uint256,uint256) view returns (address[])"];
-      const fabrikalar = [C.launchpad2, C.launchpad].filter(Boolean);
+      // v2 tokenlerinin havuzu sözleşme gereği kilitli; eski launchpad tokenleri yalnız LP'nin %90'ı kilitliyse listelenir.
+      const fabrikalar = [[C.launchpad2, true], [C.launchpad, false]].filter((x) => x[0]);
+      const gizli = new Set((C.gizliTokenler || []).map((x) => x.toLowerCase()));
       if (fabrikalar.length) {
         let liste = [];
-        for (const fa of fabrikalar) {
+        for (const [fa, guvenceli] of fabrikalar) {
           const lf = new ethers.Contract(fa, LISTE_ABI, p);
           const n = await lf.tokenSayisi();
           const bas = n > 200n ? n - 200n : 0n;
-          if (n > 0n) liste = liste.concat(Array.from(await lf.tokenler(bas, 200)));
+          if (n > 0n) liste = liste.concat(Array.from(await lf.tokenler(bas, 200)).map((a) => ({ a, guvenceli })));
         }
+        const kilitliMi = async (cift) => {
+          if (!C.kilit) return false;
+          const [k] = await new ethers.Contract(C.kilit, ["function aktifMiktar(address,uint256,uint256) view returns (uint256,uint256)"], p).aktifMiktar(cift, 0, 200);
+          const ts = await new ethers.Contract(cift, ["function totalSupply() view returns (uint256)"], p).totalSupply();
+          return ts > 0n && k * 10n >= ts * 9n;
+        };
         const fab = new ethers.Contract(C.factory, ["function getPair(address,address) view returns (address)"], p);
         let eklendi = false;
-        for (const a0 of liste) {
+        for (const { a: a0, guvenceli } of liste) {
           const a = ethers.getAddress(a0);
-          if (varliklar.some((v) => v.key === a)) continue;
-          if ((await fab.getPair(a, C.weth)) === ethers.ZeroAddress) continue;
+          if (gizli.has(a.toLowerCase()) || varliklar.some((v) => v.key === a)) continue;
+          const cf = await fab.getPair(a, C.weth);
+          if (cf === ethers.ZeroAddress) continue;
+          if (!guvenceli && !(await kilitliMi(cf).catch(() => false))) continue;
           let s = "?"; try { s = (await new ethers.Contract(a, ["function symbol() view returns (string)"], p).symbol()).slice(0, 11); } catch (e) {}
-          varliklar.push({ key: a, symbol: s + " (launchpad)", address: a, decimals: 18 }); eklendi = true;
+          varliklar.push({ key: a, symbol: s + " (launchpad, locked)", address: a, decimals: 18 }); eklendi = true;
         }
         if (eklendi) secenekleriDoldur();
       }
