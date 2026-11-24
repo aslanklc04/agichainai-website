@@ -70,7 +70,7 @@
       <li>pause trading, block users or change swap prices;</li>
       <li>upgrade or change the contract code — the contracts are immutable.</li>
     </ul>
-    <p class="ince">The Factory and Pair contracts have no other privileged functions. Their code is the public Uniswap V2 source. The source code of the contracts (Factory, Router, Pair, AGI token, liquidity lock, featured-token vote, launchpad, task board, notary, agent directory and project badges) is verified on BaseScan, so anyone can check it directly.</p>
+    <p class="ince">The Factory and Pair contracts have no other privileged functions. Their code is the public Uniswap V2 source. The source code of the contracts (Factory, Router, Pair, AGI token, liquidity lock, featured-token vote, launchpad, task board, notary, USDC notary, agent directory and project badges) is verified on BaseScan, so anyone can check it directly.</p>
   </section>
 
   <section>
@@ -143,6 +143,7 @@
   tbl.appendChild(satir("Launchpad", adresHucre(C.launchpad)));
   tbl.appendChild(satir("Task board", adresHucre(C.gorev)));
   tbl.appendChild(satir("Notary", adresHucre(C.noter)));
+  if (C.noterUsdc) tbl.appendChild(satir("USDC notary (pays 0.01 USDC, buys and burns AGI)", adresHucre(C.noterUsdc)));
   tbl.appendChild(satir("Agent directory", adresHucre(C.ajanKayit)));
   tbl.appendChild(satir("Project badges", adresHucre(C.rozet)));
 
@@ -250,6 +251,11 @@
         const nt = new ethers.Contract(C.noter, ["function kayitSayisi() view returns (uint256)", "function toplamYakilan() view returns (uint256)"], p);
         const [s, y] = await Promise.all([nt.kayitSayisi(), nt.toplamYakilan()]);
         tbl.appendChild(satir("Notary", `${s} records · ${f3(y)} AGI burned`, ["on-chain", "r-ok"]));
+      }
+      if (C.noterUsdc) {
+        const nu = new ethers.Contract(C.noterUsdc, ["function kayitSayisi() view returns (uint256)", "function toplamYakilan() view returns (uint256)", "function toplamUsdc() view returns (uint256)"], p);
+        const [s, y, u] = await Promise.all([nu.kayitSayisi(), nu.toplamYakilan(), nu.toplamUsdc()]);
+        tbl.appendChild(satir("USDC notary", `${s} records · ${ethers.formatUnits(u, 6)} USDC spent buying AGI on Uniswap · ${f3(y)} AGI bought and burned`, ["on-chain", "r-ok"]));
       }
       if (C.ajanKayit) {
         const ak = new ethers.Contract(C.ajanKayit, ["function ajanSayisi() view returns (uint256)", "function toplamTeminat() view returns (uint256)"], p);

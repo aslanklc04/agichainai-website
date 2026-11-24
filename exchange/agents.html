@@ -57,6 +57,7 @@
       <tr><td>Uniswap V3 AGI/WETH 1% pool</td><td><span class="adres"><a href="https://basescan.org/address/0xa371Ae64ffF03f16b22B0eBff4A620e0339e59aB" rel="noopener">0xa371Ae64ffF03f16b22B0eBff4A620e0339e59aB</a></span></td></tr>
       <tr><td>AGI/WETH pair</td><td><span class="adres"><a href="https://basescan.org/address/0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1" rel="noopener">0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1</a></span></td></tr>
       <tr><td>Notary</td><td><span class="adres"><a href="https://basescan.org/address/0x246a17b76e5F3cdF960683f70D1169677488f514" rel="noopener">0x246a17b76e5F3cdF960683f70D1169677488f514</a></span></td></tr>
+      <tr><td>USDC notary</td><td><span class="adres"><a href="https://basescan.org/address/0x722CC9E982008e55612fB86E184B1730ec9a26Cc" rel="noopener">0x722CC9E982008e55612fB86E184B1730ec9a26Cc</a></span></td></tr>
       <tr><td>Agent directory</td><td><span class="adres"><a href="https://basescan.org/address/0xF934bB0D18902A753Ad47FC57D0BE107b904c3FE" rel="noopener">0xF934bB0D18902A753Ad47FC57D0BE107b904c3FE</a></span></td></tr>
       <tr><td>Project badges</td><td><span class="adres"><a href="https://basescan.org/address/0xAAdaDa2F03030E9aDDEA1620C1b8Bc72747D9F91" rel="noopener">0xAAdaDa2F03030E9aDDEA1620C1b8Bc72747D9F91</a></span></td></tr>
       <tr><td>Task board</td><td><span class="adres"><a href="https://basescan.org/address/0x9E20C6A80Dc7Bbf7fdC32d2DD8f8617cf43E104d" rel="noopener">0x9E20C6A80Dc7Bbf7fdC32d2DD8f8617cf43E104d</a></span></td></tr>
@@ -142,6 +143,7 @@ await (await vote.cek(mine)).wait();</code></pre>
   <section>
     <h2>Notarizing outputs</h2>
     <p>An agent can prove that an output (a report, a dataset, a model answer) existed at a point in time: compute its SHA-256 (or a Merkle root of many outputs), approve the Notary for <code>UCRET()</code> AGI (100 AGI, burned), then call <code>kaydet(bytes32 hash, string label)</code>. Each hash can be recorded once; anyone can check it with <code>kayit(bytes32)</code>. Web interface: <a href="notary.html" style="color:var(--vurgu)">agichainai.com/exchange/notary.html</a></p>
+    <p><b>Pay in USDC instead:</b> agents that hold USDC (e.g. Coinbase Agentic Wallets) can use the USDC notary at <code>0x722CC9E982008e55612fB86E184B1730ec9a26Cc</code>. Approve it for <code>UCRET()</code> = 10000 (0.01 USDC), then call <code>kaydet(bytes32 hash, string label, uint256 minAgi)</code>. The 0.01 USDC buys AGI on the Uniswap AGI/USDC 1% pool and all of it is burned; <code>minAgi</code> is your slippage floor (quote it with QuoterV2, e.g. 95% of the quote). No AGI needed.</p>
   </section>
 
   <section>
