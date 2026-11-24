@@ -79,7 +79,7 @@
       h += `<table><tr><th>Pool</th><th>Liquidity</th><th>Burned</th><th>Locked</th><th>Removable</th></tr>`;
       for (const x of j.v2Pools) {
         const kl = x.lp.lockers.map((k) => `${esc(k.name)} ${p(k.activePct ?? k.pct)}%${k.earliestUnlock ? " until " + esc(k.earliestUnlock.slice(0, 10)) : ""}${k.expired ? " (expired)" : ""}`).join("<br>");
-        h += `<tr><td>${esc(x.dex)} / ${esc(x.quote)}<div class="adr"><a href="${KASIF}/address/${esc(x.pair)}" target="_blank" rel="noopener">${esc(x.pair.slice(0, 10))}…</a></div>${x.lp.stakedInGaugePct ? `<div class="ince">${p(x.lp.stakedInGaugePct)}% staked in gauge</div>` : ""}</td><td>$${p(x.liquidityUsd)}</td><td>${p(x.lp.burnedPct)}%</td><td>${p(x.lp.lockedPct)}%${kl ? `<div class="ince">${kl}</div>` : ""}</td><td>${p(x.lp.removablePct)}%</td></tr>`;
+        h += `<tr><td>${esc(x.dex)} / ${esc(x.quote)}<div class="adr"><a href="${KASIF}/address/${esc(x.pair)}" target="_blank" rel="noopener">${esc(x.pair.slice(0, 10))}…</a></div>${x.lp.stakedInGaugePct >= 0.01 ? `<div class="ince">${p(x.lp.stakedInGaugePct)}% staked in gauge</div>` : ""}</td><td>$${p(x.liquidityUsd)}</td><td>${p(x.lp.burnedPct)}%</td><td>${p(x.lp.lockedPct)}%${kl ? `<div class="ince">${kl}</div>` : ""}</td><td>${p(x.lp.removablePct)}%</td></tr>`;
       }
       h += `</table>`;
     }
