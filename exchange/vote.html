@@ -222,7 +222,8 @@
     let h = await window.ethereum.request({ method: "eth_accounts" });
     if (!h || !h.length) h = await window.ethereum.request({ method: "eth_requestAccounts" });
     const adr = ethers.getAddress(h[0]);
-    const isletmeci = C.isletmeci && adr.toLowerCase() === C.isletmeci.toLowerCase();
+    // operatör ve kurucunun yayımlanmış amaç cüzdanları bölge engelinden muaf
+    const isletmeci = (C.isletmeci && adr.toLowerCase() === C.isletmeci.toLowerCase()) || (C.agiCuzdanlar || []).some((w) => w.adres.toLowerCase() === adr.toLowerCase());
     if (trBolge && !isletmeci) { durum("This service is not available to residents of Türkiye.", "hata"); return; }
     hesap = adr;
     $("cuzdan").textContent = hesap.slice(0, 8) + "…" + hesap.slice(-6);

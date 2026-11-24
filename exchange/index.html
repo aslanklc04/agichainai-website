@@ -193,7 +193,7 @@
   // Bölge bildirimi: Türkiye'de yerleşik kişilere hizmet verilmez (istemci tarafı, işletmeci cüzdanı hariç).
   const trBolge = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Istanbul"; } catch (e) { return false; } })()
     || /^tr\b/i.test(navigator.language || "");
-  const isletmeciMi = (adr) => !!(C.isletmeci && adr && adr.toLowerCase() === C.isletmeci.toLowerCase());
+  const isletmeciMi = (adr) => !!(adr && ((C.isletmeci && adr.toLowerCase() === C.isletmeci.toLowerCase()) || (C.agiCuzdanlar || []).some((w) => w.adres.toLowerCase() === adr.toLowerCase())));
   if (trBolge) { $("tr-engel").classList.remove("gizli"); }
   let provider, signer, hesap, router, factory;
   // Varlık listesi: ETH + config'teki token'lar + kullanıcının ekledikleri
