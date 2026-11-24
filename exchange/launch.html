@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AGIChainAI — Launch a token</title>
-<meta name="description" content="Launch a fixed-supply token on Base, open its pool on the AGIChainAI Exchange and lock the liquidity. The launch fee is paid in AGI and burned.">
+<meta name="description" content="Launch a fixed-supply token on Base, open its pool on the AGIChainAI Exchange and lock the liquidity. Pay the launch fee in ETH, USDC or AGI; it always ends up as burned AGI.">
 <style>
   :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; }
   * { box-sizing:border-box; }
@@ -27,6 +27,7 @@
   .satir:last-child { border-bottom:none; }
   .gizli { display:none; }
   .bar { height:6px; background:var(--kenar); border-radius:4px; margin-top:4px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--vurgu); }
+  .sec { display:flex; align-items:center; gap:8px; font-size:15px; color:var(--yazi); margin:6px 0; } .sec input { width:auto; margin:0; } .sec.gizli { display:none; }
   .resmi { color:var(--ok); font-size:11px; margin-left:4px; } .uyar { color:#f5d77a; font-size:11px; margin-left:4px; }
 </style>
 </head>
@@ -35,7 +36,7 @@
 <main>
   <section class="kart">
     <h2>How it works</h2>
-    <p class="ince">1. Create a fixed-supply ERC-20 token on Base. The whole supply goes to your wallet; nobody can mint more, freeze it or tax transfers. <b>The launch fee is <span id="ucret-yazi">…</span> AGI, and it is burned</b> (sent to the dead address 0x…dEaD, where it can never be used again).</p>
+    <p class="ince">1. Create a fixed-supply ERC-20 token on Base. The whole supply goes to your wallet; nobody can mint more, freeze it or tax transfers. <b>The launch fee is <span id="ucret-yazi" translate="no">…</span>, and it always ends up as burned AGI</b>: ETH and USDC first buy AGI on Uniswap, then that AGI is sent to the dead address 0x…dEaD, where it can never be used again.</p>
     <p class="ince">2. Open its pool on this exchange by adding your token and some ETH. 3. Optionally lock the pool shares, so buyers can see the liquidity cannot be pulled.</p>
     <p class="ince">Launching here is not an endorsement. Symbols that imitate AGI are refused. <span id="yakilan"></span></p>
   </section>
@@ -51,9 +52,22 @@
     <button id="kur">Deploy launchpad (fee: <span id="kur-ucret"></span> AGI)</button>
   </section>
 
+  <section class="kart gizli" id="kur2-kart">
+    <h2>Operator: add ETH and USDC payments</h2>
+    <p class="ince">Deploys the second launchpad contract: fee 0.0005 ETH, 1 USDC or 10,000 AGI. ETH and USDC buy AGI on the Uniswap 1% pools and burn it. Fees are fixed forever; there is no owner.</p>
+    <button id="kur2">Deploy launchpad v2</button>
+  </section>
+
   <section class="kart gizli" id="olustur-kart">
     <h2>1. Create your token</h2>
     <div class="ince" id="agi-bakiye"></div>
+    <label>Pay the launch fee with</label>
+    <div id="odeme-sec" translate="no">
+      <label class="sec gizli" id="sec-eth"><input type="radio" name="odeme" value="eth"> <span id="u-eth">ETH</span></label>
+      <label class="sec gizli" id="sec-usdc"><input type="radio" name="odeme" value="usdc"> <span id="u-usdc">USDC</span></label>
+      <label class="sec" id="sec-agi"><input type="radio" name="odeme" value="agi" checked> <span id="u-agi">AGI</span></label>
+    </div>
+    <div class="ince" id="odeme-not"></div>
     <label for="ad">Name (up to 32 characters)</label>
     <input id="ad" maxlength="32" placeholder="e.g. Robot Coin" autocomplete="off">
     <label for="sembol">Symbol (letters and numbers, up to 11)</label>
@@ -61,7 +75,7 @@
     <label for="arz">Total supply (whole tokens)</label>
     <input id="arz" inputmode="numeric" placeholder="e.g. 1000000">
     <button id="olustur" disabled>Create token</button>
-    <p class="ince">Need AGI for the fee? <a href="./">Buy AGI on the exchange</a>.</p>
+    <p class="ince">No AGI? Pay with ETH or USDC; the launchpad buys the AGI for you. Or <a href="./">buy AGI on the exchange</a>.</p>
   </section>
 
   <section class="kart gizli" id="havuz-kart">
@@ -110,11 +124,20 @@
   const ROUTER = ["function addLiquidityETH(address,uint256,uint256,uint256,address,uint256) payable returns (uint256,uint256,uint256)"];
   const FAB = ["function getPair(address,address) view returns (address)"];
   const UCRET_VARSAYILAN = String(C.launchUcreti || "10000");
-  const GAS = { kur: 2_600_000n, approve: 80_000n, olustur: 1_900_000n, havuz: 3_500_000n, kilitle: 300_000n };
+  const GAS = { kur: 2_600_000n, kur2: 3_200_000n, approve: 80_000n, olustur: 1_900_000n, olustur2: 2_300_000n, havuz: 3_500_000n, kilitle: 300_000n };
+  const SAKLA2 = "agichain-lp2-" + HEDEF;
+  const USDC_T = ((C.disPara && C.disPara.tokens) || []).find((t) => t.symbol === "USDC") || null;
+  const QUOTER = ["function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96)) returns (uint256 amountOut,uint160,uint32,uint256)"];
+  const V2_UCRET = { eth: 500_000_000_000_000n, usdc: 1_000_000n }; // 0,0005 ETH ve 1 USDC
   const trBolge = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Istanbul"; } catch (e) { return false; } })();
   let okur = RPC ? new ethers.JsonRpcProvider(RPC, HEDEF, { staticNetwork: true }) : null;
   let provider, hesap, yeniToken = null, lpAdr = (() => { try { return localStorage.getItem(SAKLA); } catch (e) { return null; } })();
   lpAdr = C.launchpad || lpAdr;
+  let lp2Adr = C.launchpad2 || (() => { try { return localStorage.getItem(SAKLA2); } catch (e) { return null; } })();
+  let ucret2 = null; // { eth, usdc, agi }
+  const odeme = () => { const x = document.querySelector('input[name="odeme"]:checked'); return x ? x.value : "agi"; };
+  const fmtEth = (x) => Number(ethers.formatEther(x)).toLocaleString("en-US", { maximumFractionDigits: 6 });
+  const fmtUsdc = (x) => Number(ethers.formatUnits(x, 6)).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
   const durum = (m, tur) => { $("durum").textContent = m || ""; $("durum").className = "durum" + (tur ? " " + tur : ""); };
   const kasif = (x) => KASIF ? `<a href="${KASIF}/address/${x}" target="_blank" rel="noopener">${x}</a>` : x;
@@ -167,17 +190,37 @@
   const adUygun = (s) => s.length >= 1 && s.length <= 32 && /^[\x20-\x7e]+$/.test(s);
   let ucret = null;
 
-  async function bilgi() {
-    if (!lpAdr) { $("ucret-yazi").textContent = Number(UCRET_VARSAYILAN).toLocaleString("en-US"); $("liste").textContent = "The launchpad has not been set up yet."; return; }
-    const f = new ethers.Contract(lpAdr, K.Lp.abi, okur);
-    const [u, yak, n] = await Promise.all([f.UCRET(), f.toplamYakilan(), f.tokenSayisi()]);
-    ucret = u;
-    $("ucret-yazi").textContent = fmt(u);
-    $("yakilan").textContent = `AGI burned by launches so far: ${fmt(yak)}. Launchpad contract: `;
-    $("yakilan").insertAdjacentHTML("beforeend", kasif(lpAdr));
-    if (n === 0n) { $("liste").textContent = "No tokens launched yet."; return; }
+  async function sonTokenler(adres, abi) {
+    const f = new ethers.Contract(adres, abi, okur);
+    const n = await f.tokenSayisi();
+    if (n === 0n) return [];
     const bas = n > 20n ? n - 20n : 0n;
-    const l = (await f.tokenler(bas, 20)).slice().reverse();
+    return Array.from(await f.tokenler(bas, 20)).reverse();
+  }
+
+  async function bilgi() {
+    if (!lpAdr && !lp2Adr) { $("ucret-yazi").textContent = Number(UCRET_VARSAYILAN).toLocaleString("en-US") + " AGI"; $("liste").textContent = "The launchpad has not been set up yet."; return; }
+    let yak = 0n, l = [];
+    if (lp2Adr) {
+      const f2 = new ethers.Contract(lp2Adr, K.LpV2.abi, okur);
+      const [ue, uu, ua, y2] = await Promise.all([f2.UCRET_ETH(), f2.UCRET_USDC(), f2.UCRET_AGI(), f2.toplamYakilan()]);
+      ucret2 = { eth: ue, usdc: uu, agi: ua }; yak += y2;
+      l = l.concat(await sonTokenler(lp2Adr, K.LpV2.abi));
+    }
+    if (lpAdr) {
+      const f = new ethers.Contract(lpAdr, K.Lp.abi, okur);
+      const [u, y1] = await Promise.all([f.UCRET(), f.toplamYakilan()]);
+      ucret = u; yak += y1;
+      l = l.concat(await sonTokenler(lpAdr, K.Lp.abi));
+    }
+    l = l.slice(0, 20);
+    $("ucret-yazi").textContent = ucret2 ? `${fmtEth(ucret2.eth)} ETH, ${fmtUsdc(ucret2.usdc)} USDC or ${fmt(ucret2.agi)} AGI` : `${fmt(ucret)} AGI`;
+    if (ucret2) { $("u-eth").textContent = fmtEth(ucret2.eth) + " ETH"; $("u-usdc").textContent = fmtUsdc(ucret2.usdc) + " USDC"; $("u-agi").textContent = fmt(ucret2.agi) + " AGI"; }
+    else if (ucret !== null) $("u-agi").textContent = fmt(ucret) + " AGI";
+    odemeHazirla();
+    $("yakilan").textContent = `AGI burned by launches so far: ${fmt(yak)}. Launchpad contract${lpAdr && lp2Adr ? "s" : ""}: `;
+    $("yakilan").insertAdjacentHTML("beforeend", [lp2Adr, lpAdr].filter(Boolean).map(kasif).join(" · "));
+    if (!l.length) { $("liste").textContent = "No tokens launched yet."; return; }
     const fab = new ethers.Contract(C.factory, FAB, okur);
     const satir = [];
     for (const a of l) {
@@ -189,10 +232,42 @@
     $("liste").innerHTML = satir.join("");
   }
 
+  // ETH ve USDC yalnızca v2 launchpad kuruluysa seçilebilir
+  function odemeHazirla() {
+    const v2 = !!(lp2Adr && K.LpV2);
+    $("sec-eth").classList.toggle("gizli", !v2);
+    $("sec-usdc").classList.toggle("gizli", !v2 || !USDC_T);
+    if (!v2 && odeme() !== "agi") document.querySelector('input[name="odeme"][value="agi"]').checked = true;
+    if (v2 && !secildi) document.querySelector('input[name="odeme"][value="eth"]').checked = true; // çoğu cüzdanda ETH var
+    odemeNotu();
+  }
+
+  async function teklif(tokenIn, miktar) {
+    const q = new ethers.Contract(C.disPara.quoter, QUOTER, okur);
+    const [b] = await q.quoteExactInputSingle.staticCall({ tokenIn, tokenOut: AGI.address, amountIn: miktar, fee: 10000, sqrtPriceLimitX96: 0 });
+    if (b === 0n) throw new Error("The Uniswap pool has no AGI to sell right now. Pay with AGI instead.");
+    return b;
+  }
+
+  let notSira = 0, secildi = false;
+  async function odemeNotu() {
+    const n = ++notSira, o = odeme();
+    if (!ucret2 || o === "agi") { $("odeme-not").textContent = (ucret2 || ucret !== null) ? "The AGI fee is burned directly." : ""; return; }
+    $("odeme-not").textContent = "Checking the Uniswap price…";
+    try {
+      const b = await teklif(o === "eth" ? C.weth : USDC_T.address, o === "eth" ? ucret2.eth : ucret2.usdc);
+      if (n === notSira) $("odeme-not").textContent = `About ${fmt(b)} AGI will be bought on Uniswap and burned.`;
+    } catch (e) { if (n === notSira) $("odeme-not").textContent = "Could not read the Uniswap price right now."; }
+  }
+
   async function bakiyeGoster() {
     if (!hesap || !AGI) return;
-    const b = await new ethers.Contract(AGI.address, ERC20, okur).balanceOf(hesap);
-    $("agi-bakiye").textContent = `AGI in your wallet: ${fmt(b)}` + (ucret !== null ? ` · fee: ${fmt(ucret)} AGI` : "");
+    const [b, e, u] = await Promise.all([
+      new ethers.Contract(AGI.address, ERC20, okur).balanceOf(hesap),
+      okur.getBalance(hesap),
+      USDC_T ? new ethers.Contract(USDC_T.address, ERC20, okur).balanceOf(hesap) : Promise.resolve(0n),
+    ]);
+    $("agi-bakiye").textContent = `In your wallet: ${fmtEth(e)} ETH · ` + (ucret2 && USDC_T ? `${fmtUsdc(u)} USDC · ` : "") + `${fmt(b)} AGI` + (!ucret2 && ucret !== null ? ` · fee: ${fmt(ucret)} AGI` : "");
     $("olustur").disabled = false;
   }
 
@@ -218,9 +293,11 @@
     $("cuzdan").textContent = hesap.slice(0, 8) + "…" + hesap.slice(-6);
     $("baglan").textContent = "Connected"; $("baglan").disabled = true;
     $("kur-ucret").textContent = Number(UCRET_VARSAYILAN).toLocaleString("en-US");
-    $("kur-kart").classList.toggle("gizli", !!lpAdr);
-    $("olustur-kart").classList.toggle("gizli", !lpAdr);
-    if (lpAdr) { await bilgi(); await bakiyeGoster(); }
+    $("kur-kart").classList.toggle("gizli", !!(lpAdr || lp2Adr));
+    const operator = C.isletmeci && hesap.toLowerCase() === C.isletmeci.toLowerCase();
+    $("kur2-kart").classList.toggle("gizli", !(operator && !lp2Adr && K.LpV2 && USDC_T && C.disPara && C.disPara.router02));
+    $("olustur-kart").classList.toggle("gizli", !(lpAdr || lp2Adr));
+    if (lpAdr || lp2Adr) { await bilgi(); await bakiyeGoster(); }
   }
 
   async function kur() {
@@ -235,24 +312,58 @@
     } catch (e) { durum(hataMetni(e), "hata"); }
   }
 
+  async function kur2() {
+    try {
+      if (!C.isletmeci || hesap.toLowerCase() !== C.isletmeci.toLowerCase()) throw new Error("Only the operator wallet deploys the launchpad.");
+      const f = new ethers.ContractFactory(K.LpV2.abi, K.LpV2.bytecode);
+      const { data } = await f.getDeployTransaction(AGI.address, USDC_T.address, C.weth, C.disPara.router02, 10000, V2_UCRET.eth, V2_UCRET.usdc, ethers.parseEther(UCRET_VARSAYILAN));
+      const m = await gonderVeBekle(null, data, GAS.kur2);
+      lp2Adr = ethers.getAddress(m.contractAddress); try { localStorage.setItem(SAKLA2, lp2Adr); } catch (e) {}
+      durum("Launchpad v2 deployed. Send this address so it can be added to the site: " + lp2Adr, "ok");
+      $("kur2-kart").classList.add("gizli"); $("kur-kart").classList.add("gizli"); $("olustur-kart").classList.remove("gizli");
+      await bilgi(); await bakiyeGoster();
+    } catch (e) { durum(hataMetni(e), "hata"); }
+  }
+
   async function olustur() {
     try {
       const ad = $("ad").value.trim(), sembol = $("sembol").value.trim(), arzS = sayiCoz($("arz").value);
       if (!adUygun(ad)) throw new Error("The name must be 1–32 plain characters (no accented letters).");
       if (!sembolUygun(sembol)) throw new Error(/AGI/i.test(sembol) ? "Symbols that contain “AGI” are refused, to protect users from look-alikes." : "The symbol must be 1–11 letters or numbers.");
       if (!arzS || arzS === "!" || arzS.includes(".") || BigInt(arzS) < 1n || BigInt(arzS) > 10n ** 15n) throw new Error("The supply must be a whole number between 1 and 1,000,000,000,000,000.");
-      const agi = new ethers.Contract(AGI.address, ERC20, okur);
-      if ((await agi.balanceOf(hesap)) < ucret) throw new Error(`You need ${fmt(ucret)} AGI for the launch fee. Buy AGI on the exchange first.`);
-      if (ucret > 0n && (await agi.allowance(hesap, lpAdr)) < ucret) {
-        durum(`Step 1/2: allow the launchpad to burn exactly ${fmt(ucret)} AGI…`);
-        await gonderVeBekle(AGI.address, new ethers.Interface(ERC20).encodeFunctionData("approve", [lpAdr, ucret]), GAS.approve);
+      const v2 = !!(lp2Adr && ucret2), o = v2 ? odeme() : "agi";
+      const hedef = v2 ? lp2Adr : lpAdr, abi = v2 ? K.LpV2.abi : K.Lp.abi, iface = new ethers.Interface(abi);
+      let m, yazi;
+      if (o === "eth") {
+        if ((await okur.getBalance(hesap)) < ucret2.eth + ethers.parseEther("0.0002")) throw new Error(`You need ${fmtEth(ucret2.eth)} ETH for the fee, plus a little for network fees.`);
+        const beklenen = await teklif(C.weth, ucret2.eth);
+        durum(`Creating your token (about ${fmt(beklenen)} AGI will be bought and burned)…`);
+        m = await gonderVeBekle(hedef, iface.encodeFunctionData("olusturEth", [ad, sembol, BigInt(arzS), (beklenen * 95n) / 100n]), GAS.olustur2, ucret2.eth);
+      } else if (o === "usdc") {
+        const usdc = new ethers.Contract(USDC_T.address, ERC20, okur);
+        if ((await usdc.balanceOf(hesap)) < ucret2.usdc) throw new Error(`You need ${fmtUsdc(ucret2.usdc)} USDC on Base for the fee.`);
+        const beklenen = await teklif(USDC_T.address, ucret2.usdc);
+        if ((await usdc.allowance(hesap, hedef)) < ucret2.usdc) {
+          durum(`Step 1/2: allow the launchpad to take exactly ${fmtUsdc(ucret2.usdc)} USDC…`);
+          await gonderVeBekle(USDC_T.address, new ethers.Interface(ERC20).encodeFunctionData("approve", [hedef, ucret2.usdc]), GAS.approve);
+        }
+        durum(`Step 2/2: creating your token (about ${fmt(beklenen)} AGI will be bought and burned)…`);
+        m = await gonderVeBekle(hedef, iface.encodeFunctionData("olusturUsdc", [ad, sembol, BigInt(arzS), (beklenen * 95n) / 100n]), GAS.olustur2);
+      } else {
+        const fee = v2 ? ucret2.agi : ucret;
+        const agi = new ethers.Contract(AGI.address, ERC20, okur);
+        if ((await agi.balanceOf(hesap)) < fee) throw new Error(`You need ${fmt(fee)} AGI for the launch fee.` + (v2 ? " Or pay with ETH or USDC." : " Buy AGI on the exchange first."));
+        if (fee > 0n && (await agi.allowance(hesap, hedef)) < fee) {
+          durum(`Step 1/2: allow the launchpad to burn exactly ${fmt(fee)} AGI…`);
+          await gonderVeBekle(AGI.address, new ethers.Interface(ERC20).encodeFunctionData("approve", [hedef, fee]), GAS.approve);
+        }
+        durum("Step 2/2: creating your token…");
+        m = await gonderVeBekle(hedef, iface.encodeFunctionData(v2 ? "olusturAgi" : "olustur", [ad, sembol, BigInt(arzS)]), v2 ? GAS.olustur2 : GAS.olustur);
       }
-      durum("Step 2/2: creating your token…");
-      const iface = new ethers.Interface(K.Lp.abi);
-      const m = await gonderVeBekle(lpAdr, iface.encodeFunctionData("olustur", [ad, sembol, BigInt(arzS)]), GAS.olustur);
       const ev = m.logs.map((l) => { try { return iface.parseLog(l); } catch (e) { return null; } }).find((x) => x && x.name === "TokenOlusturuldu");
       yeniToken = { adres: ethers.getAddress(ev.args.token), sembol };
-      durum(`Token created: ${yeniToken.adres}. ${fmt(ucret)} AGI was burned.`, "ok");
+      const yakilan = v2 ? ev.args.yakilanAgi : ucret;
+      durum(`Token created: ${yeniToken.adres}. ${fmt(yakilan)} AGI was burned.`, "ok");
       $("yeni-token").innerHTML = `Your token: <b>${esc(sembol)}</b> · ${kasif(yeniToken.adres)}`;
       $("havuz-kart").classList.remove("gizli");
       await bilgi(); await bakiyeGoster();
@@ -307,6 +418,8 @@
 
   $("baglan").addEventListener("click", () => baglan().catch((e) => durum(hataMetni(e), "hata")));
   $("kur").addEventListener("click", kur);
+  $("kur2").addEventListener("click", kur2);
+  document.querySelectorAll('input[name="odeme"]').forEach((x) => x.addEventListener("change", () => { secildi = true; odemeNotu(); }));
   $("olustur").addEventListener("click", olustur);
   $("havuz").addEventListener("click", havuzAc);
   $("kilitle").addEventListener("click", kilitle);

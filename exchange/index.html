@@ -332,11 +332,16 @@
     } catch (e) {}
     // Launchpad'de çıkarılıp havuzu açılmış token'lar menüye "(launchpad)" etiketiyle eklenir
     try {
-      if (C.launchpad && window.DEX_KONTRATLAR && window.DEX_KONTRATLAR.Lp) {
-        const lf = new ethers.Contract(C.launchpad, window.DEX_KONTRATLAR.Lp.abi, p);
-        const n = await lf.tokenSayisi();
-        const bas = n > 200n ? n - 200n : 0n;
-        const liste = n > 0n ? await lf.tokenler(bas, 200) : [];
+      const LISTE_ABI = ["function tokenSayisi() view returns (uint256)", "function tokenler(uint256,uint256) view returns (address[])"];
+      const fabrikalar = [C.launchpad2, C.launchpad].filter(Boolean);
+      if (fabrikalar.length) {
+        let liste = [];
+        for (const fa of fabrikalar) {
+          const lf = new ethers.Contract(fa, LISTE_ABI, p);
+          const n = await lf.tokenSayisi();
+          const bas = n > 200n ? n - 200n : 0n;
+          if (n > 0n) liste = liste.concat(Array.from(await lf.tokenler(bas, 200)));
+        }
         const fab = new ethers.Contract(C.factory, ["function getPair(address,address) view returns (address)"], p);
         let eklendi = false;
         for (const a0 of liste) {
