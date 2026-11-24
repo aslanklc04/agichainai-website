@@ -255,15 +255,20 @@
         tbl.appendChild(satir("Project badges", `${f3(t3)} AGI staked behind ${s} tokens`, b3 >= t3 ? ["on-chain", "r-ok"] : ["check failed", "r-hata"]));
       }
     }
-    // Uniswap V3 AGI/WETH %1 havuzu (operatörün tek taraflı pozisyonu)
+    // Uniswap V3 AGI/WETH ve AGI/USDC %1 havuzları (operatörün tek taraflı pozisyonları)
     if (C.uniswapV3 && C.tokens && C.tokens[0]) {
       const f4 = new ethers.Contract(C.uniswapV3.fabrika, ["function getPool(address,address,uint24) view returns (address)"], p);
-      const hv = await f4.getPool(C.tokens[0].address, C.weth, 10000);
-      if (hv !== ethers.ZeroAddress) {
-        const t4 = (a) => new ethers.Contract(a, ["function balanceOf(address) view returns (uint256)"], p);
-        const [ba, be] = await Promise.all([t4(C.tokens[0].address).balanceOf(hv), t4(C.weth).balanceOf(hv)]);
-        tbl.appendChild(satir("Uniswap V3 AGI/WETH 1% pool", adresHucre(hv), ["on-chain", "r-ok"]));
-        tbl.appendChild(satir("Uniswap pool holds", `${Number(ethers.formatEther(ba)).toLocaleString("en-US")} AGI + ${ethers.formatEther(be)} ETH. The operator placed AGI there single-sided: it is sold only as the price rises, and the operator can withdraw it.`, ["on-chain", "r-ok"]));
+      const t4 = (a) => new ethers.Contract(a, ["function balanceOf(address) view returns (uint256)"], p);
+      const usdc = ((C.disPara && C.disPara.tokens) || []).find((t) => t.symbol === "USDC");
+      const esler = [{ ad: "WETH", birim: "ETH", adres: C.weth, ond: 18 }];
+      if (usdc) esler.push({ ad: "USDC", birim: "USDC", adres: usdc.address, ond: Number(usdc.decimals) });
+      for (const q of esler) {
+        if (!q.adres) continue;
+        const hv = await f4.getPool(C.tokens[0].address, q.adres, 10000);
+        if (hv === ethers.ZeroAddress) continue;
+        const [ba, bq] = await Promise.all([t4(C.tokens[0].address).balanceOf(hv), t4(q.adres).balanceOf(hv)]);
+        tbl.appendChild(satir(`Uniswap V3 AGI/${q.ad} 1% pool`, adresHucre(hv), ["on-chain", "r-ok"]));
+        tbl.appendChild(satir(`AGI/${q.ad} pool holds`, `${Number(ethers.formatEther(ba)).toLocaleString("en-US")} AGI + ${Number(ethers.formatUnits(bq, q.ond)).toLocaleString("en-US", { maximumFractionDigits: 8 })} ${q.birim}. The operator placed AGI there single-sided: it is sold only as the price rises, and the operator can withdraw it.`, ["on-chain", "r-ok"]));
       }
     }
     // Kurucunun elindeki token payı: kilit havuzu korur ama kurucu satışını tek başına engellemez
