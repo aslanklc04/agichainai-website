@@ -70,7 +70,7 @@
       <li>pause trading, block users or change swap prices;</li>
       <li>upgrade or change the contract code — the contracts are immutable.</li>
     </ul>
-    <p class="ince">The Factory and Pair contracts have no other privileged functions. Their code is the public Uniswap V2 source. The source code of the contracts (Factory, Router, Pair, AGI token, liquidity lock, featured-token vote, launchpad, launchpad v2, task board, notary, USDC notary, agent directory and project badges) is verified on BaseScan, so anyone can check it directly.</p>
+    <p class="ince">The Factory and Pair contracts have no other privileged functions. Their code is the public Uniswap V2 source. The source code of the contracts (Factory, Router, Pair, AGI token, liquidity lock, featured-token vote, launchpad, task board, notary, USDC notary, agent directory and project badges) is verified on BaseScan, so anyone can check it directly.</p>
   </section>
 
   <section>
@@ -140,8 +140,7 @@
   for (const t of C.tokens || []) tbl.appendChild(satir(`Token (${String(t.symbol).slice(0, 12)})`, adresHucre(t.address)));
   tbl.appendChild(satir("Liquidity lock", adresHucre(C.kilit)));
   tbl.appendChild(satir("Featured-token vote", adresHucre(C.oy)));
-  tbl.appendChild(satir("Launchpad", adresHucre(C.launchpad)));
-  if (C.launchpad2) tbl.appendChild(satir("Launchpad v2 (ETH / USDC / AGI fee)", adresHucre(C.launchpad2)));
+  tbl.appendChild(satir("Launchpad (closed: this site no longer offers token launching or lists launched tokens; a blockchain contract cannot be deleted)", adresHucre(C.launchpad)));
   tbl.appendChild(satir("Task board", adresHucre(C.gorev)));
   tbl.appendChild(satir("Notary", adresHucre(C.noter)));
   if (C.noterUsdc) tbl.appendChild(satir("USDC notary (pays 0.01 USDC, buys and burns AGI)", adresHucre(C.noterUsdc)));
@@ -235,13 +234,6 @@
       const lf = new ethers.Contract(C.launchpad, ["function toplamYakilan() view returns (uint256)", "function tokenSayisi() view returns (uint256)", "function UCRET() view returns (uint256)"], p);
       const [yk, ts, uc] = await Promise.all([lf.toplamYakilan(), lf.tokenSayisi(), lf.UCRET()]);
       tbl.appendChild(satir("AGI burned by the launchpad", `${Number(ethers.formatEther(yk)).toLocaleString("en-US")} AGI from ${ts} launches (fee ${Number(ethers.formatEther(uc)).toLocaleString("en-US")} AGI each, sent to 0x…dEaD)`, ["on-chain", "r-ok"]));
-    }
-    if (C.launchpad2) {
-      const l2 = new ethers.Contract(C.launchpad2, ["function toplamYakilan() view returns (uint256)", "function tokenSayisi() view returns (uint256)", "function toplamEth() view returns (uint256)", "function toplamUsdc() view returns (uint256)", "function toplamLikiditeEth() view returns (uint256)"], p);
-      const [yk, ts, te, tu, tl] = await Promise.all([l2.toplamYakilan(), l2.tokenSayisi(), l2.toplamEth(), l2.toplamUsdc(), l2.toplamLikiditeEth()]);
-      const ag2 = new ethers.Contract(C.tokens[0].address, ["function balanceOf(address) view returns (uint256)"], p);
-      const kalan = await ag2.balanceOf(C.launchpad2);
-      tbl.appendChild(satir("AGI burned by launchpad v2", `${Number(ethers.formatEther(yk)).toLocaleString("en-US")} AGI from ${ts} launches. ${Number(ethers.formatEther(te)).toLocaleString("en-US", { maximumFractionDigits: 6 })} ETH and ${Number(ethers.formatUnits(tu, 6)).toLocaleString("en-US")} USDC in fees bought AGI on Uniswap and burned it; the contract holds ${Number(ethers.formatEther(kalan))} AGI. Every launch put its pool on this exchange and locked it for at least 180 days (${Number(ethers.formatEther(tl)).toLocaleString("en-US", { maximumFractionDigits: 6 })} ETH of liquidity so far)`, kalan === 0n ? ["on-chain", "r-ok"] : ["check failed", "r-hata"]));
     }
     // Görev panosu: kilitli ödüller, ödenen ve yakılan AGI
     if (C.gorev) {
