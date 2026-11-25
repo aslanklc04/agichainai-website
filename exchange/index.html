@@ -621,7 +621,7 @@
     const t = (C.tokens || [])[0]; if (!t) return;
     try {
       await agaGec(C.chainId);
-      await window.ethereum.request({ method: "wallet_watchAsset", params: { type: "ERC20", options: { address: t.address, symbol: t.symbol, decimals: 18 } } });
+      await window.ethereum.request({ method: "wallet_watchAsset", params: { type: "ERC20", options: { address: t.address, symbol: t.symbol, decimals: 18, image: "https://agichainai.com/assets/agi-token-256.png" } } });
       durum(t.symbol + " added to your wallet.", "ok");
     } catch (e) { durum(hataMetni(e), "hata"); }
   });
