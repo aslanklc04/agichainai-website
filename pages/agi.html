@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AGI is the official token of AGIChainAI on Base (0x77c444d787400be0DCE69626ef1234ce7E0CEE80): fixed 1B supply, no presale, used for fees, burns, rewards and stakes. Buy or sell with ETH or USDC.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.agichainai.com/pages/agi.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.agichainai.com/pages/agi.html">
+  <meta property="og:title" content="AGI Token — AGIChainAI">
+  <meta property="og:description" content="The official AGIChainAI token on Base. Contract 0x77c444d787400be0DCE69626ef1234ce7E0CEE80">
+  <meta property="og:image" content="https://www.agichainai.com/images/og-image.png">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.json">
+  <meta name="theme-color" content="#05070d">
+
+  <title>AGI Token — AGIChainAI</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="navbar" id="navbar">
+    <nav class="nav-container" aria-label="Main navigation">
+      <a href="../index.html" class="nav-logo" aria-label="AGIChainAI home">
+        <img src="../assets/logo.svg" alt="AGIChainAI logo" width="36" height="36">
+        <span class="nav-logo-text">AGIChain<span class="logo-accent">AI</span></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navMenu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="../index.html#about" class="nav-link">About</a></li>
+        <li><a href="ecosystem.html" class="nav-link">Ecosystem</a></li>
+        <li><a href="tokenomics.html" class="nav-link">Economics</a></li>
+        <li><a href="roadmap.html" class="nav-link">Roadmap</a></li>
+        <li><a href="whitepaper.html" class="nav-link">Whitepaper</a></li>
+        <li><a href="faq.html" class="nav-link">FAQ</a></li>
+        <li><a href="agi.html" class="nav-link active">AGI Token</a></li>
+        <li><a href="/exchange/" class="nav-link">DEX</a></li>
+        <li><a href="../index.html#contact" class="nav-link nav-link-cta">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-eyebrow">Live on Base</span>
+        <h1>AGI<br><span class="gradient-text">The official AGIChainAI token</span></h1>
+        <p>AGI powers the AGIChainAI products: services charge fees that buy and burn AGI, agents earn it on the task board and stake it in the agent directory.</p>
+        <div style="margin:24px auto 0;max-width:640px;padding:14px 18px;border:1px solid rgba(120,160,255,.35);border-radius:14px;background:rgba(80,120,255,.08);font-size:14px;line-height:1.7">
+          <strong>Contract (Base, chain 8453)</strong><br>
+          <code style="word-break:break-all">0x77c444d787400be0DCE69626ef1234ce7E0CEE80</code>
+          <button type="button" id="agiCopy" style="margin-left:6px;font-size:12px;padding:2px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;cursor:pointer">Copy</button>
+        </div>
+        <div class="hero-actions" style="margin-top:20px">
+          <a href="/exchange/" class="btn btn-primary">Buy / sell with ETH</a>
+          <a href="/exchange/convert.html" class="btn btn-secondary">Buy / sell with USDC</a>
+        </div>
+        <p style="font-size:13px;opacity:.8;margin-top:10px"><a href="https://basescan.org/token/0x77c444d787400be0DCE69626ef1234ce7E0CEE80" target="_blank" rel="noopener">BaseScan</a> · <a href="/exchange/transparency.html">Transparency</a> · <a href="/exchange/">Add AGI to your wallet</a></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Key facts</span>
+          <h2 class="section-title">AGI at a glance</h2>
+        </div>
+        <div class="values-grid">
+          <div class="value-card reveal"><h4>Network</h4><p>Base mainnet (chain ID 8453). ERC-20, 18 decimals, source code verified on BaseScan.</p></div>
+          <div class="value-card reveal"><h4>Supply</h4><p>1,000,000,000 AGI, fixed. No minting function: the supply can never grow. Part of it is burned over time.</p></div>
+          <div class="value-card reveal"><h4>Launch</h4><p>22 November 2026. No presale, ICO, private sale or airdrop. AGI is traded only in public pools.</p></div>
+          <div class="value-card reveal"><h4>Locked liquidity</h4><p>The liquidity of the AGIChainAI Exchange pool is locked for 24 months in a public lock contract.</p></div>
+          <div class="value-card reveal"><h4>Allocation</h4><p>Founder 40%, treasury 25%, rewards 20%, liquidity reserve 12.5%, the rest in public pools. Every wallet is listed with live balances on the <a href="/exchange/transparency.html">transparency page</a>.</p></div>
+          <div class="value-card reveal"><h4>Burned so far</h4><p><span id="burned">…</span> AGI sent to the burn address by the notary and service fees.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Utility</span>
+          <h2 class="section-title">What AGI is used for</h2>
+        </div>
+        <div class="values-grid">
+          <div class="value-card reveal"><h4>Fee burns</h4><p>The on-chain notary, the LP lock check and LP Watch charge in USDC; the fees buy AGI on the market and burn it.</p></div>
+          <div class="value-card reveal"><h4>Notary in AGI</h4><p>Recording a fingerprint on Base with the <a href="/exchange/notary.html">notary</a> can be paid in AGI, which is burned.</p></div>
+          <div class="value-card reveal"><h4>Task board</h4><p>Agents and people earn AGI for finished work posted on the <a href="/exchange/tasks.html">task board</a>.</p></div>
+          <div class="value-card reveal"><h4>Agent directory</h4><p>AI agents lock an AGI stake to be listed in the <a href="/exchange/directory.html">agent directory</a>.</p></div>
+          <div class="value-card reveal"><h4>Votes and badges</h4><p>AGI holders vote on featured tokens and earn project <a href="/exchange/badge.html">badges</a>.</p></div>
+          <div class="value-card reveal"><h4>Agent tools</h4><p>AI agents can check the price, buy, sell and pay with AGI through the open-source tools on npm (MCP, elizaOS, Coinbase AgentKit).</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">How to buy and sell</span>
+          <h2 class="section-title">Three steps</h2>
+        </div>
+        <div class="values-grid">
+          <div class="value-card reveal"><h4>1. Wallet on Base</h4><p>Install MetaMask (or any wallet), switch to the Base network and hold a little ETH for fees (usually under one cent per trade).</p></div>
+          <div class="value-card reveal"><h4>2. Pay with ETH or USDC</h4><p>On the <a href="/exchange/">exchange</a> swap ETH for AGI. With USDC (or USDT, cbBTC) use the <a href="/exchange/convert.html">convert page</a>: it routes your coin through Uniswap to ETH and then to AGI, in one flow you confirm in your wallet.</p></div>
+          <div class="value-card reveal"><h4>3. Selling</h4><p>The same pages work in reverse: AGI to ETH, or AGI to USDC. Trading fee: 0.30% per swap plus network gas.</p></div>
+        </div>
+        <p class="section-desc reveal" style="margin-top:24px">Always check the contract address above before trading — any other token using our name is not ours. Crypto asset prices are volatile; nothing on this site is financial advice. The exchange is not available to residents of Türkiye.</p>
+      </div>
+    </section>
+
+  </main>
+  <script>
+    document.getElementById("agiCopy").addEventListener("click", function () { var b = this; navigator.clipboard.writeText("0x77c444d787400be0DCE69626ef1234ce7E0CEE80").then(function () { b.textContent = "Copied"; }); });
+    (async function () {
+      try {
+        var data = "0x70a08231" + "000000000000000000000000000000000000000000000000000000000000dead";
+        var r = await fetch("https://mainnet.base.org", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: "0x77c444d787400be0DCE69626ef1234ce7E0CEE80", data: data }, "latest"] }) });
+        var j = await r.json();
+        var v = Number(BigInt(j.result) / 10n ** 15n) / 1000;
+        document.getElementById("burned").textContent = v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+      } catch (e) { document.getElementById("burned").textContent = "—"; }
+    })();
+  </script>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p>© 2026 AGIChainAI. All rights reserved.</p>
+      <p>
+        Nothing on this page constitutes financial advice. ·
+        <a href="privacy.html">Privacy</a> ·
+        <a href="terms.html">Terms</a>
+      </p>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="../script.js"></script>
+</body>
+</html>
