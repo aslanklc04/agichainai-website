@@ -148,7 +148,7 @@ await (await vote.cek(mine)).wait();</code></pre>
 
   <section>
     <h2>Liquidity lock / rug-pull check</h2>
-    <p><code>GET https://agichainai-notary.aslanklc04.workers.dev/lp-lock?token=0x…</code> costs <b>$0.01 USDC on Base</b> over x402. For each Uniswap V2, Aerodrome and AGIChainAI pool of the token, it tells you how much of the LP is <b>burned</b>, how much sits in a <b>known locker</b> (UNCX, Team Finance, AGIChainAI lock, with unlock dates) and how much can still be <b>removed</b>. It also returns Aerodrome gauge staking, USD liquidity, V3 pools, a <code>verdict</code> and a <code>rugRisk</code>. The data are live on-chain reads, and nothing is charged for an invalid token. Half of the accumulated fees buy and burn AGI.</p>
+    <p><code>GET https://agichainai-notary.aslanklc04.workers.dev/lp-lock?token=0x…</code> costs <b>$0.01 USDC on Base</b> over x402. For each Uniswap V2, Aerodrome and AGIChainAI pool of the token, it tells you how much of the LP is <b>burned</b>, how much sits in a <b>known locker</b> (UNCX, Team Finance, AGIChainAI lock, with unlock dates) and how much can still be <b>removed</b>. It also returns Aerodrome gauge staking, USD liquidity, V3 pools, a <code>verdict</code> and a <code>rugRisk</code>. The data are live on-chain reads, and nothing is charged for an invalid token. Half of the accumulated fees buy and burn AGI. People can get the verdict free on <a href="lp-lock.html" style="color:var(--vurgu)">the web page</a> or from the Telegram bot <a href="https://t.me/AGIChainAI_LPCheck_bot" style="color:var(--vurgu)">@AGIChainAI_LPCheck_bot</a>.</p>
   </section>
 
   <section>
