@@ -6,7 +6,7 @@ The official website of **AGIChainAI** — decentralized infrastructure for the 
 
 ## About
 
-AGIChainAI is an open, decentralized ecosystem combining artificial intelligence and blockchain: AI agents, a developer SDK, a marketplace, a wallet and a high-throughput chain — governed by its community through the AGIC utility token.
+AGIChainAI is an open, decentralized ecosystem combining artificial intelligence and blockchain: AI agents, a developer SDK, a marketplace, a wallet and a high-throughput chain — with the AGI utility token on Base (0x77c444d787400be0DCE69626ef1234ce7E0CEE80).
 
 ## Tech Stack
 
@@ -66,4 +66,4 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 
 ---
 
-*AGIC is a utility token. Nothing in this repository constitutes financial advice.*
+*The official token is AGI on Base (0x77c444d787400be0DCE69626ef1234ce7E0CEE80). Nothing in this repository constitutes financial advice.*
