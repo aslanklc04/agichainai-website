@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AGIChainAI — Is this Base token's liquidity locked? ($0.01 check)</title>
-<meta name="description" content="Check whether a Base token's liquidity is burned, locked (UNCX, Team Finance, AGIChainAI) or removable. Live on-chain reads, $0.01 USDC over x402.">
+<title>AGIChainAI — Is this Base token's liquidity locked? Free check</title>
+<meta name="description" content="Check whether a Base token's liquidity is burned, locked (UNCX, Team Finance, AGIChainAI) or removable. Free on-chain verdict and rug risk; full pool-by-pool report for $0.01 USDC over x402.">
+<meta property="og:title" content="Is this Base token's liquidity locked?">
+<meta property="og:description" content="Free on-chain LP lock verdict and rug risk for any Base token. Burned, locked (UNCX, Team Finance) or removable.">
 <style>
   :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; --uyar:#f5d77a; }
   * { box-sizing:border-box; }
@@ -22,6 +24,7 @@
   .gizli { display:none; }
   .hukum { font-size:20px; font-weight:700; } .LOW { color:var(--ok); } .MEDIUM { color:var(--uyar); } .HIGH { color:var(--hata); }
   table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; } td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--kenar); vertical-align:top; } th { color:var(--soluk); font-weight:500; }
+  .ikili { display:flex; gap:8px; } .ikili button { margin-top:8px; font-size:14px; padding:10px; background:#2a2f3a; }
   .adr { font-family:ui-monospace,monospace; font-size:11px; color:var(--soluk); word-break:break-all; }
 </style>
 </head>
@@ -29,16 +32,19 @@
 <header>AGIChainAI · Liquidity lock check</header>
 <main>
   <section class="kart">
-    <p class="ince" style="margin-top:0">Find out whether a Base token's liquidity can be pulled. For every Uniswap V2, Aerodrome and AGIChainAI pool of the token, you get the share of LP that is <b>burned</b>, the share in a <b>known locker</b> (UNCX, Team Finance, AGIChainAI lock, with unlock dates) and the share still <b>removable</b>. The check costs <b>$0.01 USDC</b>: you only sign in your wallet, with no gas. Nothing is charged for an invalid token. AI agents use the same x402 endpoint.</p>
-    <button id="baglan">Connect wallet</button>
-    <div class="ince" id="hesap"></div>
-  </section>
-  <section class="kart gizli" id="sorgu-kart">
+    <p class="ince" style="margin-top:0">Find out whether a Base token's liquidity can be pulled. The <b>verdict and rug risk are free</b>, read live from the chain in your browser, with no wallet needed. The <b>full report</b> adds every Uniswap V2, Aerodrome and AGIChainAI pool with the share of LP that is burned, in a known locker (UNCX, Team Finance, AGIChainAI lock, with unlock dates) and still removable. It costs <b>$0.01 USDC</b>, signed in your wallet with no gas. AI agents use the same x402 endpoint.</p>
     <label for="token">Token address on Base</label>
     <input id="token" placeholder="0x…" autocomplete="off" spellcheck="false">
-    <button id="kontrol" disabled>Check for $0.01 USDC</button>
+    <button id="ucretsiz" disabled>Check for free</button>
   </section>
   <div class="durum" id="durum"></div>
+  <section class="kart gizli" id="ozet"></section>
+  <section class="kart gizli" id="tam-kart">
+    <p class="ince" style="margin-top:0">Full report: pool by pool, lockers and unlock dates, with the payment recorded on Base. $0.01 USDC.</p>
+    <button id="baglan">Connect wallet for the full report</button>
+    <div class="ince" id="hesap"></div>
+    <button id="kontrol" class="gizli">Get the full report for $0.01 USDC</button>
+  </section>
   <section class="kart gizli" id="sonuc"></section>
   <p class="ince"><a href="x402.html">Notarize with x402</a> · <a href="agents.html">For AI agents</a> · <a href="transparency.html">Transparency</a></p>
 </main>
@@ -65,10 +71,41 @@
       const r = await window.ethereum.request({ method: "eth_call", params: [{ to: USDC, data: "0x70a08231" + hesap.slice(2).toLowerCase().padStart(64, "0") }, "latest"] });
       const b = Number(BigInt(r)) / 1e6;
       $("hesap").textContent = `Wallet ${hesap.slice(0, 6)}…${hesap.slice(-4)} · USDC on Base: ${b.toFixed(3)}` + (b < 0.01 ? " — you need at least 0.01 USDC" : "");
-      $("baglan").classList.add("gizli"); $("sorgu-kart").classList.remove("gizli"); durum("");
+      $("baglan").classList.add("gizli"); $("kontrol").classList.remove("gizli"); durum("");
     } catch (e) { durum(e.message || String(e), "hata"); }
   });
-  $("token").addEventListener("input", () => { $("kontrol").disabled = !/^0x[0-9a-fA-F]{40}$/.test($("token").value.trim()); });
+  const gecerli = () => /^0x[0-9a-fA-F]{40}$/.test($("token").value.trim());
+  $("token").addEventListener("input", () => { $("ucretsiz").disabled = !gecerli(); });
+  const p2 = (x) => (x === null || x === undefined ? "–" : Number(x).toLocaleString("en-US", { maximumFractionDigits: 2 }));
+  let lpkYuk = null;
+  const lpk = () => lpkYuk || (lpkYuk = new Promise((ok, red) => { const sc = document.createElement("script"); sc.src = "lpk.js"; sc.onload = () => ok(window.LPK); sc.onerror = () => red(new Error("Could not load the checker.")); document.head.appendChild(sc); }));
+  function ozetGoster(j) {
+    const link = location.origin + location.pathname + "?token=" + j.token.address;
+    let h = `<div class="ince">${esc(j.token.name)} (${esc(j.token.symbol)}) · <span class="adr">${esc(j.token.address)}</span></div>`;
+    h += `<div class="hukum ${esc(j.rugRisk)}" style="margin-top:8px">${esc(j.verdict.replace(/_/g, " "))} · rug risk: ${esc(j.rugRisk.replace(/_/g, " "))}</div>`;
+    h += `<p class="ince">${esc(j.interpretation)}</p>`;
+    h += `<p class="ince">Protected LP (burned or locked, liquidity-weighted): <b>${j.protectedPctWeightedByLiquidity === null ? "–" : p2(j.protectedPctWeightedByLiquidity) + "%"}</b> · Liquidity: V2-style $${p2(j.liquidityUsd.v2Style)}, Uniswap V3 $${p2(j.liquidityUsd.v3)}</p>`;
+    for (const n of j.notes) h += `<p class="ince">• ${esc(n)}</p>`;
+    h += `<p class="ince">Checked ${esc(j.checkedAt)}. Not financial advice: a locked LP does not rule out other risks in the token contract.</p>`;
+    const metin = `${j.token.symbol} on Base: ${j.verdict.replace(/_/g, " ")}, rug risk ${j.rugRisk.replace(/_/g, " ")}.`;
+    h += `<div class="ikili"><button id="kopyala">Copy share link</button><button id="paylas">Share on X</button></div>`;
+    $("ozet").innerHTML = h; $("ozet").classList.remove("gizli"); $("tam-kart").classList.remove("gizli");
+    $("kopyala").onclick = async () => { try { await navigator.clipboard.writeText(link); $("kopyala").textContent = "Link copied"; } catch { prompt("Share link", link); } };
+    $("paylas").onclick = () => window.open("https://x.com/intent/post?text=" + encodeURIComponent(metin) + "&url=" + encodeURIComponent(link), "_blank", "noopener");
+    history.replaceState(null, "", "?token=" + j.token.address);
+  }
+  async function ucretsizKontrol() {
+    if (!gecerli()) return;
+    $("ucretsiz").disabled = true; $("ozet").classList.add("gizli"); $("sonuc").classList.add("gizli");
+    durum("Reading the chain…");
+    try { const f = await lpk(); const j = await f($("token").value.trim()); durum(""); ozetGoster(j); }
+    catch (e) { durum((e.shortMessage || e.message || String(e)).split("\n")[0], "hata"); }
+    finally { $("ucretsiz").disabled = false; }
+  }
+  $("ucretsiz").addEventListener("click", ucretsizKontrol);
+  $("token").addEventListener("keydown", (e) => { if (e.key === "Enter") ucretsizKontrol(); });
+  const q = new URLSearchParams(location.search).get("token");
+  if (q && /^0x[0-9a-fA-F]{40}$/.test(q)) { $("token").value = q; $("ucretsiz").disabled = false; ucretsizKontrol(); }
 
   function goster(j) {
     const p = (x) => (x === null || x === undefined ? "–" : Number(x).toLocaleString("en-US", { maximumFractionDigits: 2 }));
@@ -93,6 +130,7 @@
     $("kontrol").disabled = true; $("sonuc").classList.add("gizli");
     try {
       const token = $("token").value.trim();
+      if (!gecerli()) throw new Error("Enter a valid token address.");
       durum("Your wallet will ask you to sign a $0.01 USDC payment authorization (no gas)…");
       const ode = window.AgiX402.odeyenFetch(hesap, window.ethereum, C.secenek || {});
       const r = await ode(UC + "/lp-lock?token=" + token);
