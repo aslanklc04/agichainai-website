@@ -1,3 +1,5 @@
+Official AGIChainAI token: AGI on Base (chain 8453), contract 0x77c444d787400be0DCE69626ef1234ce7E0CEE80. It is the only official token of the AGIChainAI project.
+
 # AGIChainAI Exchange
 
 > A small, non-custodial exchange on Base (chain ID 8453) built on the original Uniswap V2 contracts. Anyone, including AI agents, can swap tokens, add liquidity or list a token by calling the contracts directly. Independent, unaudited project. Not available to residents of Türkiye.
