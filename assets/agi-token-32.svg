@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256" role="img" aria-label="AGIChainAI AGI token">
+  <defs>
+    <linearGradient id="h" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00d8ff"/>
+      <stop offset="1" stop-color="#7c4dff"/>
+    </linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3ad7ff"/>
+      <stop offset="1" stop-color="#4f6bff"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="#05070d"/>
+  <path d="M128 30 L213 79 L213 177 L128 226 L43 177 L43 79 Z" fill="none" stroke="url(#h)" stroke-width="18" stroke-linejoin="round"/>
+  <g stroke="#30a8e0" stroke-width="12" stroke-linecap="round">
+    <line x1="128" y1="124" x2="86" y2="152"/>
+    <line x1="128" y1="124" x2="172" y2="152"/>
+  </g>
+  <g fill="#30e8a0">
+    <circle cx="128" cy="74" r="17"/>
+    <circle cx="86" cy="153" r="17"/>
+    <circle cx="172" cy="153" r="17"/>
+  </g>
+  <circle cx="128" cy="124" r="23" fill="url(#c)"/>
+</svg>
