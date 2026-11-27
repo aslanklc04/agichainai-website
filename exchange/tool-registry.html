@@ -18,7 +18,7 @@
 <body>
 <main>
   <h2>OpenSea Agent Tool Registry (ERC-8257)</h2>
-  <p class="ince">Operator tool. Registers the two x402 services in the permissionless onchain registry on Base (<a href="https://basescan.org/address/0x265BB2DBFC0A8165C9A1941Eb1372F349baD2cf1" target="_blank" rel="noopener">0x265B…2cf1</a>) so AI agents can discover them. Each registration is one transaction from the operator wallet (gas only, a fraction of a cent). Open access: no predicate.</p>
+  <p class="ince">Operator tool. Registered: Token Check #1014, LP Lock Check #1012, Notary #1013. This page now only removes the two duplicates (#1015, #1016) created by registering twice. It registered the x402 services in the permissionless onchain registry on Base (<a href="https://basescan.org/address/0x265BB2DBFC0A8165C9A1941Eb1372F349baD2cf1" target="_blank" rel="noopener">0x265B…2cf1</a>) so AI agents can discover them. Each registration is one transaction from the operator wallet (gas only, a fraction of a cent). Open access: no predicate.</p>
   <section class="kart">
     <button id="baglan">Connect operator wallet</button>
     <div class="ince" id="hesap"></div>
@@ -31,17 +31,17 @@
   "use strict";
   const REG = "0x265BB2DBFC0A8165C9A1941Eb1372F349baD2cf1";
   const OPERATOR = "0x0f3a5d0f1977c2b3863a6903ed18568c55700426";
+  // Kayıtlı: #1012 LP Lock Check, #1013 Notary, #1014 Token Check. #1015 ve #1016 yanlışlıkla ikinci kez kaydedildi.
   const TOOLS = [
-    { name: "Base Token Check ($0.01, free for AGI holders)", uri: "https://agichainai-notary.aslanklc04.workers.dev/.well-known/ai-tool/base-token-check.json", data: "0xfe1d0b16000000000000000000000000000000000000000000000000000000000000006070e72f8cccf60a1c194499d78bb051d184e0c84673102c51c212066fabad9b8a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005a68747470733a2f2f616769636861696e61692d6e6f746172792e61736c616e6b6c6330342e776f726b6572732e6465762f2e77656c6c2d6b6e6f776e2f61692d746f6f6c2f626173652d746f6b656e2d636865636b2e6a736f6e000000000000" },
-    { name: "Base LP Lock Check ($0.01)", uri: "https://agichainai-notary.aslanklc04.workers.dev/.well-known/ai-tool/base-lp-lock-check.json", data: "0xfe1d0b160000000000000000000000000000000000000000000000000000000000000060e5d02404cd7a9a89b9389b5ef12d018c04e3e4a40a5f09ec8f888cea2ab942820000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005c68747470733a2f2f616769636861696e61692d6e6f746172792e61736c616e6b6c6330342e776f726b6572732e6465762f2e77656c6c2d6b6e6f776e2f61692d746f6f6c2f626173652d6c702d6c6f636b2d636865636b2e6a736f6e00000000" },
-    { name: "Base Notary Timestamp ($0.02)", uri: "https://agichainai-notary.aslanklc04.workers.dev/.well-known/ai-tool/base-notary-timestamp.json", data: "0xfe1d0b160000000000000000000000000000000000000000000000000000000000000060b13c7d154d47b1046d0734014be31f6f9e8ddeffc5b8f61d0146a2672c3d6a8b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005f68747470733a2f2f616769636861696e61692d6e6f746172792e61736c616e6b6c6330342e776f726b6572732e6465762f2e77656c6c2d6b6e6f776e2f61692d746f6f6c2f626173652d6e6f746172792d74696d657374616d702e6a736f6e00" },
+    { name: "Remove duplicate #1015 (LP Lock Check, already #1012)", uri: "https://opensea.io/tools/erc8257/base/1015", data: "0x9148e6ca00000000000000000000000000000000000000000000000000000000000003f7", sil: true },
+    { name: "Remove duplicate #1016 (Notary, already #1013)", uri: "https://opensea.io/tools/erc8257/base/1016", data: "0x9148e6ca00000000000000000000000000000000000000000000000000000000000003f8", sil: true },
   ];
   const $ = (id) => document.getElementById(id);
   let hesap = null;
   const durum = (m, k) => { $("durum").textContent = m; $("durum").className = "ince " + (k || ""); };
   const bekle = async (h) => { for (let i = 0; i < 60; i++) { const r = await window.ethereum.request({ method: "eth_getTransactionReceipt", params: [h] }); if (r) return r; await new Promise((s) => setTimeout(s, 2000)); } throw new Error("Timed out waiting for the transaction."); };
 
-  $("araclar").innerHTML = TOOLS.map((t, i) => `<div style="margin-bottom:14px"><b>${t.name}</b><div class="ince"><a href="${t.uri}" target="_blank" rel="noopener">manifest</a></div><button id="kaydet${i}" disabled>Register</button><div class="ince" id="sonuc${i}"></div></div>`).join("");
+  $("araclar").innerHTML = TOOLS.map((t, i) => `<div style="margin-bottom:14px"><b>${t.name}</b><div class="ince"><a href="${t.uri}" target="_blank" rel="noopener">${t.sil ? "OpenSea" : "manifest"}</a></div><button id="kaydet${i}" disabled>${t.sil ? "Remove" : "Register"}</button><div class="ince" id="sonuc${i}"></div></div>`).join("");
 
   $("baglan").onclick = async () => {
     try {
@@ -64,6 +64,7 @@
         durum("Waiting for confirmation…");
         const r = await bekle(h);
         if (r.status !== "0x1") throw new Error("Transaction failed.");
+        if (t.sil) { $("sonuc" + i).innerHTML = `<span class="ok">Removed</span> · <a href="https://basescan.org/tx/${h}" target="_blank" rel="noopener">transaction</a>`; durum(""); return; }
         const log = r.logs.find((l) => l.address.toLowerCase() === REG.toLowerCase());
         const id = log ? BigInt(log.topics[1]).toString() : "?";
         $("sonuc" + i).innerHTML = `<span class="ok">Registered as tool #${id}</span> · <a href="https://basescan.org/tx/${h}" target="_blank" rel="noopener">transaction</a> · <a href="https://opensea.io/tools/erc8257/base/${id}" target="_blank" rel="noopener">OpenSea</a>`;
