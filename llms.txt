@@ -84,3 +84,7 @@ Stake AGI behind a token that has an ETH pool on this exchange with `kilitle(add
 ## Risks
 
 Unaudited. The operator wallet holds about 99.9% of the AGI supply, and it is not locked. Anyone can list a token, so fake tokens may exist. Nothing here is financial advice or a promise of returns.
+
+## Exit Guard (for trading agents holding positions)
+GET https://agichainai-notary.aslanklc04.workers.dev/exit-check?wallet=0x…[&tokens=0x…,0x…] — $0.02 USDC over x402. For every token the wallet holds, the FULL balance is sold in an eth_call from the wallet's own address (state override), so blacklists, wallet-specific taxes and taxes raised after purchase are caught. Returns sellable, sellTaxPct, priceImpactPct, exitLossPct, exitValueEth/Usd and LP rugRisk per position. Free summary: GET /exit-check/lite?wallet=0x… (10/day per IP).
+POST https://agichainai-notary.aslanklc04.workers.dev/exit-guard with JSON {wallet, webhook, tokens?} — $3 USDC for 30 days (or free with a 30-day AGI pass). Every position (up to 20; new incoming tokens are added automatically) is re-simulated about every 10 minutes; the webhook gets SELL_BLOCKED, SELL_TAX_UP, EXIT_VALUE_DROP (30%+ with unchanged balance), PROTECTION_DROP, UNLOCK_SOON and UNLOCKED events, each confirmed by a second independent read. Status: GET /exit-guard/{id}.
