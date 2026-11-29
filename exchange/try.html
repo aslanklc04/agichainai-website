@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGIChainAI — Check a transaction before you sign it</title>
+<meta name="description" content="Paste a Base transaction and see what it really does from your own wallet before signing: ALLOW / WARN / BLOCK with balance changes, approvals and reasons. Free quick verdict; full signed report for $0.01 USDC.">
+<meta property="og:title" content="Check a transaction before you sign it">
+<meta property="og:description" content="Simulated from your own wallet: balance changes, approvals and a signed ALLOW / WARN / BLOCK verdict.">
+<style>
+  :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; --uyar:#f5d77a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--yazi); }
+  header { padding:14px 18px; border-bottom:1px solid var(--kenar); font-weight:700; font-size:18px; }
+  header a { color:var(--yazi); text-decoration:none; }
+  main { max-width:680px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:6px 0 4px; } h2 { font-size:17px; margin:0 0 6px; }
+  .kart { background:var(--kart); border:1px solid var(--kenar); border-radius:14px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-size:12px; color:var(--soluk); margin:10px 0 4px; }
+  input, textarea { width:100%; background:var(--bg); border:1px solid var(--kenar); border-radius:8px; color:var(--yazi); font-size:14px; padding:10px; font-family:ui-monospace,monospace; }
+  textarea { min-height:70px; resize:vertical; }
+  button { background:var(--vurgu); color:#fff; border:none; border-radius:10px; padding:12px 14px; font-size:15px; margin-top:12px; cursor:pointer; }
+  button.ikincil { background:#2a2f3a; }
+  button:disabled { opacity:.5; cursor:default; }
+  .satir { display:flex; gap:8px; flex-wrap:wrap; } .satir button { flex:1; min-width:180px; }
+  .ince { font-size:13px; color:var(--soluk); line-height:1.5; }
+  a { color:var(--vurgu); }
+  .durum { font-size:14px; margin-top:10px; line-height:1.5; word-break:break-word; } .durum.hata { color:var(--hata); }
+  .hukum { font-size:24px; font-weight:800; margin:8px 0; } .ALLOW { color:var(--ok); } .WARN { color:var(--uyar); } .BLOCK { color:var(--hata); }
+  ul { padding-left:18px; } li { margin:4px 0; font-size:14px; line-height:1.45; }
+  .rozet { display:inline-block; font-size:11px; font-weight:700; border-radius:6px; padding:1px 6px; margin-right:6px; }
+  .rBLOCK { background:#4a1f24; color:var(--hata); } .rWARN { background:#4a4120; color:var(--uyar); } .rINFO { background:#1f2a40; color:var(--vurgu); }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; } td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--kenar); } th { color:var(--soluk); font-weight:600; }
+  .adr { font-family:ui-monospace,monospace; font-size:11px; color:var(--soluk); word-break:break-all; }
+  .gizli { display:none; }
+</style>
+</head>
+<body>
+<header><a href="/">AGIChainAI</a> · Tx Check</header>
+<main>
+  <h1>Check a transaction before you sign it</h1>
+  <p class="ince">The transaction is run in simulation <b>from your own wallet address</b> on Base. You see what leaves and arrives, which approvals you would give and whether anything looks like a drainer — before you sign. Nothing is sent to the chain.</p>
+
+  <div class="kart">
+    <h2>1 · Wallet</h2>
+    <p class="ince">Needed only for the full report (paid with a USDC signature, no gas) or to check your own address. The free verdict works without a wallet.</p>
+    <button id="bagla" class="ikincil">Connect wallet</button>
+    <div id="cuzdan" class="adr"></div>
+  </div>
+
+  <div class="kart">
+    <h2>2 · The transaction</h2>
+    <label for="from">From (the address that will sign)</label>
+    <input id="from" placeholder="0x…">
+    <label for="to">To</label>
+    <input id="to" placeholder="0x…">
+    <label for="data">Data (calldata, 0x… — empty for a plain ETH transfer)</label>
+    <textarea id="data" placeholder="0x"></textarea>
+    <label for="value">Value (ETH)</label>
+    <input id="value" placeholder="0">
+    <div class="satir">
+      <button id="ornek" class="ikincil">Load an example (unlimited USDC approval to a wallet)</button>
+    </div>
+    <div class="satir">
+      <button id="lite" class="ikincil">Free quick verdict</button>
+      <button id="tam">Full signed report · $0.01 USDC</button>
+    </div>
+    <p class="ince">Full report: balance changes, every finding with its reason, and a receipt signed by the AGIChainAI service wallet that anyone can verify. Paid over x402 with a USDC signature from your wallet (no gas); this page refuses to pay more than $0.05.</p>
+    <div id="durum" class="durum"></div>
+  </div>
+
+  <div id="sonuc" class="kart gizli"></div>
+
+  <div class="kart">
+    <h2>For agents and bots</h2>
+    <p class="ince"><code>POST https://agichainai-notary.aslanklc04.workers.dev/tx-check</code> with <code>{"from","to","data","value","expect":{"maxSpendEth","mustReceive"}}</code>. npm: <code>agichainai-agent-tools</code> (<code>agi_tx_check</code>), Coinbase AgentKit action <code>check_transaction_before_signing</code>. <a href="/exchange/agents.html">All agent tools</a> · <a href="https://agichainai-notary.aslanklc04.workers.dev/verdicts/stats">public verdict log</a>.</p>
+    <p class="ince">A simulation, not a guarantee or financial advice. Balance changes are measured for ETH, WETH, USDC, the target and tokens named in the calldata.</p>
+  </div>
+</main>
+<script src="/exchange/x402-pay.js"></script>
+<script>
+const API = "https://agichainai-notary.aslanklc04.workers.dev";
+const $ = (id) => document.getElementById(id);
+let hesap = null;
+const durum = (m, hata) => { $("durum").textContent = m; $("durum").className = "durum" + (hata ? " hata" : ""); };
+const kac = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function bagla() {
+  if (!window.ethereum) { durum("No browser wallet found. Install MetaMask or use the free verdict.", true); return; }
+  const [a] = await window.ethereum.request({ method: "eth_requestAccounts" });
+  try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x2105" }] }); } catch (e) { durum("Please switch your wallet to Base.", true); }
+  hesap = a; $("cuzdan").textContent = "Connected: " + a;
+  if (!$("from").value) $("from").value = a;
+}
+$("bagla").onclick = () => bagla().catch((e) => durum(e.message || String(e), true));
+
+$("ornek").onclick = () => {
+  $("to").value = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+  $("data").value = "0x095ea7b3000000000000000000000000000000000000000000000000000000000000dead" + "f".repeat(64);
+  $("value").value = "0";
+  if (!$("from").value) $("from").value = hesap || "0x0F3A5d0f1977c2b3863a6903eD18568C55700426";
+  durum("Example loaded: approving unlimited USDC to an address with no code. Run a check.");
+};
+
+function govde() {
+  const ethStr = ($("value").value || "0").trim();
+  let wei = "0";
+  if (ethStr && ethStr !== "0") { const [i, f = ""] = ethStr.split("."); wei = (BigInt(i || "0") * 10n ** 18n + BigInt((f + "0".repeat(18)).slice(0, 18))).toString(); }
+  return { from: $("from").value.trim(), to: $("to").value.trim(), data: ($("data").value.trim() || "0x"), value: wei };
+}
+
+function goster(j, tam) {
+  const k = $("sonuc"); k.classList.remove("gizli");
+  let h = `<div class="hukum ${kac(j.verdict)}">${kac(j.verdict)}</div>`;
+  if (tam) {
+    h += `<p class="ince">${kac(j.call)} → ${kac(j.toLabel || j.to)}${j.toIsContract ? "" : " (no code)"}</p>`;
+    if ((j.findings || []).length) h += "<ul>" + j.findings.map((f) => `<li><span class="rozet r${kac(f.level)}">${kac(f.level)}</span>${kac(f.detail)}</li>`).join("") + "</ul>";
+    else h += `<p class="ince">No findings.</p>`;
+    if ((j.balanceChanges || []).length) h += "<table><tr><th>Asset</th><th>Change</th></tr>" + j.balanceChanges.map((b) => `<tr><td>${kac(b.asset)}</td><td>${kac(b.change)}</td></tr>`).join("") + "</table>";
+    if (j.receipt) h += `<p class="ince">Signed receipt <span class="adr">${kac(j.receipt.receiptHash)}</span> · <a href="${API}/receipt/${kac(j.receipt.receiptHash)}" target="_blank" rel="noopener">view in public log</a></p>`;
+    if (j.payment?.transaction) h += `<p class="ince">Paid ${kac(j.paidUsdc || "0.01")} USDC · <a href="https://basescan.org/tx/${kac(j.payment.transaction)}" target="_blank" rel="noopener">payment</a></p>`;
+  } else {
+    h += (j.findings || []).length ? "<ul>" + j.findings.map((c) => `<li>${kac(c)}</li>`).join("") + "</ul>" : `<p class="ince">No findings.</p>`;
+    h += `<p class="ince">Free verdicts left today: ${kac(j.remainingToday)}. The full report explains each finding and shows balance changes.</p>`;
+  }
+  k.innerHTML = h;
+}
+
+$("lite").onclick = async () => {
+  durum("Simulating…");
+  try {
+    const r = await fetch(API + "/tx-check/lite", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(govde()) });
+    const j = await r.json();
+    if (r.status !== 200) throw new Error(j.error || "HTTP " + r.status);
+    durum(""); goster(j, false);
+  } catch (e) { durum(e.message || String(e), true); }
+};
+
+$("tam").onclick = async () => {
+  try {
+    if (!hesap) await bagla();
+    if (!hesap) return;
+    durum("Your wallet will ask you to sign a $0.01 USDC payment (no gas)…");
+    $("tam").disabled = true;
+    const r = await window.agiX402.payFetch(hesap, API + "/tx-check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(govde()) }, 0.05);
+    const j = await r.json();
+    if (r.status !== 200) throw new Error((j.error || "HTTP " + r.status) + (r.status === 402 ? " (payment not accepted)" : ""));
+    durum(""); goster(j, true);
+  } catch (e) { durum(e.message || String(e), true); }
+  finally { $("tam").disabled = false; }
+};
+</script>
+</body>
+</html>
