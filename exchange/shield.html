@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Shield: on-chain pre-sign protection for AI agent wallets | AGIChainAI</title>
+<meta name="description" content="Agent Shield lets an AI agent's wallet run a transaction only after AGIChainAI has simulated it and signed an approval for exactly that call. Check off-chain, enforce on-chain. Works as a minimal agent wallet or as a Safe guard on Base.">
+<style>
+  :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; --uyari:#f5d77a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--yazi); line-height:1.55; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--kenar); }
+  header b { font-size:18px; } header a { color:var(--vurgu); text-decoration:none; font-size:14px; }
+  main { max-width:720px; margin:20px auto 40px; padding:0 14px; }
+  h1 { font-size:24px; margin:6px 0 4px; } .alt { color:var(--soluk); font-size:15px; margin:0 0 18px; }
+  section { background:var(--kart); border:1px solid var(--kenar); border-radius:14px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  p, li { font-size:14px; } ul, ol { padding-left:20px; margin:6px 0; } li { margin:5px 0; }
+  a { color:var(--vurgu); }
+  .ince { color:var(--soluk); font-size:13px; }
+  pre { background:#0b0d11; border:1px solid var(--kenar); border-radius:10px; padding:12px; overflow-x:auto; font-size:12px; line-height:1.5; }
+  code { font-family:ui-monospace,monospace; font-size:12.5px; }
+  .bant { background:#2a2410; color:var(--uyari); font-size:13px; padding:10px 12px; border-radius:10px; margin-bottom:14px; }
+  .akis { display:grid; grid-template-columns:1fr; gap:8px; }
+  .adim { display:flex; gap:10px; align-items:flex-start; }
+  .no { flex:0 0 26px; height:26px; border-radius:50%; background:#1d2a44; color:var(--vurgu); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td { padding:8px 4px; border-bottom:1px solid var(--kenar); vertical-align:top; }
+  td:first-child { color:var(--soluk); width:34%; padding-right:10px; }
+  tr:last-child td { border-bottom:none; }
+  .rozet { display:inline-block; font-size:11px; padding:1px 7px; border-radius:20px; margin-left:4px; vertical-align:1px; background:#3a3417; color:var(--uyari); }
+</style>
+</head>
+<body>
+<header>
+  <b>AGIChainAI <span style="color:var(--vurgu)">Agent Shield</span></b>
+  <a href="try.html">Try Tx Check →</a>
+</header>
+<main>
+  <p class="ince">Beta · 30 November 2026</p>
+  <h1>Agent Shield</h1>
+  <p class="alt">An AI agent's wallet that runs a transaction only after it has been simulated and approved. The check happens off-chain; the rule is enforced on-chain, so a hijacked prompt or a leaked agent key cannot push a flagged transaction through.</p>
+
+  <div class="bant">⚠️ Beta. The contracts are open source and tested, but they are <b>not audited</b> and AGIChainAI has not deployed them for public use yet. Try them with small balances only. Nothing here is financial advice. Not available to residents of Türkiye.</div>
+
+  <section>
+    <h2>The problem</h2>
+    <p>Agents now hold wallets and sign their own transactions. Prompt injection, a poisoned address or a malicious token page can make an agent approve a drainer or send funds to the wrong place. Off-chain checks help only if the agent actually runs them and obeys the answer. A compromised agent will not.</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <div class="akis">
+      <div class="adim"><span class="no">1</span><div>The agent sends the transaction it wants to make to <a href="try.html">Tx Check</a> ($0.01 USDC over x402, or free with an AGI pass). It is simulated from the wallet's own address.</div></div>
+      <div class="adim"><span class="no">2</span><div>If the verdict is <b>ALLOW</b> (or WARN, if the owner allows it), the answer includes a <code>shield</code> approval: an EIP-712 signature by the AGIChainAI service wallet over exactly that call (wallet, target, value, calldata hash), valid once and for 10 minutes.</div></div>
+      <div class="adim"><span class="no">3</span><div>The wallet contract checks the signature on-chain and runs the call. A different target, amount or calldata, an expired or reused approval, or a BLOCK verdict means no execution.</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Two ways to use it</h2>
+    <table>
+      <tr><td>ShieldWallet</td><td>A minimal wallet for one agent. The <b>agent</b> key can only call <code>execute(...)</code> with an approval. The <b>guardian</b> (you) can do anything without one: withdraw, change the agent, accept WARN verdicts.</td></tr>
+      <tr><td>ShieldGuard <span class="rozet">for Safe</span></td><td>A transaction guard for an existing Safe. Anyone relays the approval with <code>submit(...)</code>; the Safe transaction then passes the guard once. Delegatecalls are refused. Calls to the Safe itself or to the guard need the Safe's guardian, never a service approval.</td></tr>
+    </table>
+    <p class="ince">Safe users: set the guardian (<code>setGuardian</code>, called from the Safe) <b>before</b> enabling the guard. A guard set without a guardian can lock a Safe.</p>
+  </section>
+
+  <section>
+    <h2>Agent code (viem)</h2>
+<pre><code>// 1. check the call (x402-paid fetch, e.g. agichainai-agent-tools)
+const r = await paidFetch("https://agichainai-notary.aslanklc04.workers.dev/tx-check", {
+  method: "POST",
+  body: JSON.stringify({ from: SHIELD_WALLET, to, data, value: value.toString() }),
+}).then((x) =&gt; x.json());
+if (!r.shield?.issued) throw new Error("not approved: " + r.verdict);
+
+// 2. run it through the wallet; the contract re-checks everything
+const a = r.shield.approval;
+await agent.writeContract({
+  address: SHIELD_WALLET, abi: shieldWalletAbi, functionName: "execute",
+  args: [to, value, data, a.verdict, BigInt(a.expiresAt), a.requestHash, r.shield.signature],
+});</code></pre>
+  </section>
+
+  <section>
+    <h2>Where AGI fits</h2>
+    <ul>
+      <li>Every Shield approval comes from a Tx Check. Holders who burn AGI for the <a href="../pages/agi.html">30-day AGI pass</a> get Tx Checks, and so Shield approvals, without paying per call.</li>
+      <li>Planned: a "Shielded" badge in the <a href="directory.html">agent directory</a> for agents whose wallet uses Agent Shield, tied to the existing AGI stake for listing.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Limits, said plainly</h2>
+    <ul>
+      <li>Shield is as good as the simulation. Tx Check measures ETH, WETH, USDC, the target and tokens named in the calldata; it does not test the sell side of a token you buy (use Exit Check for that).</li>
+      <li>You trust the AGIChainAI service key to sign only checked calls. If the service is down, the agent cannot transact until it is back; the guardian always can.</li>
+      <li>Approvals are bound to Base (chain 8453), one call, one use, 10 minutes.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Source</h2>
+    <p>Contracts: <a href="https://github.com/aslanklc04/agichainai-agent-tools/tree/main/x402-notary/contracts/shield">ShieldVerifier, ShieldWallet, ShieldGuard</a> (Solidity 0.8.24, 12 tests). Approval signing: <a href="https://github.com/aslanklc04/agichainai-agent-tools/blob/main/x402-notary/src/shield.js">shield.js</a>.</p>
+    <p class="ince">EIP-712 domain: name "AGIChainAI Agent Shield", version "1", chainId 8453. Type: ShieldApproval(address account, address to, uint256 value, bytes32 dataHash, uint8 verdict, uint64 expiresAt, bytes32 requestHash). Verdict 1 = ALLOW, 2 = WARN.</p>
+  </section>
+</main>
+</body>
+</html>
