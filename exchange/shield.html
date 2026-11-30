@@ -41,7 +41,7 @@
   <h1>Agent Shield</h1>
   <p class="alt">An AI agent's wallet that runs a transaction only after it has been simulated and approved. The check happens off-chain; the rule is enforced on-chain, so a hijacked prompt or a leaked agent key cannot push a flagged transaction through.</p>
 
-  <div class="bant">⚠️ Beta. The contracts are open source and tested, but they are <b>not audited</b> and AGIChainAI has not deployed them for public use yet. Try them with small balances only. Nothing here is financial advice. Not available to residents of Türkiye.</div>
+  <div class="bant">⚠️ Beta. The contracts are open source and tested, but they are <b>not audited</b>. Try them with small balances only. Nothing here is financial advice. Not available to residents of Türkiye.</div>
 
   <section>
     <h2>The problem</h2>
@@ -60,8 +60,8 @@
   <section>
     <h2>Two ways to use it</h2>
     <table>
-      <tr><td>ShieldWallet</td><td>A minimal wallet for one agent. The <b>agent</b> key can only call <code>execute(...)</code> with an approval. The <b>guardian</b> (you) can do anything without one: withdraw, change the agent, accept WARN verdicts.</td></tr>
-      <tr><td>ShieldGuard <span class="rozet">for Safe</span></td><td>A transaction guard for an existing Safe. Anyone relays the approval with <code>submit(...)</code>; the Safe transaction then passes the guard once. Delegatecalls are refused. Calls to the Safe itself or to the guard need the Safe's guardian, never a service approval.</td></tr>
+      <tr><td>ShieldWallet</td><td>Deploy your own (constructor: service wallet, your guardian address, your agent address). A minimal wallet for one agent. The <b>agent</b> key can only call <code>execute(...)</code> with an approval. The <b>guardian</b> (you) can do anything without one: withdraw, change the agent, accept WARN verdicts.</td></tr>
+      <tr><td>ShieldGuard <span class="rozet">for Safe</span></td><td>Deployed on Base: <a href="https://basescan.org/address/0x02b6e0418173889F4c570689254Da30d55d620F3" style="font-family:ui-monospace,monospace;font-size:12px;word-break:break-all">0x02b6e0418173889F4c570689254Da30d55d620F3</a> (accepts approvals from the service wallet 0x36FBcbB32E384F147919ffbAA918314D9b0C04B6).<br>A transaction guard for an existing Safe. Anyone relays the approval with <code>submit(...)</code>; the Safe transaction then passes the guard once. Delegatecalls are refused. Calls to the Safe itself or to the guard need the Safe's guardian, never a service approval.</td></tr>
     </table>
     <p class="ince">Safe users: set the guardian (<code>setGuardian</code>, called from the Safe) <b>before</b> enabling the guard. A guard set without a guardian can lock a Safe.</p>
   </section>
