@@ -64,7 +64,7 @@
   </section>
 
   <div class="durum" id="durum"></div>
-  <p class="ince"><a href="./">← Exchange</a> · <a href="transparency.html">Transparency</a> · Not available to residents of Türkiye.</p>
+  <p class="ince"><a href="./">← Exchange</a> · <a href="transparency.html">Transparency</a></p>
 </main>
 
 <script src="ethers.umd.min.js"></script>
@@ -88,7 +88,6 @@
   const ROUTER_KENDI = "0x0000000000000000000000000000000000000002"; // SwapRouter02: ADDRESS_THIS
   const UCRETLER = [100, 500, 3000, 10000];
   const GAS = { approve: 90_000n, v3: 400_000n, v2: 250_000n };
-  const trBolge = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Istanbul"; } catch (e) { return false; } })();
   const okur = RPC ? new ethers.JsonRpcProvider(RPC, HEDEF, { staticNetwork: true }) : null;
   let provider, hesap, mod = "al", sonTeklif = null, sayac = 0;
 
@@ -275,7 +274,6 @@
     const adr = ethers.getAddress(h[0]);
     // operatör ve kurucunun yayımlanmış amaç cüzdanları bölge engelinden muaf
     const isletmeci = (C.isletmeci && adr.toLowerCase() === C.isletmeci.toLowerCase()) || (C.agiCuzdanlar || []).some((w) => w.adres.toLowerCase() === adr.toLowerCase());
-    if (trBolge && !isletmeci) { durum("This service is not available to residents of Türkiye.", "hata"); return; }
     hesap = adr;
     $("cuzdan").textContent = hesap.slice(0, 8) + "…" + hesap.slice(-6);
     $("baglan").textContent = "Connected"; $("baglan").disabled = true;

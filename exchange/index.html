@@ -33,7 +33,6 @@
   .ekle { display:flex; gap:6px; margin-top:12px; }
   .ekle input { font-size:13px; border:1px solid var(--kenar); border-radius:8px; padding:8px; }
   .ekle button { font-size:13px; padding:8px 10px; }
-  .tr-engel { border-color:#6b2a2a; margin-bottom:12px; font-size:13px; } .tr-engel p { color:var(--soluk); margin:6px 0 0; }
   .bant { background:#2a2410; color:#f5d77a; font-size:12px; text-align:center; padding:7px 10px; line-height:1.4; }
   .rehber { margin-bottom:12px; font-size:13px; }
   .rehber ol { margin:8px 0 0; padding-left:18px; color:var(--soluk); line-height:1.9; }
@@ -47,8 +46,7 @@
   <button id="baglan">Connect wallet</button>
 </header>
 
-<div class="bant">⚠️ <b>Live on Base mainnet</b> — real funds. Trade at your own risk. Not available to residents of Türkiye.</div>
-<section class="kart tr-engel gizli" id="tr-engel"><b>Not available in your region</b><p>This service is not offered to residents of Türkiye. If you are the operator, connect the operator wallet to continue.</p></section>
+<div class="bant">⚠️ <b>Live on Base mainnet</b> — real funds. Trade at your own risk.</div>
 <main>
   <section class="kart rehber" id="rehber">
     <b>New here?</b>
@@ -130,7 +128,6 @@
 
   <p class="uyari"><a href="/" style="color:var(--vurgu)">← agichainai.com</a> · Network: <span id="ag-adi"></span> · <a href="transparency.html" style="color:var(--vurgu)">Transparency</a> · <a href="announcement.html" style="color:var(--vurgu)">Launch notes</a> · <a href="agents.html" style="color:var(--vurgu)">For AI agents</a> · <a href="vote.html" style="color:var(--vurgu)">Vote</a> · <a href="convert.html" style="color:var(--vurgu)">USDC/USDT/BTC</a> · <a href="tasks.html" style="color:var(--vurgu)">Task board</a> · <a href="notary.html" style="color:var(--vurgu)">Notary</a> · <a href="directory.html" style="color:var(--vurgu)">Agent directory</a> · <a href="badge.html" style="color:var(--vurgu)">Badges</a><br><br>This interface uses Uniswap V2–based smart contracts. Anyone can list a token on this exchange.
   Verify a token's address from an official source before buying. Transactions are irreversible. Crypto assets are volatile; you can lose funds.
-  This service is not available to residents of Türkiye.</p>
 </main>
 
 <script src="ethers.umd.min.js"></script>
@@ -190,12 +187,7 @@
     }
   }
   const AG_ADI = { 8453: "Base", 11155111: "Sepolia", 84532: "Base Sepolia" }[C.chainId] || ("chainId " + C.chainId);
-
-  // Bölge bildirimi: Türkiye'de yerleşik kişilere hizmet verilmez (istemci tarafı, işletmeci cüzdanı hariç).
-  const trBolge = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Istanbul"; } catch (e) { return false; } })()
-    || /^tr\b/i.test(navigator.language || "");
   const isletmeciMi = (adr) => !!(adr && ((C.isletmeci && adr.toLowerCase() === C.isletmeci.toLowerCase()) || (C.agiCuzdanlar || []).some((w) => w.adres.toLowerCase() === adr.toLowerCase())));
-  if (trBolge) { $("tr-engel").classList.remove("gizli"); }
   let provider, signer, hesap, router, factory;
   // Varlık listesi: ETH + config'teki token'lar + kullanıcının ekledikleri
   const varliklar = [{ key: ETH, symbol: "ETH", address: C.weth, decimals: 18 }];
@@ -283,11 +275,6 @@
     if (!izinli || !izinli.length || !ethers.isAddress(izinli[0])) throw Object.assign(new Error("HESAP_YOK"), { hesapYok: true });
     signer = await provider.getSigner(ethers.getAddress(izinli[0]));
     hesap = await signer.getAddress();
-    if (trBolge && !isletmeciMi(hesap)) {
-      provider = signer = hesap = null;
-      durum("This service is not available to residents of Türkiye.", "hata");
-      return;
-    }
     router = new ethers.Contract(C.router, ROUTER_ABI, signer);
     factory = new ethers.Contract(C.factory, FACTORY_ABI, provider);
     $("baglan").textContent = hesap.slice(0, 6) + "…" + hesap.slice(-4);

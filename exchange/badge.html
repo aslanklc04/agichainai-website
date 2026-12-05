@@ -62,7 +62,7 @@
     <div id="benim" class="ince"></div>
   </section>
 <div class="durum" id="durum"></div>
-  <p class="ince"><a href="./">← Exchange</a> · <a href="directory.html">Agent directory</a> · <a href="badge.html">Project badges</a> · <a href="tasks.html">Task board</a> · <a href="notary.html">Notary</a> · <a href="transparency.html">Transparency</a> · Not available to residents of Türkiye.</p>
+  <p class="ince"><a href="./">← Exchange</a> · <a href="directory.html">Agent directory</a> · <a href="badge.html">Project badges</a> · <a href="tasks.html">Task board</a> · <a href="notary.html">Notary</a> · <a href="transparency.html">Transparency</a></p>
 </main>
 <script src="ethers.umd.min.js"></script>
 <script src="atif.js"></script>
@@ -79,7 +79,6 @@
   const AGLAR = { 8453: { chainId: "0x2105", chainName: "Base", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: ["https://mainnet.base.org"], blockExplorerUrls: ["https://basescan.org"] } };
   const AGI = (C.tokens && C.tokens[0]) || null;
   const ERC20 = ["function balanceOf(address) view returns (uint256)", "function approve(address,uint256) returns (bool)", "function allowance(address,address) view returns (uint256)", "function symbol() view returns (string)"];
-  const trBolge = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Istanbul"; } catch (e) { return false; } })();
   const okur = RPC ? new ethers.JsonRpcProvider(RPC, HEDEF, { staticNetwork: true }) : null;
   let provider, hesap;
 
@@ -150,7 +149,6 @@
     const a = ethers.getAddress(h[0]);
     // operatör ve kurucunun yayımlanmış amaç cüzdanları bölge engelinden muaf
     const isletmeci = (C.isletmeci && a.toLowerCase() === C.isletmeci.toLowerCase()) || (C.agiCuzdanlar || []).some((w) => w.adres.toLowerCase() === a.toLowerCase());
-    if (trBolge && !isletmeci) { durum("This service is not available to residents of Türkiye.", "hata"); return false; }
     hesap = a;
     $("cuzdan").textContent = kisa(hesap);
     $("baglan").textContent = "Connected"; $("baglan").disabled = true;
