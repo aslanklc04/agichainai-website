@@ -98,7 +98,7 @@
     "function multicall(bytes[] data) payable returns (bytes[] results)",
     "event IncreaseLiquidity(uint256 indexed tokenId,uint128 liquidity,uint256 amount0,uint256 amount1)"];
   const FAB3 = ["function getPool(address,address,int24) view returns (address)"];
-  const HAVUZ3 = ["function slot0() view returns (uint160 sqrtPriceX96,int24 tick,uint16,uint16,uint16,uint8,bool)"];
+  const HAVUZ3 = ["function slot0() view returns (uint160 sqrtPriceX96,int24 tick,uint16,uint16,uint16,bool)"]; // Slipstream slot0 has no feeProtocol field
   const MAKS128 = (1n << 128n) - 1n;
   const okur = RPC ? new ethers.JsonRpcProvider(RPC, HEDEF, { staticNetwork: true }) : null;
   let provider, hesap;
