@@ -137,7 +137,8 @@
   }
   async function gonderVeBekle(to, data, gas, deger) {
     durum("Waiting for approval in MetaMask…");
-    const tx = { from: hesap, data, gas: "0x" + gas.toString(16) }; if (to) tx.to = to; if (deger) tx.value = "0x" + deger.toString(16);
+    // Low explicit fees (Base): keeps gas × maxFee under the operator wallet's small ETH balance.
+    const tx = { from: hesap, data, gas: "0x" + gas.toString(16), maxFeePerGas: "0xb71b00", maxPriorityFeePerGas: "0xf4240" }; if (to) tx.to = to; if (deger) tx.value = "0x" + deger.toString(16);
     const hash = await guvenliGonder(tx);
     durum("Sent; waiting for the blockchain… (" + hash.slice(0, 12) + "…)");
     for (let i = 0; i < 180; i++) {
@@ -290,7 +291,7 @@
       const [a0, a1] = agi0 ? [miktar, 0n] : [0n, miktar];
       // Slipstream: mint creates and initializes the pool when sqrtPriceX96 != 0 (only if it does not exist yet).
       const veri = iN.encodeFunctionData("mint", [{ token0: t0, token1: t1, tickSpacing: UCRET, tickLower: pl.alt, tickUpper: pl.ust, amount0Desired: a0, amount1Desired: a1, amount0Min: (a0 * 99n) / 100n, amount1Min: (a1 * 99n) / 100n, recipient: hesap, deadline: son, sqrtPriceX96: havuz === ethers.ZeroAddress ? pl.sqrtP : 0n }]);
-      const m = await gonderVeBekle(U.npm, veri, 6_000_000n);
+      const m = await gonderVeBekle(U.npm, veri, 1_100_000n); // simulated: ~841k gas for pool creation + mint
       const ev = m.logs.map((l) => { try { return iN.parseLog(l); } catch (e) { return null; } }).find((x) => x && x.name === "IncreaseLiquidity");
       durum(`Done. Position #${ev ? ev.args.tokenId : "?"} (AGI/${q.sembol}) is in your wallet. AGI can now be bought with ${q.ad} on Aerodrome.`, "ok");
       await goster(); await pozisyonlar();
