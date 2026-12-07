@@ -17,11 +17,11 @@ const BYTECODE="0x6101206040523480156200001257600080fd5b506040516200170138038062
 const OP="0x0F3A5d0f1977c2b3863a6903eD18568C55700426",AGI="0x77c444d787400be0DCE69626ef1234ce7E0CEE80",SERVIS="0x36FBcbB32E384F147919ffbAA918314D9b0C04B6";
 const $=i=>document.getElementById(i);const durum=(t,c="")=>{$("durum").textContent=t;$("durum").className=c};
 const p32=x=>BigInt(x).toString(16).padStart(64,"0");const pa=a=>a.toLowerCase().replace("0x","").padStart(64,"0");
-const UCRET={maxFeePerGas:"0x1312d00",maxPriorityFeePerGas:"0xf4240"};
+const UCRET={maxFeePerGas:"0x17d7840",maxPriorityFeePerGas:"0xf4240"};
 async function hesap(){const [a]=await ethereum.request({method:"eth_requestAccounts"});await ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x2105"}]});if(a.toLowerCase()!==OP.toLowerCase())throw new Error("Use the operator wallet "+OP);return a}
 async function gonder(tx){const h=await ethereum.request({method:"eth_sendTransaction",params:[{...tx,...UCRET}]});durum("Sent "+h+", waiting…");for(let i=0;i<120;i++){const r=await ethereum.request({method:"eth_getTransactionReceipt",params:[h]});if(r){if(r.status!=="0x1")throw new Error("failed: "+h);return r}await new Promise(s=>setTimeout(s,2000))}throw new Error("timeout "+h)}
 $("kur").onclick=async()=>{try{const a=await hesap();const args=pa(AGI)+pa(SERVIS)+pa(OP)+pa(OP)+p32(50000n*10n**18n)+p32(14*86400)+p32(7*86400);
-durum("Confirm the deployment in MetaMask…");const r=await gonder({from:a,data:BYTECODE+args,gas:"0x16e360"});$("adr").value=r.contractAddress;durum("Deployed: "+r.contractAddress+" (block "+parseInt(r.blockNumber)+")","ok")}catch(e){durum(String(e.message||e),"hata")}};
+durum("Confirm the deployment in MetaMask…");const r=await gonder({from:a,data:BYTECODE+args,gas:"0x149970"});$("adr").value=r.contractAddress;durum("Deployed: "+r.contractAddress+" (block "+parseInt(r.blockNumber)+")","ok")}catch(e){durum(String(e.message||e),"hata")}};
 $("yatir").onclick=async()=>{try{const a=await hesap();const c=$("adr").value.trim();if(!/^0x[0-9a-fA-F]{40}$/.test(c))throw new Error("contract address?");const m=BigInt($("miktar").value.replace(/\D/g,""))*10n**18n;
 durum("1/2 approve exactly this AGI…");await gonder({from:a,to:AGI,data:"0x095ea7b3"+pa(c)+p32(m),gas:"0x13880"});
 durum("2/2 deposit…");await gonder({from:a,to:c,data:"0x"+"71f88d5c"+p32(m),gas:"0x1d4c0"});durum("Pool funded.","ok")}catch(e){durum(String(e.message||e),"hata")}};

@@ -106,7 +106,7 @@
   const gun = (s) => (Number(s) / 86400).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " days";
   const hataMetni = (e) => (e && (e.code === 4001 || e.code === "ACTION_REJECTED")) ? "You rejected the transaction in your wallet." : String((e && (e.shortMessage || e.reason || e.message)) || e).slice(0, 220);
   // Low explicit Base fees so small wallets can act.
-  const UCRET = { maxFeePerGas: 20_000_000n, maxPriorityFeePerGas: 1_000_000n };
+  const UCRET = { maxFeePerGas: 40_000_000n, maxPriorityFeePerGas: 1_000_000n };
 
   async function fiyat() {
     try {
