@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VerdictBond: claim when an AGIChainAI verdict was wrong | AGIChainAI</title>
+<meta name="description" content="Every paid AGIChainAI verdict comes with a signed receipt. If the verdict proves wrong, open a claim on-chain against the VerdictBond pool. The arbiter's decisions are public.">
+<style>
+  :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; --uyari:#f5d77a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--yazi); line-height:1.55; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--kenar); }
+  header b { font-size:18px; }
+  main { max-width:640px; margin:20px auto 40px; padding:0 14px; }
+  h1 { font-size:24px; margin:6px 0 4px; } .alt { color:var(--soluk); font-size:15px; margin:0 0 18px; }
+  section { background:var(--kart); border:1px solid var(--kenar); border-radius:14px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:16px; margin:0 0 10px; } p, li { font-size:14px; } a { color:var(--vurgu); }
+  .ince { color:var(--soluk); font-size:13px; }
+  .bant { background:#2a2410; color:var(--uyari); font-size:13px; padding:10px 12px; border-radius:10px; margin-bottom:14px; }
+  label { display:block; font-size:13px; color:var(--soluk); margin:10px 0 4px; }
+  input, textarea { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--kenar); background:#0b0d11; color:var(--yazi); font-size:15px; font-family:inherit; }
+  textarea { min-height:110px; font-family:ui-monospace,monospace; font-size:12px; }
+  button { padding:11px 16px; border-radius:10px; border:0; background:var(--vurgu); color:#fff; font-size:15px; cursor:pointer; margin-top:10px; }
+  button:disabled { opacity:.45; cursor:not-allowed; } button.ikincil { background:#2a2f3a; } button.kucuk { padding:6px 10px; font-size:13px; margin:4px 6px 0 0; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td { padding:7px 4px; border-bottom:1px solid var(--kenar); vertical-align:top; }
+  td:last-child { text-align:right; } tr:last-child td { border-bottom:none; }
+  .ok { color:var(--ok); } .hata { color:var(--hata); } .gizli { display:none; }
+  .talep { border-top:1px solid var(--kenar); padding:10px 0; font-size:13px; word-break:break-word; }
+  #durum { min-height:20px; font-size:14px; margin-top:10px; word-break:break-word; }
+  code { font-size:12px; }
+</style>
+</head>
+<body>
+<header><b>AGIChainAI <span style="color:var(--vurgu)">VerdictBond</span></b><button id="baglan" class="ikincil" style="margin:0">Connect wallet</button></header>
+<main>
+  <h1>Claim when a verdict was wrong</h1>
+  <p class="alt">Every paid AGIChainAI check (Tx Check, Token Check, Exit Check…) returns a receipt signed by the service wallet. If that verdict proves wrong, you can open a claim here, on-chain, within 7 days. An arbiter reviews each claim and pays from the VerdictBond pool or rejects it with a public reason.</p>
+  <div class="bant" id="deger">Claims are paid in AGI from an on-chain pool. AGI has thin liquidity, so the dollar value shown below is an estimate from the AGIChainAI pool price and may not be realisable. This is a goodwill guarantee on our verdicts, not insurance.</div>
+
+  <section id="kapali" class="gizli">
+    <h2>Not live yet</h2>
+    <p class="ince">The VerdictBond contract has not been deployed yet. This page will start working when it is. The contract source is public: <a href="https://github.com/aslanklc04/agichainai-dex/blob/main/contracts/bond/VerdictBond.sol">VerdictBond.sol</a>.</p>
+  </section>
+
+  <section id="bilgi">
+    <h2>The pool</h2>
+    <table>
+      <tr><td>Pool balance</td><td id="havuz">…</td></tr>
+      <tr><td>Most paid per claim</td><td id="tavan">…</td></tr>
+      <tr><td>Claim window after the receipt</td><td id="sure">…</td></tr>
+      <tr><td>Withdrawal notice (pool cannot be emptied suddenly)</td><td id="bekleme">…</td></tr>
+      <tr><td>Announced withdrawal</td><td id="cekme">…</td></tr>
+      <tr><td>Arbiter</td><td id="hakem">…</td></tr>
+      <tr><td>Contract</td><td id="kontrat">…</td></tr>
+    </table>
+  </section>
+
+  <section id="talepKart">
+    <h2>Open a claim</h2>
+    <label for="makbuz">Paste the <code>receipt</code> object from the paid response (JSON)</label>
+    <textarea id="makbuz" placeholder='{"v":1,"service":"token-check",…,"receiptHash":"0x…","signature":"0x…"}'></textarea>
+    <p id="makbuzOzet" class="ince"></p>
+    <label for="kanit">What went wrong (links to transactions, explorer pages)</label>
+    <input id="kanit" type="text" maxlength="500" placeholder="Token Check said SAFE; selling was blocked 2 hours later: basescan.org/tx/0x…">
+    <button id="talepAc" disabled>Open claim</button>
+    <p class="ince">One claim per receipt. The claim pays to the wallet that opens it. The transaction is simulated before your wallet asks.</p>
+  </section>
+
+  <section id="liste">
+    <h2>Claims</h2>
+    <div id="talepler" class="ince">Loading…</div>
+  </section>
+
+  <p id="durum"></p>
+  <p class="ince"><a href="/">AGIChainAI</a> · <a href="/exchange/transparency.html">Transparency</a></p>
+</main>
+<script src="/exchange/ethers.umd.min.js"></script>
+<script>
+(() => {
+  // Set after deployment (and the block it was deployed in, for the claim list).
+  const BOND = "";
+  const DEPLOY_BLOCK = 0;
+  const AGI = "0x77c444d787400be0DCE69626ef1234ce7E0CEE80";
+  const SERVIS = "0x36FBcbB32E384F147919ffbAA918314D9b0C04B6";
+  const HAVUZ_AGI_ETH = "0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1";
+  const ETH_USD = "0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70";
+  const ABI = [
+    "function agi() view returns (address)", "function servisImzaci() view returns (address)", "function hakem() view returns (address)",
+    "function talepTavani() view returns (uint256)", "function cekmeBeklemesi() view returns (uint256)", "function talepSuresi() view returns (uint256)",
+    "function havuz() view returns (uint256)", "function bekleyenCekme() view returns (uint256)", "function cekmeZamani() view returns (uint64)",
+    "function talepler(bytes32) view returns (address talepEden, uint64 acilis, uint8 durum, uint256 odenen, string kanit)",
+    "function talepAc(bytes32 makbuz, bytes imza, uint64 makbuzZamani, string kanit)",
+    "function talepOde(bytes32 makbuz, uint256 miktar)", "function talepReddet(bytes32 makbuz, string sebep)",
+    "event TalepAcildi(bytes32 indexed makbuz, address indexed talepEden, string kanit)",
+    "event TalepOdendi(bytes32 indexed makbuz, address indexed alici, uint256 miktar)",
+    "event TalepReddedildi(bytes32 indexed makbuz, string sebep)",
+  ];
+  const DURUM = ["none", "open", "paid", "rejected"];
+  const $ = (id) => document.getElementById(id);
+  const okur = new ethers.JsonRpcProvider("https://mainnet.base.org", 8453, { staticNetwork: true });
+  const bond = BOND ? new ethers.Contract(BOND, ABI, okur) : null;
+  let hesap = null, imzaci = null, hakemAdr = null, agiUsd = null, makbuz = null;
+  const durum = (t, tur = "") => { $("durum").textContent = t; $("durum").className = tur; };
+  const kisa = (a) => a.slice(0, 6) + "…" + a.slice(-4);
+  const agiYaz = (w) => Number(ethers.formatEther(w)).toLocaleString("en-US", { maximumFractionDigits: 0 }) + " AGI" + (agiUsd != null ? ` (≈ $${(Number(ethers.formatEther(w)) * agiUsd).toLocaleString("en-US", { maximumFractionDigits: 2 })})` : "");
+  const gun = (s) => (Number(s) / 86400).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " days";
+  const hataMetni = (e) => (e && (e.code === 4001 || e.code === "ACTION_REJECTED")) ? "You rejected the transaction in your wallet." : String((e && (e.shortMessage || e.reason || e.message)) || e).slice(0, 220);
+  // Low explicit Base fees so small wallets can act.
+  const UCRET = { maxFeePerGas: 20_000_000n, maxPriorityFeePerGas: 1_000_000n };
+
+  async function fiyat() {
+    try {
+      const p = new ethers.Contract(HAVUZ_AGI_ETH, ["function getReserves() view returns (uint112,uint112,uint32)", "function token0() view returns (address)"], okur);
+      const f = new ethers.Contract(ETH_USD, ["function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)"], okur);
+      const [[r0, r1], t0, [, c]] = await Promise.all([p.getReserves(), p.token0(), f.latestRoundData()]);
+      const [rA, rE] = t0.toLowerCase() === AGI.toLowerCase() ? [r0, r1] : [r1, r0];
+      agiUsd = (Number(rE) / Number(rA)) * (Number(c) / 1e8);
+    } catch { agiUsd = null; }
+  }
+
+  async function bilgi() {
+    if (!bond) { $("kapali").classList.remove("gizli"); for (const id of ["bilgi", "talepKart", "liste"]) $(id).classList.add("gizli"); return; }
+    await fiyat();
+    const [h, t, s, b, bc, cz, hk, imz, a] = await Promise.all([bond.havuz(), bond.talepTavani(), bond.talepSuresi(), bond.cekmeBeklemesi(), bond.bekleyenCekme(), bond.cekmeZamani(), bond.hakem(), bond.servisImzaci(), bond.agi()]);
+    if (a.toLowerCase() !== AGI.toLowerCase() || imz.toLowerCase() !== SERVIS.toLowerCase()) throw new Error("Safety check failed: this contract does not use the AGI token and the AGIChainAI service wallet.");
+    hakemAdr = hk;
+    $("havuz").textContent = agiYaz(h); $("tavan").textContent = agiYaz(t);
+    $("sure").textContent = gun(s); $("bekleme").textContent = gun(b);
+    $("cekme").textContent = bc === 0n ? "none" : `${agiYaz(bc)} after ${new Date(Number(cz) * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+    $("hakem").innerHTML = `<a href="https://basescan.org/address/${hk}" rel="noopener">${kisa(hk)}</a>`;
+    $("kontrat").innerHTML = `<a href="https://basescan.org/address/${BOND}" rel="noopener">${kisa(BOND)}</a>`;
+    await liste();
+  }
+
+  async function liste() {
+    const acilan = await bond.queryFilter(bond.filters.TalepAcildi(), DEPLOY_BLOCK || 0, "latest");
+    if (!acilan.length) { $("talepler").textContent = "No claims yet."; return; }
+    const satir = [];
+    for (const ev of acilan.slice(-50).reverse()) {
+      const m = ev.args.makbuz, t = await bond.talepler(m);
+      const d = DURUM[Number(t.durum)];
+      let h = `<div class="talep"><b>${d}</b> · receipt <code>${m.slice(0, 12)}…</code> · by ${kisa(t.talepEden)} · ${new Date(Number(t.acilis) * 1000).toISOString().slice(0, 10)}<br>${String(t.kanit).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c])}`;
+      if (d === "paid") h += `<br>Paid ${agiYaz(t.odenen)}`;
+      if (d === "open" && hesap && hakemAdr && hesap.toLowerCase() === hakemAdr.toLowerCase())
+        h += `<br><input data-miktar="${m}" placeholder="AGI to pay, or reject reason" style="width:220px;padding:6px;font-size:13px"> <button class="kucuk" data-ode="${m}">Pay</button><button class="kucuk ikincil" data-ret="${m}">Reject</button>`;
+      satir.push(h + "</div>");
+    }
+    $("talepler").innerHTML = satir.join("");
+  }
+
+  function makbuzOku() {
+    makbuz = null; $("makbuzOzet").textContent = ""; $("talepAc").disabled = true;
+    const v = $("makbuz").value.trim(); if (!v) return;
+    try {
+      let j = JSON.parse(v); if (j.receipt) j = j.receipt;
+      const { receiptHash, signature, ...govde } = j;
+      if (!/^0x[0-9a-f]{64}$/.test(receiptHash) || !/^0x[0-9a-fA-F]{130}$/.test(signature)) throw new Error("receiptHash and signature are required.");
+      const imzalayan = ethers.verifyMessage("AGIChainAI verdict receipt\n" + receiptHash, signature);
+      if (imzalayan.toLowerCase() !== SERVIS.toLowerCase()) throw new Error("This receipt was not signed by the AGIChainAI service wallet.");
+      const zaman = Math.floor(Date.parse(govde.issuedAt) / 1000);
+      if (!zaman) throw new Error("issuedAt is missing.");
+      makbuz = { receiptHash, signature, zaman };
+      $("makbuzOzet").innerHTML = `<span class="ok">Valid receipt</span>: ${govde.service || "?"} said <b>${govde.verdict || "?"}</b> on ${govde.issuedAt}.`;
+      $("talepAc").disabled = !hesap;
+    } catch (e) { $("makbuzOzet").innerHTML = `<span class="hata">${hataMetni(e)}</span>`; }
+  }
+
+  async function baglan() {
+    if (!window.ethereum) return durum("Install MetaMask or another wallet first.", "hata");
+    await window.ethereum.request({ method: "eth_requestAccounts" });
+    try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x2105" }] }); } catch { return durum("Switch your wallet to Base.", "hata"); }
+    const p = new ethers.BrowserProvider(window.ethereum);
+    imzaci = await p.getSigner(); hesap = await imzaci.getAddress();
+    $("baglan").textContent = kisa(hesap);
+    makbuzOku();
+    if (bond) await liste();
+  }
+
+  async function gonder(fn, args, ad) {
+    const c = bond.connect(imzaci);
+    durum(`${ad}: checking…`);
+    await c[fn].staticCall(...args);
+    durum(`${ad}: confirm in your wallet…`);
+    const tx = await c[fn](...args, UCRET);
+    durum(`${ad}: waiting for Base…`);
+    const r = await tx.wait();
+    if (r.status !== 1) throw new Error(`${ad} failed on-chain`);
+    return tx.hash;
+  }
+
+  async function talepAc() {
+    try {
+      if (!makbuz) throw new Error("Paste a valid receipt first.");
+      const kanit = $("kanit").value.trim(); if (kanit.length < 10) throw new Error("Describe what went wrong (with a link if you can).");
+      const h = await gonder("talepAc", [makbuz.receiptHash, makbuz.signature, makbuz.zaman, kanit], "Open claim");
+      durum(`Claim opened. Tx ${h.slice(0, 12)}…`, "ok"); await bilgi();
+    } catch (e) { durum(hataMetni(e), "hata"); }
+  }
+
+  async function hakemIslem(ev) {
+    const b = ev.target.closest("button"); if (!b || (!b.dataset.ode && !b.dataset.ret)) return;
+    try {
+      if (b.dataset.ode) {
+        const m = b.dataset.ode, girdi = document.querySelector(`[data-miktar="${m}"]`).value.trim();
+        const miktar = ethers.parseEther(girdi || "0"); if (miktar === 0n) throw new Error("Enter the AGI amount to pay.");
+        await gonder("talepOde", [m, miktar], "Pay claim");
+      } else {
+        const neden = (document.querySelector(`[data-miktar="${b.dataset.ret}"]`).value || "").trim();
+        if (neden.length < 5) throw new Error("Write the public reason for rejecting in the box first.");
+        await gonder("talepReddet", [b.dataset.ret, neden], "Reject claim");
+      }
+      durum("Done.", "ok"); await bilgi();
+    } catch (e) { durum(hataMetni(e), "hata"); }
+  }
+
+  $("baglan").onclick = () => baglan().catch((e) => durum(hataMetni(e), "hata"));
+  $("makbuz").oninput = makbuzOku;
+  $("talepAc").onclick = talepAc;
+  $("talepler").addEventListener("click", hakemIslem);
+  bilgi().catch((e) => { $("talepler").textContent = ""; durum("Could not read the bond: " + hataMetni(e), "hata"); });
+})();
+</script>
+</body>
+</html>
