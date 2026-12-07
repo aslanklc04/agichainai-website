@@ -97,7 +97,9 @@
   ];
   const DURUM = ["none", "open", "paid", "rejected"];
   const $ = (id) => document.getElementById(id);
-  const okur = new ethers.JsonRpcProvider("https://mainnet.base.org", 8453, { staticNetwork: true });
+  // publicnode first: mainnet.base.org rate-limits eth_getLogs; 1rpc as backup.
+  const RPC = ["https://base-rpc.publicnode.com", "https://1rpc.io/base", "https://mainnet.base.org"];
+  const okur = new ethers.FallbackProvider(RPC.map((u, i) => ({ provider: new ethers.JsonRpcProvider(u, 8453, { staticNetwork: true }), priority: i + 1, stallTimeout: 2500, weight: 1 })), 8453, { quorum: 1 });
   const bond = BOND ? new ethers.Contract(BOND, ABI, okur) : null;
   let hesap = null, imzaci = null, hakemAdr = null, agiUsd = null, makbuz = null;
   const durum = (t, tur = "") => { $("durum").textContent = t; $("durum").className = tur; };
@@ -133,7 +135,9 @@
   }
 
   async function liste() {
-    const acilan = await bond.queryFilter(bond.filters.TalepAcildi(), DEPLOY_BLOCK || 0, "latest");
+    let acilan;
+    try { acilan = await bond.queryFilter(bond.filters.TalepAcildi(), DEPLOY_BLOCK || 0, "latest"); }
+    catch { $("talepler").textContent = "Could not load the claim list right now; try again in a minute."; return; }
     if (!acilan.length) { $("talepler").textContent = "No claims yet."; return; }
     const satir = [];
     for (const ev of acilan.slice(-50).reverse()) {
