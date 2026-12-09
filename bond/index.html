@@ -134,9 +134,24 @@
     await liste();
   }
 
+  // Public RPCs cap the block range of one eth_getLogs call, and the range since deployment grows every day:
+  // read in windows (50k blocks, halved on refusal) so the claim list keeps loading.
+  async function olaylar(filtre, bas) {
+    const son = await okur.getBlockNumber();
+    const out = [];
+    let parca = 50000;
+    for (let a = bas; a <= son; ) {
+      const b = Math.min(son, a + parca - 1);
+      try { out.push(...await bond.queryFilter(filtre, a, b)); a = b + 1; }
+      catch (e) { if (parca <= 2000) throw e; parca = Math.floor(parca / 2); }
+    }
+    return out;
+  }
+
   async function liste() {
     let acilan;
-    try { acilan = await bond.queryFilter(bond.filters.TalepAcildi(), DEPLOY_BLOCK || 0, "latest"); }
+    $("talepler").textContent = "Loading claims…";
+    try { acilan = await olaylar(bond.filters.TalepAcildi(), DEPLOY_BLOCK || 0); }
     catch { $("talepler").textContent = "Could not load the claim list right now; try again in a minute."; return; }
     if (!acilan.length) { $("talepler").textContent = "No claims yet."; return; }
     const satir = [];
