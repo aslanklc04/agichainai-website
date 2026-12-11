@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <title>VerdictBond: claim when an AGIChainAI verdict was wrong | AGIChainAI</title>
 <meta name="description" content="Every paid AGIChainAI verdict comes with a signed receipt. If the verdict proves wrong, open a claim on-chain against the VerdictBond pool. The arbiter's decisions are public.">
 <style>
@@ -110,6 +111,9 @@
   // Low explicit Base fees so small wallets can act.
   const UCRET = { maxFeePerGas: 40_000_000n, maxPriorityFeePerGas: 1_000_000n };
 
+  // A public RPC can hang without answering; without a limit the page sat on "…" and "Loading…" with no message.
+  const zamanli = (p, ms, ne) => Promise.race([p, new Promise((_, red) => setTimeout(() => red(new Error(`${ne}: no answer from Base RPC in ${ms / 1000} s`)), ms))]);
+
   async function fiyat() {
     try {
       const p = new ethers.Contract(HAVUZ_AGI_ETH, ["function getReserves() view returns (uint112,uint112,uint32)", "function token0() view returns (address)"], okur);
@@ -122,8 +126,8 @@
 
   async function bilgi() {
     if (!bond) { $("kapali").classList.remove("gizli"); for (const id of ["bilgi", "talepKart", "liste"]) $(id).classList.add("gizli"); return; }
-    await fiyat();
-    const [h, t, s, b, bc, cz, hk, imz, a] = await Promise.all([bond.havuz(), bond.talepTavani(), bond.talepSuresi(), bond.cekmeBeklemesi(), bond.bekleyenCekme(), bond.cekmeZamani(), bond.hakem(), bond.servisImzaci(), bond.agi()]);
+    await zamanli(fiyat(), 5000, "AGI price").catch(() => { agiUsd = null; });
+    const [h, t, s, b, bc, cz, hk, imz, a] = await zamanli(Promise.all([bond.havuz(), bond.talepTavani(), bond.talepSuresi(), bond.cekmeBeklemesi(), bond.bekleyenCekme(), bond.cekmeZamani(), bond.hakem(), bond.servisImzaci(), bond.agi()]), 12000, "Bond state");
     if (a.toLowerCase() !== AGI.toLowerCase() || imz.toLowerCase() !== SERVIS.toLowerCase()) throw new Error("Safety check failed: this contract does not use the AGI token and the AGIChainAI service wallet.");
     hakemAdr = hk;
     $("havuz").textContent = agiYaz(h); $("tavan").textContent = agiYaz(t);
@@ -151,7 +155,7 @@
   async function liste() {
     let acilan;
     $("talepler").textContent = "Loading claims…";
-    try { acilan = await olaylar(bond.filters.TalepAcildi(), DEPLOY_BLOCK || 0); }
+    try { acilan = await zamanli(olaylar(bond.filters.TalepAcildi(), DEPLOY_BLOCK || 0), 30000, "Claim list"); }
     catch { $("talepler").textContent = "Could not load the claim list right now; try again in a minute."; return; }
     if (!acilan.length) { $("talepler").textContent = "No claims yet."; return; }
     const satir = [];
@@ -236,7 +240,13 @@
   $("makbuz").oninput = makbuzOku;
   $("talepAc").onclick = talepAc;
   $("talepler").addEventListener("click", hakemIslem);
-  bilgi().catch((e) => { $("talepler").textContent = ""; durum("Could not read the bond: " + hataMetni(e), "hata"); });
+  // One automatic retry (the fallback provider may pick a different RPC), then a clear message instead of "…".
+  const ilkOku = () => bilgi().catch(() => new Promise((r) => setTimeout(r, 2000)).then(bilgi)).catch((e) => {
+    for (const id of ["havuz", "tavan", "sure", "bekleme", "cekme", "hakem"]) if ($(id).textContent.trim() === "…") $(id).textContent = "unavailable";
+    $("talepler").textContent = "Could not load the claim list right now; reload the page in a minute.";
+    durum("Could not read the bond: " + hataMetni(e), "hata");
+  });
+  ilkOku();
 })();
 </script>
 </body>
