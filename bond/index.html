@@ -100,8 +100,16 @@
   const $ = (id) => document.getElementById(id);
   // publicnode first: mainnet.base.org rate-limits eth_getLogs; 1rpc as backup.
   const RPC = ["https://base-rpc.publicnode.com", "https://1rpc.io/base", "https://mainnet.base.org"];
-  const okur = new ethers.FallbackProvider(RPC.map((u, i) => ({ provider: new ethers.JsonRpcProvider(u, 8453, { staticNetwork: true }), priority: i + 1, stallTimeout: 2500, weight: 1 })), 8453, { quorum: 1 });
-  const bond = BOND ? new ethers.Contract(BOND, ABI, okur) : null;
+  // ethers' FallbackProvider waits for every RPC's first answer before reading anything, so one hanging RPC (1rpc.io,
+  // seen pending on 12-11) froze the page. Instead: use the first RPC, in order, that answers within 4 s.
+  let okur = null, bond = null;
+  async function okurSec() {
+    for (const u of RPC) {
+      const p = new ethers.JsonRpcProvider(u, 8453, { staticNetwork: true });
+      try { await zamanli(p.getBlockNumber(), 4000, u); okur = p; bond = new ethers.Contract(BOND, ABI, okur); return; } catch { p.destroy(); }
+    }
+    throw new Error("no Base RPC answered");
+  }
   let hesap = null, imzaci = null, hakemAdr = null, agiUsd = null, makbuz = null;
   const durum = (t, tur = "") => { $("durum").textContent = t; $("durum").className = tur; };
   const kisa = (a) => a.slice(0, 6) + "…" + a.slice(-4);
@@ -125,7 +133,8 @@
   }
 
   async function bilgi() {
-    if (!bond) { $("kapali").classList.remove("gizli"); for (const id of ["bilgi", "talepKart", "liste"]) $(id).classList.add("gizli"); return; }
+    if (!BOND) { $("kapali").classList.remove("gizli"); for (const id of ["bilgi", "talepKart", "liste"]) $(id).classList.add("gizli"); return; }
+    if (!okur) await okurSec();
     await zamanli(fiyat(), 5000, "AGI price").catch(() => { agiUsd = null; });
     const [h, t, s, b, bc, cz, hk, imz, a] = await zamanli(Promise.all([bond.havuz(), bond.talepTavani(), bond.talepSuresi(), bond.cekmeBeklemesi(), bond.bekleyenCekme(), bond.cekmeZamani(), bond.hakem(), bond.servisImzaci(), bond.agi()]), 12000, "Bond state");
     if (a.toLowerCase() !== AGI.toLowerCase() || imz.toLowerCase() !== SERVIS.toLowerCase()) throw new Error("Safety check failed: this contract does not use the AGI token and the AGIChainAI service wallet.");
@@ -241,7 +250,7 @@
   $("talepAc").onclick = talepAc;
   $("talepler").addEventListener("click", hakemIslem);
   // One automatic retry (the fallback provider may pick a different RPC), then a clear message instead of "…".
-  const ilkOku = () => bilgi().catch(() => new Promise((r) => setTimeout(r, 2000)).then(bilgi)).catch((e) => {
+  const ilkOku = () => bilgi().catch(() => { okur = null; return new Promise((r) => setTimeout(r, 2000)).then(bilgi); }).catch((e) => {
     for (const id of ["havuz", "tavan", "sure", "bekleme", "cekme", "hakem"]) if ($(id).textContent.trim() === "…") $(id).textContent = "unavailable";
     $("talepler").textContent = "Could not load the claim list right now; reload the page in a minute.";
     durum("Could not read the bond: " + hataMetni(e), "hata");
