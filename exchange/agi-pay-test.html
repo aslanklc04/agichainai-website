@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AGI payment test (operator)</title>
+<link rel="icon" href="/assets/agi-token-32.svg" type="image/svg+xml">
+<style>
+:root { --bg:#f7f7f5; --card:#fff; --ink:#1b1d21; --muted:#5f6670; --line:#dfe1e5; --accent:#2457c5; --ok:#17734a; --err:#a3261c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#14161a; --card:#1c1f24; --ink:#e7e9ec; --muted:#9aa1ab; --line:#30343b; --accent:#7ea3f2; --ok:#6fd3a0; --err:#f19a91; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:680px; margin:0 auto; padding:20px 16px 60px; }
+h1 { font-size:1.4rem; margin:0 0 6px; } h2 { font-size:1.05rem; margin:0 0 8px; }
+.kart { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin:14px 0; }
+.ince { color:var(--muted); font-size:.9rem; }
+button { font:inherit; background:var(--accent); color:#fff; border:0; border-radius:6px; padding:9px 14px; margin:6px 6px 0 0; cursor:pointer; }
+button.ikincil { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+button:disabled { opacity:.45; cursor:not-allowed; }
+.durum { margin-top:8px; overflow-wrap:anywhere; } .ok { color:var(--ok); } .hata { color:var(--err); }
+pre { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; overflow:auto; font-size:.8rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AGI payment test</h1>
+  <p class="ince">Operator test: can AGI be used as an x402 payment (Permit2)? Your wallet signs a 100 AGI payment to the AGIChainAI service wallet. The service only asks Coinbase's payment facilitator to <b>verify</b> the signature. It never settles it, so <b>no AGI moves</b>.</p>
+
+  <div class="kart">
+    <h2>1 · Wallet</h2>
+    <button id="bagla">Connect wallet (Base)</button>
+    <div id="cuzdan" class="durum ince"></div>
+  </div>
+
+  <div class="kart">
+    <h2>2 · Allow Permit2 to use 100 AGI</h2>
+    <p class="ince">AGI is a plain ERC-20, so x402 pays it through Uniswap's Permit2 contract. This is a one-time approval transaction for exactly 100 AGI (not unlimited). Gas on Base is a fraction of a cent. You can reset it to 0 after the test.</p>
+    <button id="onay">Approve 100 AGI for Permit2</button>
+    <button id="sifirla" class="ikincil">Reset approval to 0</button>
+    <div id="onayDurum" class="durum"></div>
+  </div>
+
+  <div class="kart">
+    <h2>3 · Sign the test payment</h2>
+    <p class="ince">Your wallet shows a 100 AGI Permit2 signature request. It is verified only, never settled.</p>
+    <button id="imza">Sign and verify (no charge)</button>
+    <div id="imzaDurum" class="durum"></div>
+    <pre id="sonuc" hidden></pre>
+  </div>
+</main>
+<script src="/exchange/x402-agi.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const API = "https://agichainai-notary.aslanklc04.workers.dev";
+  const RPC = ["https://base-rpc.publicnode.com", "https://mainnet.base.org", "https://base.drpc.org"];
+  const AGI = "0x77c444d787400be0DCE69626ef1234ce7E0CEE80", PERMIT2 = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
+  const MIKTAR = 100n * 10n ** 18n;
+  const p32 = (h) => h.replace(/^0x/, "").toLowerCase().padStart(64, "0");
+  const n32 = (n) => BigInt(n).toString(16).padStart(64, "0");
+  const yaz = (id, m, t) => { $(id).textContent = m; $(id).className = "durum" + (t ? " " + t : ""); };
+  let hesap = null, mesgul = false;
+  async function rpc(method, params) {
+    for (const u of RPC) { try { const r = await fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then((x) => x.json()); if (r.result !== undefined) return r.result; if (r.error) throw new Error(r.error.message); } catch (e) { if (u === RPC[RPC.length - 1]) throw e; } }
+  }
+  async function durum() {
+    if (!hesap) return;
+    const [b, a] = await Promise.all([rpc("eth_call", [{ to: AGI, data: "0x70a08231" + p32(hesap) }, "latest"]), rpc("eth_call", [{ to: AGI, data: "0xdd62ed3e" + p32(hesap) + p32(PERMIT2) }, "latest"])]);
+    const bal = BigInt(b), izin = BigInt(a);
+    $("cuzdan").textContent = `Connected: ${hesap} · AGI ${Number(bal / 10n ** 18n).toLocaleString("en-US")} · Permit2 allowance ${Number(izin / 10n ** 18n)} AGI`;
+    return { bal, izin };
+  }
+  async function bagla() {
+    if (!window.ethereum) { yaz("cuzdan", "No browser wallet found. Open this page in MetaMask's browser.", "hata"); return; }
+    const [a] = await window.ethereum.request({ method: "eth_requestAccounts" });
+    try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x2105" }] }); } catch { yaz("cuzdan", "Please switch your wallet to Base.", "hata"); }
+    hesap = a; await durum();
+  }
+  async function onayla(miktar) {
+    if (mesgul) return; mesgul = true;
+    try {
+      if (!hesap) await bagla(); if (!hesap) return;
+      const data = "0x095ea7b3" + p32(PERMIT2) + n32(miktar);
+      await rpc("eth_call", [{ from: hesap, to: AGI, data }, "latest"]); // simulate first
+      yaz("onayDurum", "Confirm in your wallet…");
+      const tx = await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: hesap, to: AGI, data }] });
+      yaz("onayDurum", "Sent " + tx + " — waiting…");
+      for (let i = 0; i < 30; i++) { const r = await rpc("eth_getTransactionReceipt", [tx]).catch(() => null); if (r) { yaz("onayDurum", r.status === "0x1" ? "Done." : "Failed on chain.", r.status === "0x1" ? "ok" : "hata"); await durum(); return; } await new Promise((s) => setTimeout(s, 2000)); }
+      yaz("onayDurum", "Still pending; refresh in a minute.");
+    } catch (e) { yaz("onayDurum", e.message || String(e), "hata"); } finally { mesgul = false; }
+  }
+  async function imzala() {
+    if (mesgul) return; mesgul = true; $("imza").disabled = true;
+    try {
+      if (!hesap) await bagla(); if (!hesap) return;
+      const d = await durum();
+      if (d && d.izin < MIKTAR) throw new Error("Do step 2 first (Permit2 allowance is below 100 AGI).");
+      yaz("imzaDurum", "Sign the 100 AGI request in your wallet (no gas, never settled)…");
+      const r = await window.agiX402agi.payFetch(hesap, API + "/x402/agi-test", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }, MIKTAR);
+      const j = await r.json().catch(() => ({ status: r.status }));
+      $("sonuc").hidden = false; $("sonuc").textContent = JSON.stringify(j, null, 2);
+      if (j.isValid) yaz("imzaDurum", "The facilitator ACCEPTED the AGI payment signature (verified, not settled).", "ok");
+      else yaz("imzaDurum", "Not accepted: " + (j.invalidReason || j.error || ("HTTP " + r.status)), "hata");
+    } catch (e) { yaz("imzaDurum", e.message || String(e), "hata"); } finally { mesgul = false; $("imza").disabled = false; }
+  }
+  $("bagla").onclick = () => bagla().catch((e) => yaz("cuzdan", e.message, "hata"));
+  $("onay").onclick = () => onayla(MIKTAR);
+  $("sifirla").onclick = () => onayla(0n);
+  $("imza").onclick = () => imzala();
+})();
+</script>
+</body>
+</html>
