@@ -97,5 +97,6 @@
     <priority>0.6</priority>
   </url>
   <url><loc>https://agichainai.com/exchange/try.html</loc></url>
+  <url><loc>https://agichainai.com/exchange/route.html</loc></url>
   <url><loc>https://agichainai.com/exchange/shield.html</loc></url>
 </urlset>
