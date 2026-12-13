@@ -34,6 +34,13 @@
   <h1>Pay only if you get a result</h1>
   <p class="ince">Pick a task. The router sends it to the most reliable paid seller, checks the answer and returns it in one fixed format. Your USDC payment is a signature: it is <b>settled only if a valid result comes back</b>. If no seller delivers, nothing is taken. This page never pays more than $0.01 per call.</p>
 
+  <div id="rehber" class="kart gizli">
+    <h2>Guided run</h2>
+    <p class="ince">Your wallet will ask you, one at a time: connect, switch to Base, swap a little ETH to USDC (only if you have none), then sign one USDC payment. Approve each one.</p>
+    <button id="rehberBtn">Start</button>
+    <div id="rehberDurum" class="durum"></div>
+  </div>
+
   <div class="kart">
     <h2>1 · Wallet</h2>
     <button id="bagla" class="ikincil">Connect wallet (Base)</button>
@@ -127,7 +134,7 @@ async function teklifAl() {
 $("ethMiktar").oninput = () => teklifAl().catch(() => {});
 
 // SwapRouter02.exactInputSingle((tokenIn, tokenOut, fee, recipient, amountIn, amountOutMinimum, sqrtPriceLimitX96)) with ETH sent as value
-$("takas").onclick = async () => {
+async function takasYap() {
   try {
     if (!hesap) await bagla();
     if (!hesap) return;
@@ -142,19 +149,21 @@ $("takas").onclick = async () => {
     yaz("takasDurum", "Sent: " + tx + " — waiting for confirmation…");
     for (let i = 0; i < 30; i++) {
       const m = await rpc("eth_getTransactionReceipt", [tx]).catch(() => null);
-      if (m) { if (m.status === "0x1") { yaz("takasDurum", "Swap confirmed. Now run a task below.", "ok"); } else { yaz("takasDurum", "Swap failed on chain (no USDC received). Try again with a smaller amount.", "hata"); } break; }
+      if (m) { if (m.status === "0x1") { yaz("takasDurum", "Swap confirmed. Now run a task below.", "ok"); await bakiyeler(); return true; } yaz("takasDurum", "Swap failed on chain (no USDC received). Try again with a smaller amount.", "hata"); return false; }
       await new Promise((s) => setTimeout(s, 2000));
     }
     await bakiyeler();
-  } catch (e) { yaz("takasDurum", e.message || String(e), "hata"); }
+    return false;
+  } catch (e) { yaz("takasDurum", e.message || String(e), "hata"); return false; }
   finally { $("takas").disabled = false; }
-};
+}
+$("takas").onclick = () => takasYap();
 
 const ETIKET = { "token-price": ["Token symbol", "ETH"], "web-extract": ["Page URL", "https://example.com"], "web-search": ["Search query", "Base network gas fees"] };
 $("gorev").onchange = () => { const [e, v] = ETIKET[$("gorev").value]; $("girdiEtiket").textContent = e; $("girdi").value = v; };
 const girdi = () => { const g = $("gorev").value, v = $("girdi").value.trim(); return g === "token-price" ? { symbol: v } : g === "web-extract" ? { url: v } : { query: v }; };
 
-$("calistir").onclick = async () => {
+async function gorevCalistir() {
   try {
     if (!hesap) await bagla();
     if (!hesap) return;
@@ -179,7 +188,27 @@ $("calistir").onclick = async () => {
     await bakiyeler().catch(() => {});
   } catch (e) { yaz("durum", e.message || String(e), "hata"); }
   finally { $("calistir").disabled = false; }
-};
+}
+$("calistir").onclick = () => gorevCalistir();
+
+// Guided mode (?guided=1, e.g. opened from a MetaMask deep link): connect → swap only if USDC is short → run the
+// selected task. Every step still waits for the user's own approval in the wallet; nothing is signed automatically.
+async function rehberli() {
+  $("rehber").classList.remove("gizli");
+  $("rehberBtn").disabled = true;
+  try {
+    await bagla();
+    if (!hesap) return;
+    const b = await bakiyeler();
+    if (b.usdc < 10000n) { $("rehberDurum").textContent = "Step 1 of 2: approve the swap in your wallet."; if (!(await takasYap())) return; }
+    $("rehberDurum").textContent = "Step 2 of 2: sign the USDC payment in your wallet (no gas).";
+    await gorevCalistir();
+    $("rehberDurum").textContent = "Done. You can run the other tasks below.";
+  } catch (e) { $("rehberDurum").textContent = e.message || String(e); }
+  finally { $("rehberBtn").disabled = false; }
+}
+$("rehberBtn").onclick = () => rehberli();
+if (new URLSearchParams(location.search).get("guided") === "1") { $("rehber").classList.remove("gizli"); if (window.ethereum) setTimeout(() => rehberli(), 400); }
 </script>
 </body>
 </html>
