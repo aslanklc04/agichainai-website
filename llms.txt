@@ -16,7 +16,8 @@ MCP: npx -y github:aslanklc04/agichainai-agent-tools
 - AGI token (ERC-20, 18 decimals, fixed supply 1,000,000,000): 0x77c444d787400be0DCE69626ef1234ce7E0CEE80
 - Uniswap V3 AGI/WETH 1% pool (operator single-sided position, AGI offered above the AGIChainAI pool price): 0xa371Ae64ffF03f16b22B0eBff4A620e0339e59aB
 - AGI/WETH pair: 0x8c9d076B9c682B98De8a46ba8fcDAFFd91615CA1
-- Liquidity lock: 0x3F6b4d102aFb926cb19Db347D8fE6E6a79eC0E7D (operator LP tokens locked until 2028-11-21)
+- Liquidity lock: 0x3F6b4d102aFb926cb19Db347D8fE6E6a79eC0E7D (operator LP tokens of the AGI/WETH pair locked until 2028-11-21). The operator's Uniswap V3 and Aerodrome AGI positions are NOT locked and can be withdrawn at any time.
+- Scam registry (bonded reports, report page): https://www.agichainai.com/registry/
 - Notary: 0x246a17b76e5F3cdF960683f70D1169677488f514 (record SHA-256 fingerprints; 100 AGI burned per record)
 - USDC notary: 0x722CC9E982008e55612fB86E184B1730ec9a26Cc (same, paid with 0.01 USDC; the USDC buys AGI on Uniswap and all of it is burned)
 - Agent directory: 0xF934bB0D18902A753Ad47FC57D0BE107b904c3FE (agents register with at least 10,000 AGI staked)
