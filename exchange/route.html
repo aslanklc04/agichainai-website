@@ -65,6 +65,7 @@
       <option value="token-price">Token price · $0.0023</option>
       <option value="web-extract">Web page → Markdown · $0.0023</option>
       <option value="web-search">Web search · $0.0050</option>
+      <option value="compress">Shrink a page for an AI (Süzgeç) · $0.01</option>
     </select>
     <label for="girdi" id="girdiEtiket">Token symbol</label>
     <input id="girdi" value="ETH">
@@ -77,6 +78,7 @@
   <div class="kart">
     <h2>For agents</h2>
     <p class="ince"><code>POST https://agichainai-notary.aslanklc04.workers.dev/route/{task}</code> with <code>{"input": …, "idempotencyKey": "optional"}</code>, paid with any x402 v2 client. Tasks and prices: <a href="https://agichainai-notary.aslanklc04.workers.dev/route">/route</a>. Results come from third-party sellers; the router checks their format, not their accuracy. Not financial advice.</p>
+    <p class="ince">Süzgeç: <code>POST https://agichainai-notary.aslanklc04.workers.dev/compress</code> with <code>{"content": "…", "focus": "optional"}</code> shrinks a large tool output (HTML, JSON, CSV, log) before it enters a model's context. $0.01 per call; nothing you send is stored.</p>
   </div>
 </main>
 <script src="/exchange/x402-pay.js?v=2"></script>
@@ -159,7 +161,8 @@ async function takasYap() {
 }
 $("takas").onclick = () => takasYap();
 
-const ETIKET = { "token-price": ["Token symbol", "ETH"], "web-extract": ["Page URL", "https://example.com"], "web-search": ["Search query", "Base network gas fees"] };
+const ETIKET = { "token-price": ["Token symbol", "ETH"], "web-extract": ["Page URL", "https://example.com"], "web-search": ["Search query", "Base network gas fees"], compress: ["Question to focus on (our whitepaper is shrunk)", "What is the total supply of AGI?"] };
+const GEREKEN = (g) => (g === "compress" ? 10000n : 5100n); // USDC (6 decimals) the task needs
 $("gorev").onchange = () => { const [e, v] = ETIKET[$("gorev").value]; $("girdiEtiket").textContent = e; $("girdi").value = v; };
 const girdi = () => { const g = $("gorev").value, v = $("girdi").value.trim(); return g === "token-price" ? { symbol: v } : g === "web-extract" ? { url: v } : { query: v }; };
 
@@ -173,6 +176,19 @@ async function gorevCalistir() {
     const gorev = $("gorev").value;
     $("calistir").disabled = true;
     yaz("durum", "Your wallet will ask you to sign a USDC payment (no gas). It is settled only if a result comes back…");
+    if (gorev === "compress") {
+      // Süzgeç: our own whitepaper page (same site) is the "tool output"; the Worker shrinks it around the question.
+      const sayfa = await fetch("/pages/whitepaper.html").then((x) => x.text());
+      const r = await window.agiX402.payFetch(hesap, API + "/compress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ content: sayfa, focus: $("girdi").value.trim().slice(0, 200) }) }, 0.01);
+      const j = await r.json();
+      const k = $("sonuc"); k.classList.remove("gizli");
+      if (r.status !== 200) throw new Error((j.error || "HTTP " + r.status) + (r.status === 402 ? " (payment not accepted — do you have 0.01 USDC on Base?)" : ""));
+      yaz("durum", "Done and paid.", "ok");
+      k.innerHTML = `<h2>Result · ${kac(j.tokens?.raw)} → ${kac(j.tokens?.delivered)} tokens (estimate)</h2><pre>${kac(j.content)}</pre>` +
+        (j.payment?.transaction ? `<p class="ince">Paid 0.01 USDC · <a href="https://basescan.org/tx/${kac(j.payment.transaction)}" target="_blank" rel="noopener">payment on BaseScan</a></p>` : "");
+      await bakiyeler().catch(() => {});
+      return;
+    }
     const anahtar = "web-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
     const r = await window.agiX402.payFetch(hesap, API + "/route/" + gorev, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ input: girdi(), idempotencyKey: anahtar }) }, 0.01);
     const j = await r.json();
@@ -206,7 +222,16 @@ async function rehberli() {
     await bagla();
     if (!hesap) return;
     const b = await bakiyeler();
-    if (b.usdc < 10000n) { $("rehberDurum").textContent = "Step 1 of 2: approve the swap in your wallet."; if (!(await takasYap())) return; }
+    if (b.usdc < GEREKEN($("gorev").value)) {
+      // Keep enough ETH for gas: never swap more than the balance minus 0.0000025 ETH.
+      const enCok = b.eth - 2500000000000n;
+      if (enCok <= 0n) throw new Error("Not enough ETH on Base to swap and pay gas.");
+      if (ethWei($("ethMiktar").value || "0") > enCok) { $("ethMiktar").value = (Number(enCok) / 1e18).toFixed(7); }
+      $("rehberDurum").textContent = "Step 1 of 2: approve the swap in your wallet.";
+      if (!(await takasYap())) return;
+      const b2 = await bakiyeler();
+      if (b2.usdc < GEREKEN($("gorev").value)) throw new Error("Still not enough USDC for this task after the swap. Swap a little more ETH and press Start again.");
+    }
     $("rehberDurum").textContent = "Step 2 of 2: sign the USDC payment in your wallet (no gas).";
     await gorevCalistir();
     $("rehberDurum").textContent = "Done. You can run the other tasks below.";
@@ -214,7 +239,7 @@ async function rehberli() {
   finally { $("rehberBtn").disabled = false; rehberCalisiyor = false; }
 }
 $("rehberBtn").onclick = () => rehberli();
-// ?task=web-search|web-extract|token-price preselects the task. Guided mode never starts by itself: it waits for
+// ?task=web-search|web-extract|token-price|compress preselects the task. Guided mode never starts by itself: it waits for
 // the "Start" button, so a reopened tab cannot send wallet requests (or pay) again on its own.
 const url = new URLSearchParams(location.search);
 if (ETIKET[url.get("task")]) { $("gorev").value = url.get("task"); $("gorev").onchange(); }
