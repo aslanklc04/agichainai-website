@@ -163,7 +163,10 @@ const ETIKET = { "token-price": ["Token symbol", "ETH"], "web-extract": ["Page U
 $("gorev").onchange = () => { const [e, v] = ETIKET[$("gorev").value]; $("girdiEtiket").textContent = e; $("girdi").value = v; };
 const girdi = () => { const g = $("gorev").value, v = $("girdi").value.trim(); return g === "token-price" ? { symbol: v } : g === "web-extract" ? { url: v } : { query: v }; };
 
+let calisiyor = false;
 async function gorevCalistir() {
+  if (calisiyor) return; // one payment at a time
+  calisiyor = true;
   try {
     if (!hesap) await bagla();
     if (!hesap) return;
@@ -187,13 +190,16 @@ async function gorevCalistir() {
     }
     await bakiyeler().catch(() => {});
   } catch (e) { yaz("durum", e.message || String(e), "hata"); }
-  finally { $("calistir").disabled = false; }
+  finally { $("calistir").disabled = false; calisiyor = false; }
 }
 $("calistir").onclick = () => gorevCalistir();
 
 // Guided mode (?guided=1, e.g. opened from a MetaMask deep link): connect → swap only if USDC is short → run the
 // selected task. Every step still waits for the user's own approval in the wallet; nothing is signed automatically.
+let rehberCalisiyor = false;
 async function rehberli() {
+  if (rehberCalisiyor) return;
+  rehberCalisiyor = true;
   $("rehber").classList.remove("gizli");
   $("rehberBtn").disabled = true;
   try {
@@ -205,10 +211,14 @@ async function rehberli() {
     await gorevCalistir();
     $("rehberDurum").textContent = "Done. You can run the other tasks below.";
   } catch (e) { $("rehberDurum").textContent = e.message || String(e); }
-  finally { $("rehberBtn").disabled = false; }
+  finally { $("rehberBtn").disabled = false; rehberCalisiyor = false; }
 }
 $("rehberBtn").onclick = () => rehberli();
-if (new URLSearchParams(location.search).get("guided") === "1") { $("rehber").classList.remove("gizli"); if (window.ethereum) setTimeout(() => rehberli(), 400); }
+// ?task=web-search|web-extract|token-price preselects the task. Guided mode never starts by itself: it waits for
+// the "Start" button, so a reopened tab cannot send wallet requests (or pay) again on its own.
+const url = new URLSearchParams(location.search);
+if (ETIKET[url.get("task")]) { $("gorev").value = url.get("task"); $("gorev").onchange(); }
+if (url.get("guided") === "1") $("rehber").classList.remove("gizli");
 </script>
 </body>
 </html>
