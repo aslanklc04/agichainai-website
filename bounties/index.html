@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGI bounties: fixed AGI rewards for real work | AGIChainAI</title>
+<meta name="description" content="Fixed AGI rewards for useful work: integrations, bug reports, guides and translations. No luck involved, no purchase needed. Reviewed by a person, paid from the founder wallet on Base.">
+<link rel="canonical" href="https://agichainai.com/bounties/">
+<style>
+  :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; --uyari:#f5d77a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--yazi); line-height:1.55; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--kenar); }
+  header b { font-size:18px; }
+  main { max-width:620px; margin:20px auto 40px; padding:0 14px; }
+  h1 { font-size:24px; margin:6px 0 4px; } .alt { color:var(--soluk); font-size:15px; margin:0 0 18px; }
+  section { background:var(--kart); border:1px solid var(--kenar); border-radius:14px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:16px; margin:0 0 10px; } p, li { font-size:14px; } a { color:var(--vurgu); }
+  .ince { color:var(--soluk); font-size:13px; }
+  .bant { background:#2a2410; color:var(--uyari); font-size:13px; padding:10px 12px; border-radius:10px; margin-bottom:14px; }
+  label { display:block; font-size:13px; color:var(--soluk); margin:10px 0 4px; }
+  input[type=text] { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--kenar); background:#0b0d11; color:var(--yazi); font-size:16px; }
+  button { padding:11px 16px; border-radius:10px; border:0; background:var(--vurgu); color:#fff; font-size:15px; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:not-allowed; } button.ikincil { background:#2a2f3a; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td { padding:7px 4px; border-bottom:1px solid var(--kenar); }
+  td:last-child { text-align:right; } tr:last-child td { border-bottom:none; }
+  .ok { color:var(--ok); } .hata { color:var(--hata); } .gizli { display:none; }
+  #durum { min-height:20px; font-size:14px; margin-top:10px; } #uyari { color:var(--uyari); font-size:13px; min-height:18px; }
+  .cta { display:inline-block; padding:11px 16px; border-radius:10px; background:var(--vurgu); color:#fff; text-decoration:none; font-size:15px; }
+  th { text-align:left; font-size:13px; color:var(--soluk); padding:7px 4px; border-bottom:1px solid var(--kenar); }
+</style>
+</head>
+<body>
+<header><b><a href="/" style="color:inherit;text-decoration:none">AGIChainAI</a> <span style="color:var(--vurgu)">Bounties</span></b></header>
+<main>
+  <h1>Earn AGI for real work</h1>
+  <p class="alt">Each task has a fixed reward, announced here in advance. No luck, no purchase, no deposit. You do the work, a person reviews it, and the AGI is sent to your wallet on Base.</p>
+  <div class="bant">AGI is a small token with very thin liquidity. A reward has no guaranteed dollar value and may not be easy to sell. Do these tasks because the work is useful to you, not to make money.</div>
+  <section>
+    <h2>Tasks and rewards</h2>
+    <table>
+      <tr><th>Task</th><th style="text-align:right">Reward</th></tr>
+      <tr><td><b>Integration:</b> a merged pull request in a public project (50+ GitHub stars) that uses our tools: the elizaOS plugin, the MCP server, or the paid x402 endpoints</td><td>100,000 AGI</td></tr>
+      <tr><td><b>Security bug:</b> a reproducible issue that could cost a user or us money (Worker, site, contracts)</td><td>100,000 AGI</td></tr>
+      <tr><td><b>Bug report:</b> a reproducible bug in an endpoint or page, with steps</td><td>20,000 AGI</td></tr>
+      <tr><td><b>Guide or tutorial:</b> an original public post (500+ words) showing how to use one of our tools, including its risks and costs</td><td>25,000 AGI</td></tr>
+      <tr><td><b>Translation:</b> one of our guides (for example <a href="/borrow/guide/">the borrow guide</a>) into another language, reviewed by a second speaker if possible</td><td>10,000 AGI</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>How to claim</h2>
+    <ol>
+      <li>Open an issue at <a href="https://github.com/aslanklc04/agichainai-agent-tools/issues/new" rel="noopener">github.com/aslanklc04/agichainai-agent-tools</a> titled <b>Bounty: &lt;task&gt;</b>, with a link to your work and your Base wallet address.</li>
+      <li>We review it within 7 days and reply in the issue. Security bugs: say only "security bounty, please contact me" in the issue and we will reach you privately; do not post details publicly.</li>
+      <li>If accepted, the reward is sent from the founder wallet (0x0F3A…0426) on Base and the transaction is linked in the issue.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>Rules</h2>
+    <ul>
+      <li>One reward per piece of work. The first valid submission wins a duplicate report.</li>
+      <li>Work made only to collect rewards (spam, copied text, self-made projects with bought stars, automated or fake reports) is rejected.</li>
+      <li>Total budget for this program: 2,000,000 AGI. The program can end when the budget is used; claims already accepted are still paid.</li>
+      <li>Rewards are a thank-you for work, not an investment, a share of revenue or a promise about AGI's price. You are responsible for any taxes where you live.</li>
+    </ul>
+  </section>
+  <p class="ince">Also available: an optional one-time AGI gift for wallets that pay for one of our tools and ask for it. See <a href="https://agichainai-notary.aslanklc04.workers.dev/gift">/gift</a>.</p>
+</main>
+</body>
+</html>
