@@ -34,6 +34,7 @@ code { overflow-wrap:anywhere; }
 
   <div class="kart">
     <h2>2 · Create the gift contract</h2>
+    <p class="ince" style="color:#ffb86b"><b>Already done.</b> The active gift contract is 0x755b6954d846bd5fa89648bbfbea7864a024824a. Do not create another one.</p>
     <p class="ince">One transaction, a fraction of a cent of gas on Base. The contract's source and tests are public.</p>
     <button id="kur">Create contract</button>
     <div id="kurDurum" class="durum"></div>
@@ -43,10 +44,19 @@ code { overflow-wrap:anywhere; }
     <h2>3 · Fund it with 10,000,000 AGI</h2>
     <p class="ince">Moves 10,000,000 AGI (1% of supply) from the founder wallet into the contract.</p>
     <label class="ince" for="adres">Gift contract address</label><br>
-    <input id="adres" style="width:100%;font:inherit;padding:8px;margin-top:4px" placeholder="0x… (filled in after step 2)">
+    <input id="adres" style="width:100%;font:inherit;padding:8px;margin-top:4px" placeholder="0x… (filled in after step 2)" value="0x755b6954d846bd5fa89648bbfbea7864a024824a">
     <button id="yatir">Send 10,000,000 AGI to the contract</button>
     <div id="yatirDurum" class="durum"></div>
     <div id="sozDurum" class="durum ince"></div>
+  </div>
+
+  <div class="kart">
+    <h2>4 · Take back AGI from an extra gift contract</h2>
+    <p class="ince">If a gift contract was created or funded twice, this returns all the AGI in it to the founder wallet (owner only). Never use it on the active contract 0x755b…824a unless you want to stop the gift.</p>
+    <label class="ince" for="geriAdres">Extra gift contract address</label><br>
+    <input id="geriAdres" style="width:100%;font:inherit;padding:8px;margin-top:4px" value="0x918d1c6f698c5612e9247725648fe4770a8c97be">
+    <button id="geri">Return all its AGI to the founder wallet</button>
+    <div id="geriDurum" class="durum"></div>
   </div>
 </main>
 <script>
@@ -110,6 +120,28 @@ code { overflow-wrap:anywhere; }
       if (k) $("sozDurum").textContent = "Gifts available now: " + BigInt(k).toString();
     } catch (e) { yaz("yatirDurum", e.message || String(e), "hata"); } finally { mesgul = false; }
   }
+  async function geri() {
+    if (mesgul) return; mesgul = true;
+    try {
+      if (!hesap) await bagla(); if (!hesap) return;
+      const h = $("geriAdres").value.trim();
+      if (!/^0x[0-9a-fA-F]{40}$/.test(h)) throw new Error("Enter the extra gift contract address.");
+      const agiAdr = await rpc("eth_call", [{ to: h, data: "0x83b98105" }, "latest"]).catch(() => null); // agi()
+      if (!agiAdr || !agiAdr.toLowerCase().endsWith(AGI.slice(2).toLowerCase())) throw new Error("That address is not an AGI gift contract.");
+      const sahip = await rpc("eth_call", [{ to: h, data: "0x8574cd14" }, "latest"]); // sahip()
+      if (!sahip.toLowerCase().endsWith(KURUCU.slice(2))) throw new Error("The founder wallet is not the owner of that contract.");
+      const bak = BigInt(await rpc("eth_call", [{ to: AGI, data: "0x70a08231" + p32(h) }, "latest"]));
+      if (bak === 0n) throw new Error("That contract holds no AGI.");
+      const data = "0xb2c8bcd2" + n32(bak); // geriAl(uint256)
+      await rpc("eth_call", [{ from: hesap, to: h, data }, "latest"]); // simulate first
+      yaz("geriDurum", `Confirm returning ${(bak / 10n ** 18n).toLocaleString("en-US")} AGI in your wallet…`);
+      const tx = await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: hesap, to: h, data }] });
+      yaz("geriDurum", "Sent " + tx + " — waiting…");
+      const r = await bekle(tx, "geriDurum"); if (!r) return;
+      yaz("geriDurum", r.status === "0x1" ? "Returned to the founder wallet." : "Failed on chain.", r.status === "0x1" ? "ok" : "hata");
+    } catch (e) { yaz("geriDurum", e.message || String(e), "hata"); } finally { mesgul = false; }
+  }
+  $("geri").onclick = () => geri();
   $("bagla").onclick = () => bagla().catch((e) => yaz("cuzdan", e.message, "hata"));
   $("kur").onclick = () => kur();
   $("yatir").onclick = () => yatir();
