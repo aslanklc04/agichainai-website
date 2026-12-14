@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGIChainAI — Directory listing payments (operator)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/agi-token-256.png">
+<style>
+  :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--yazi); }
+  header { padding:14px 18px; border-bottom:1px solid var(--kenar); font-weight:700; font-size:18px; }
+  header a { color:var(--yazi); text-decoration:none; }
+  main { max-width:680px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:6px 0 4px; } h2 { font-size:17px; margin:0 0 6px; }
+  .kart { background:var(--kart); border:1px solid var(--kenar); border-radius:14px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-size:12px; color:var(--soluk); margin:10px 0 4px; }
+  input, select { width:100%; background:var(--bg); border:1px solid var(--kenar); border-radius:8px; color:var(--yazi); font-size:14px; padding:10px; font-family:ui-monospace,monospace; }
+  button { background:var(--vurgu); color:#fff; border:none; border-radius:10px; padding:12px 14px; font-size:15px; margin-top:12px; cursor:pointer; width:100%; }
+  button.ikincil { background:#2a2f3a; }
+  button:disabled { opacity:.5; cursor:default; }
+  .ince { font-size:13px; color:var(--soluk); line-height:1.5; }
+  a { color:var(--vurgu); }
+  .durum { font-size:14px; margin-top:10px; line-height:1.5; word-break:break-word; } .durum.hata { color:var(--hata); } .durum.ok { color:var(--ok); }
+  .adr { font-family:ui-monospace,monospace; font-size:12px; color:var(--soluk); word-break:break-all; }
+  pre { white-space:pre-wrap; word-break:break-word; font-size:12px; background:var(--bg); border:1px solid var(--kenar); border-radius:8px; padding:10px; max-height:320px; overflow:auto; }
+  .gizli { display:none; }
+</style>
+</head>
+<body>
+<header><a href="/">AGIChainAI</a> · Directory listing</header>
+<main>
+  <h1>Get our paid tools into the Coinbase directory</h1>
+  <p class="ince">Operator page. Coinbase's x402 directory (Bazaar) lists a paid tool only after one real payment through its facilitator. Each button below pays a tool once from your own wallet with a USDC signature (no gas) and shows the answer. These are operator test payments, not revenue. Total about $0.026.</p>
+
+  <div class="kart">
+    <h2>1 · Wallet</h2>
+    <button id="bagla" class="ikincil">Connect wallet (Base)</button>
+    <div id="cuzdan" class="adr"></div>
+    <div id="bakiye" class="ince"></div>
+    <div id="durum" class="durum"></div>
+  </div>
+
+  <div class="kart">
+    <h2>2 · Get USDC (only if you have less than $0.03)</h2>
+    <p class="ince">Swaps a small amount of your ETH to USDC on Uniswap v3 (ETH/USDC 0.05% pool on Base) from your own wallet. Minimum received is the live quote minus 3%. Leave enough ETH for the gift contract setup.</p>
+    <label for="ethMiktar">ETH to swap</label>
+    <input id="ethMiktar" value="0.000017">
+    <div id="teklif" class="ince"></div>
+    <button id="takas" class="ikincil">Swap ETH → USDC</button>
+    <div id="takasDurum" class="durum"></div>
+  </div>
+
+  <div class="kart">
+    <h2>3 · Pay each tool once</h2>
+    <p class="ince">One at a time. Each asks your wallet for one USDC signature.</p>
+    <div id="liste"></div>
+  </div>
+  <div id="sonuc" class="kart gizli"></div>
+</main>
+<script src="/exchange/x402-pay.js?v=2"></script>
+<script>
+const API = "https://agichainai-notary.aslanklc04.workers.dev";
+const RPC = ["https://base-rpc.publicnode.com", "https://mainnet.base.org", "https://base.drpc.org"];
+const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", WETH = "0x4200000000000000000000000000000000000006";
+const ROUTER = "0x2626664c2603336E57B271c5C0b26F421741e481", QUOTER = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a", FEE = 500;
+const $ = (id) => document.getElementById(id);
+let hesap = null;
+const yaz = (id, m, tur) => { $(id).textContent = m; $(id).className = "durum" + (tur ? " " + tur : ""); };
+const kac = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const p32 = (h) => h.replace(/^0x/, "").toLowerCase().padStart(64, "0");
+const n32 = (n) => BigInt(n).toString(16).padStart(64, "0");
+
+async function rpc(method, params) {
+  for (const u of RPC) {
+    try {
+      const c = new AbortController(); const t = setTimeout(() => c.abort(), 5000);
+      const r = await fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: c.signal }).then((x) => x.json());
+      clearTimeout(t);
+      if (r.result !== undefined) return r.result;
+    } catch {}
+  }
+  throw new Error("Could not read Base right now. Try again in a minute.");
+}
+const ethWei = (s) => { const [i, f = ""] = String(s).trim().split("."); return BigInt(i || "0") * 10n ** 18n + BigInt((f + "0".repeat(18)).slice(0, 18)); };
+
+async function bakiyeler() {
+  if (!hesap) return;
+  const [eth, usdc] = await Promise.all([rpc("eth_getBalance", [hesap, "latest"]), rpc("eth_call", [{ to: USDC, data: "0x70a08231" + p32(hesap) }, "latest"])]);
+  $("bakiye").textContent = `ETH ${(Number(BigInt(eth)) / 1e18).toFixed(7)} · USDC ${(Number(BigInt(usdc)) / 1e6).toFixed(4)}`;
+  return { eth: BigInt(eth), usdc: BigInt(usdc) };
+}
+async function bagla() {
+  if (!window.ethereum) { yaz("durum", "No browser wallet found. Open this page in MetaMask or another wallet browser.", "hata"); return; }
+  const [a] = await window.ethereum.request({ method: "eth_requestAccounts" });
+  try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x2105" }] }); } catch { yaz("durum", "Please switch your wallet to Base.", "hata"); }
+  hesap = a; $("cuzdan").textContent = "Connected: " + a;
+  await bakiyeler().catch((e) => yaz("durum", e.message, "hata"));
+  teklifAl().catch(() => {});
+}
+$("bagla").onclick = () => bagla().catch((e) => yaz("durum", e.message || String(e), "hata"));
+
+// Uniswap QuoterV2.quoteExactInputSingle((tokenIn, tokenOut, amountIn, fee, sqrtPriceLimitX96))
+async function teklifAl() {
+  const wei = ethWei($("ethMiktar").value || "0");
+  if (wei <= 0n) return null;
+  const data = "0xc6a5026a" + p32(WETH) + p32(USDC) + n32(wei) + n32(FEE) + n32(0);
+  const r = await rpc("eth_call", [{ to: QUOTER, data }, "latest"]);
+  const cikti = BigInt("0x" + r.slice(2, 66));
+  $("teklif").textContent = `You get about ${(Number(cikti) / 1e6).toFixed(4)} USDC (minimum ${(Number(cikti * 97n / 100n) / 1e6).toFixed(4)}).`;
+  return { wei, cikti };
+}
+$("ethMiktar").oninput = () => teklifAl().catch(() => {});
+
+// SwapRouter02.exactInputSingle((tokenIn, tokenOut, fee, recipient, amountIn, amountOutMinimum, sqrtPriceLimitX96)) with ETH sent as value
+async function takasYap() {
+  try {
+    if (!hesap) await bagla();
+    if (!hesap) return;
+    const t = await teklifAl();
+    if (!t) throw new Error("Enter an ETH amount.");
+    const b = await bakiyeler();
+    if (b.eth < t.wei + 2000000000000n) throw new Error("Not enough ETH for this amount plus gas. Lower the amount.");
+    const data = "0x04e45aaf" + p32(WETH) + p32(USDC) + n32(FEE) + p32(hesap) + n32(t.wei) + n32(t.cikti * 97n / 100n) + n32(0);
+    $("takas").disabled = true;
+    yaz("takasDurum", "Confirm the swap in your wallet…");
+    const tx = await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: hesap, to: ROUTER, value: "0x" + t.wei.toString(16), data }] });
+    yaz("takasDurum", "Sent: " + tx + " — waiting for confirmation…");
+    for (let i = 0; i < 30; i++) {
+      const m = await rpc("eth_getTransactionReceipt", [tx]).catch(() => null);
+      if (m) { if (m.status === "0x1") { yaz("takasDurum", "Swap confirmed. Now run a task below.", "ok"); await bakiyeler(); return true; } yaz("takasDurum", "Swap failed on chain (no USDC received). Try again with a smaller amount.", "hata"); return false; }
+      await new Promise((s) => setTimeout(s, 2000));
+    }
+    await bakiyeler();
+    return false;
+  } catch (e) { yaz("takasDurum", e.message || String(e), "hata"); return false; }
+  finally { $("takas").disabled = false; }
+}
+$("takas").onclick = () => takasYap();
+
+const AGI = "0x77c444d787400be0DCE69626ef1234ce7E0CEE80";
+const ARACLAR = [
+  { ad: "Token Check (AGI)", fiyat: 0.01, yap: () => ["/token-check?token=" + AGI, { method: "GET" }] },
+  { ad: "Base gas", fiyat: 0.001, yap: () => ["/base/gas", { method: "GET" }] },
+  { ad: "Base token price (AGI)", fiyat: 0.001, yap: () => ["/base/price?token=" + AGI, { method: "GET" }] },
+  { ad: "Base balance (your wallet)", fiyat: 0.001, yap: () => ["/base/balance?address=" + hesap, { method: "GET" }] },
+  { ad: "Router: web page → Markdown", fiyat: 0.0023, yap: () => ["/route/web-extract", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ input: { url: "https://example.com" }, idempotencyKey: "dizin-" + Date.now() }) }] },
+  { ad: "Süzgeç (shrink our whitepaper)", fiyat: 0.01, yap: async () => ["/compress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ content: await fetch("/pages/whitepaper.html").then((x) => x.text()), focus: "What is the total supply of AGI?" }) }] },
+];
+let mesgul = false;
+function liste() {
+  $("liste").innerHTML = ARACLAR.map((a, i) => `<button id="a${i}" class="ikincil">${kac(a.ad)} · $${a.fiyat}</button><div id="d${i}" class="durum"></div>`).join("");
+  ARACLAR.forEach((a, i) => { $("a" + i).onclick = () => ode(i); });
+}
+async function ode(i) {
+  if (mesgul) return; mesgul = true;
+  const a = ARACLAR[i];
+  try {
+    if (!hesap) await bagla();
+    if (!hesap) return;
+    const b = await bakiyeler();
+    if (b.usdc < BigInt(Math.ceil(a.fiyat * 1e6))) throw new Error("Not enough USDC. Swap a little ETH in step 2 first.");
+    $("a" + i).disabled = true;
+    yaz("d" + i, "Sign the USDC payment in your wallet (no gas)…");
+    const [yol, init] = await a.yap();
+    const r = await window.agiX402.payFetch(hesap, API + yol, init, Math.max(a.fiyat, 0.0025));
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 200) {
+      yaz("d" + i, "Paid and answered. It should appear in the directory within a few hours.", "ok");
+      const k = $("sonuc"); k.classList.remove("gizli"); k.innerHTML = `<h2>${kac(a.ad)}</h2><pre>${kac(JSON.stringify(j, null, 2).slice(0, 3000))}</pre>`;
+    } else {
+      $("a" + i).disabled = false;
+      throw new Error((j.error || "HTTP " + r.status) + (r.status === 402 ? " (payment not accepted)" : ""));
+    }
+    await bakiyeler().catch(() => {});
+  } catch (e) { yaz("d" + i, e.message || String(e), "hata"); }
+  finally { mesgul = false; }
+}
+liste();
+</script>
+</body>
+</html>
