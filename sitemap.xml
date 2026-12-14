@@ -1,103 +1,103 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://www.agichainai.com/</loc>
+    <loc>https://agichainai.com/</loc>
     <lastmod>2026-07-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/pages/whitepaper.html</loc>
+    <loc>https://agichainai.com/pages/whitepaper.html</loc>
     <lastmod>2026-07-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/pages/agi.html</loc>
+    <loc>https://agichainai.com/pages/agi.html</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/pages/tokenomics.html</loc>
+    <loc>https://agichainai.com/pages/tokenomics.html</loc>
     <lastmod>2026-07-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/pages/roadmap.html</loc>
+    <loc>https://agichainai.com/pages/roadmap.html</loc>
     <lastmod>2026-07-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/pages/faq.html</loc>
+    <loc>https://agichainai.com/pages/faq.html</loc>
     <lastmod>2026-07-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/pages/privacy.html</loc>
+    <loc>https://agichainai.com/pages/privacy.html</loc>
     <lastmod>2026-07-10</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/pages/terms.html</loc>
+    <loc>https://agichainai.com/pages/terms.html</loc>
     <lastmod>2026-07-10</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/dex/</loc>
+    <loc>https://agichainai.com/dex/</loc>
     <lastmod>2026-11-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/bond/</loc>
+    <loc>https://agichainai.com/bond/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/registry/</loc>
+    <loc>https://agichainai.com/registry/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/borrow/</loc>
+    <loc>https://agichainai.com/borrow/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/exchange/</loc>
+    <loc>https://agichainai.com/exchange/</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/exchange/transparency.html</loc>
+    <loc>https://agichainai.com/exchange/transparency.html</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/exchange/announcement.html</loc>
+    <loc>https://agichainai.com/exchange/announcement.html</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/exchange/agents.html</loc>
+    <loc>https://agichainai.com/exchange/agents.html</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.agichainai.com/llms.txt</loc>
+    <loc>https://agichainai.com/llms.txt</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -105,4 +105,10 @@
   <url><loc>https://agichainai.com/exchange/try.html</loc></url>
   <url><loc>https://agichainai.com/exchange/route.html</loc></url>
   <url><loc>https://agichainai.com/exchange/shield.html</loc></url>
+  <url>
+    <loc>https://agichainai.com/borrow/guide/</loc>
+  </url>
+  <url>
+    <loc>https://agichainai.com/borrow/tr/</loc>
+  </url>
 </urlset>
