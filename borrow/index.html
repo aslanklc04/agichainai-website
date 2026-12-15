@@ -67,7 +67,7 @@
     <p id="uyari"></p>
     <label style="display:flex;gap:8px;align-items:flex-start;color:var(--yazi)"><input id="anladim" type="checkbox" style="margin-top:4px"> I understand: the interest rate is variable and set by Morpho; if <span class="varlik">BTC</span> falls below the liquidation price, part of my <span class="sembol">cbBTC</span> is sold to repay the loan with a ~4.4% penalty; AGIChainAI cannot stop or reverse this. This is not financial advice.</label>
     <p><button id="al" disabled>Deposit and borrow</button></p>
-    <p class="ince">Up to three wallet prompts: approve the exact <span class="sembol">cbBTC</span> amount, allow Morpho's bundle contract to borrow for you (once), then deposit and borrow. Every step is simulated before your wallet asks.</p>
+    <p class="ince" id="adimNot">Up to three wallet prompts: approve the exact <span class="sembol">cbBTC</span> amount, allow Morpho's bundle contract to borrow for you (once), then deposit and borrow. Every step is simulated before your wallet asks.</p>
   </section>
 
   <section id="poz" class="gizli">
