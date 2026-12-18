@@ -32,7 +32,7 @@
 <header><a href="/">AGIChainAI</a> · Directory listing</header>
 <main>
   <h1>Get our paid tools into the Coinbase directory</h1>
-  <p class="ince">Operator page. Coinbase's x402 directory (Bazaar) lists a paid tool only after one real payment through its facilitator. Each button below pays a tool once from your own wallet with a USDC signature (no gas) and shows the answer. These are operator test payments, not revenue. Total about $0.026.</p>
+  <p class="ince">Operator page. Coinbase's x402 directory (Bazaar) lists a paid tool only after one real payment through its facilitator. Each button below pays a tool once from your own wallet with a USDC signature (no gas) and shows the answer. These are operator test payments, not revenue. The first three tools are not in the directory yet (about $0.09); all nine together cost about $0.12.</p>
 
   <div class="kart">
     <h2>1 · Wallet</h2>
@@ -43,7 +43,7 @@
   </div>
 
   <div class="kart">
-    <h2>2 · Get USDC (only if you have less than $0.03)</h2>
+    <h2>2 · Get USDC (only if you have less than $0.12)</h2>
     <p class="ince">Swaps a small amount of your ETH to USDC on Uniswap v3 (ETH/USDC 0.05% pool on Base) from your own wallet. Minimum received is the live quote minus 3%. Leave enough ETH for the gift contract setup.</p>
     <label for="ethMiktar">ETH to swap</label>
     <input id="ethMiktar" value="0.000017">
@@ -140,7 +140,11 @@ async function takasYap() {
 $("takas").onclick = () => takasYap();
 
 const AGI = "0x77c444d787400be0DCE69626ef1234ce7E0CEE80";
+const ozet = async (metin) => "0x" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(metin)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const ARACLAR = [
+  { ad: "Exit Check (your wallet) · not listed yet", fiyat: 0.02, yap: () => ["/exit-check?wallet=" + hesap, { method: "GET" }] },
+  { ad: "Notary (a one-time listing note) · not listed yet", fiyat: 0.02, yap: async () => ["/notarize", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ hash: await ozet("AGIChainAI directory listing " + hesap + " " + Date.now()), label: "directory listing" }) }] },
+  { ad: "LP Watch on AGI, 30 days (alerts to a public ntfy topic) · not listed yet", fiyat: 0.05, yap: () => ["/lp-watch", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: AGI, webhook: "https://ntfy.sh/agichainai-lpwatch-" + Math.random().toString(36).slice(2, 10) }) }] },
   { ad: "Token Check (AGI)", fiyat: 0.01, yap: () => ["/token-check?token=" + AGI, { method: "GET" }] },
   { ad: "Base gas", fiyat: 0.001, yap: () => ["/base/gas", { method: "GET" }] },
   { ad: "Base token price (AGI)", fiyat: 0.001, yap: () => ["/base/price?token=" + AGI, { method: "GET" }] },
