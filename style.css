@@ -1032,6 +1032,40 @@ ol {
 }
 
 /* ---------- 18. Responsive ---------- */
+/* Menü uzadı: dar masaüstünde de açılır menü kullanılır. */
+@media (max-width: 1239px) {
+  .nav-toggle {
+    display: flex;
+  }
+
+  .nav-menu {
+    position: fixed;
+    inset: 0;
+    flex-direction: column;
+    justify-content: safe center;
+    overflow-y: auto;
+    gap: 4px;
+    background: rgba(5, 7, 13, 0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    transform: translateX(100%);
+    transition: transform 0.35s ease;
+  }
+
+  .nav-menu.open {
+    transform: translateX(0);
+  }
+
+  .nav-link {
+    font-size: 1.15rem;
+    padding: 12px 28px;
+  }
+}
+
+.nav-link {
+  white-space: nowrap;
+}
+
 @media (max-width: 992px) {
   .nav-toggle {
     display: flex;
@@ -1041,8 +1075,9 @@ ol {
     position: fixed;
     inset: 0;
     flex-direction: column;
-    justify-content: center;
-    gap: 10px;
+    justify-content: safe center;
+    overflow-y: auto;
+    gap: 4px;
     background: rgba(5, 7, 13, 0.96);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
