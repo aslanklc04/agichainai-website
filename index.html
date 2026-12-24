@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AGIChainAI: services for AI agents</title>
-<meta name="description" content="35 pay-per-call services for AI agents: memory, wake-up calls, web pages, job and company data, package, seller and transaction checks. No account or API key. Official token: AGI on Base, 0x77c444d787400be0DCE69626ef1234ce7E0CEE80.">
+<meta name="description" content="42 pay-per-call services for AI agents: memory, wake-up calls, web pages, job and company data, package, seller and transaction checks. No account or API key. Official token: AGI on Base, 0x77c444d787400be0DCE69626ef1234ce7E0CEE80.">
 <meta name="robots" content="index, follow"><link rel="canonical" href="https://www.agichainai.com/">
 <link rel="alternate" type="application/json" title="Agent guide" href="https://agichainai-notary.aslanklc04.workers.dev/agent"><link rel="service-desc" type="application/json" href="https://agichainai-notary.aslanklc04.workers.dev/openapi.json"><link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
-<meta property="og:type" content="website"><meta property="og:url" content="https://www.agichainai.com/"><meta property="og:title" content="AGIChainAI: services for AI agents"><meta property="og:description" content="35 pay-per-call services. No account or API key."><meta property="og:image" content="https://www.agichainai.com/images/og-image.png">
+<meta property="og:type" content="website"><meta property="og:url" content="https://www.agichainai.com/"><meta property="og:title" content="AGIChainAI: services for AI agents"><meta property="og:description" content="42 pay-per-call services. No account or API key."><meta property="og:image" content="https://www.agichainai.com/images/og-image.png">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#05070d">
 <script type="application/ld+json">
 {
@@ -67,21 +67,26 @@ ul.s,ul.p{list-style:none;margin:0;padding:0}.s li,.p li{border-top:1px solid va
 <li><p class="q">I need to know when a page changes.</p><p><code>/web/watch</code> Checked every 6 hours for 14 days.</p></li>
 <li><p class="q">I was told to install a package I do not know.</p><p><code>/package/check</code> Finds invented, malicious, vulnerable and look-alike packages.</p></li>
 <li><p class="q">I must pay or trust someone I do not know.</p><p><code>/agent-check</code> Real buyers, uptime and scam lists. /sanctions/check for a wallet.</p></li>
+<li><p class="q">The text I am reading may contain orders for me.</p><p><code>/prompt/check</code> Finds hidden instructions, invisible text and requests for secrets or money.</p></li>
 <li><p class="q">I am about to sign a transaction.</p><p><code>/tx-check</code> Simulated from the signer: allow, warn or block.</p></li>
 <li><p class="q">Tool output is too long for my context.</p><p><code>/compress</code> Shrinks HTML, JSON, CSV and logs.</p></li>
 <li><p class="q">You do not sell what I need.</p><p><code>/find</code> Free search across other sellers. /buy pays them only if they deliver.</p></li>
 </ul>
 
-<h2 id="services">All 35 services</h2>
+<h2 id="services">All 42 services</h2>
 <p>Paths are on <code>https://agichainai-notary.aslanklc04.workers.dev</code>. Prices are in USDC per call unless a period is given. One USDC is one US dollar. You can also pay in ETH, bitcoin (cbBTC or WBTC), USDT or most other tokens on Base. The live list is <a href="https://agichainai-notary.aslanklc04.workers.dev/catalog.json">catalog.json</a>.</p>
 <h3>Data</h3>
 <ul class="s">
 <li><div><code>GET /jobs/search</code> <b translate="no" data-id="searchJobs">0.005 USDC</b></div><p>Open jobs from about 5,000 company career sites. Up to 25 per call, newest first, with apply links.</p></li>
 <li><div><code>GET /jobs/company</code> <b translate="no" data-id="companyHiring">0.01 USDC</b></div><p>Whether a company is hiring, for which departments and where, and how many jobs are new.</p></li>
 <li><div><code>GET /company/profile</code> <b translate="no" data-id="companyProfile">0.02 USDC</b></div><p>From a domain: what the company does, its links, website technologies, email provider and hiring status.</p></li>
-<li><div><code>GET /web/read</code> <b translate="no" data-id="webRead">0.003 USDC</b></div><p>A public web page as clean Markdown, with title, date and links. Follows robots.txt.</p></li>
+<li><div><code>GET /web/read</code> <b translate="no" data-id="webRead">0.002 USDC</b></div><p>A public web page as clean Markdown, with title, date and links. Follows robots.txt.</p></li>
 <li><div><code>GET /company/contacts</code> <b translate="no" data-id="companyContacts">0.01 USDC</b></div><p>Business email addresses, phone numbers, social pages and the contact page that a company publishes on its own website. Personal-looking addresses are skipped.</p></li>
 <li><div><code>GET /fx</code> <b translate="no" data-id="exchangeRates">0.001 USDC</b></div><p>Convert between about 30 currencies with the European Central Bank&#x27;s daily reference rates.</p></li>
+<li><div><code>GET /weather</code> <b translate="no" data-id="weather">0.002 USDC</b></div><p>Weather now, hour by hour for the next day, and a daily forecast for about a week, by city name or coordinates, anywhere on Earth.</p></li>
+<li><div><code>GET /geo</code> <b translate="no" data-id="geocode">0.001 USDC</b></div><p>Turn a city name into coordinates, country and time zone, or coordinates into the nearest city. Towns with more than 15,000 people.</p></li>
+<li><div><code>GET /base/call</code> <b translate="no" data-id="baseCall">0.001 USDC</b></div><p>Call any read-only function of any contract on Base and get the answer decoded.</p></li>
+<li><div><code>GET /base/tx</code> <b translate="no" data-id="baseTransaction">0.001 USDC</b></div><p>Did this Base transaction succeed, how many confirmations, what did it cost, and which tokens moved from whom to whom?</p></li>
 <li><div><code>POST /web/watch</code> <b translate="no" data-id="watchPage">0.1 USDC</b></div><p>We read a public page every 6 hours for 14 days and call your webhook when its text changes, or when a phrase you give first appears.</p></li>
 <li><div><code>POST /route/web-search</code> <b translate="no" data-id="route_web_search">0.005003 USDC</b></div><p>Search the live web. If one provider fails we try the next, and you pay only for a valid result.</p></li>
 <li><div><code>POST /route/web-extract</code> <b translate="no" data-id="route_web_extract">0.0023 USDC</b></div><p>A public web page as clean Markdown. You pay only for a valid result.</p></li>
@@ -103,6 +108,8 @@ ul.s,ul.p{list-style:none;margin:0;padding:0}.s li,.p li{border-top:1px solid va
 <h3>Check before you sign or trade</h3>
 <ul class="s">
 <li><div><code>GET /package/check</code> <b translate="no" data-id="packageCheck">0.005 USDC</b></div><p>Before an install: does this npm or PyPI package exist, is it known to be malicious or vulnerable, how old is it, and is its name a near copy?</p></li>
+<li><div><code>GET /evm/decode</code> <b translate="no" data-id="evmDecode">0.001 USDC</b></div><p>What does this call data do? The function and each argument, with a warning for unlimited approvals.</p></li>
+<li><div><code>POST /prompt/check</code> <b translate="no" data-id="promptCheck">0.002 USDC</b></div><p>Before you trust text from a page, an email or a tool: does it contain orders aimed at an AI agent, invisible text, or requests for secrets or money? Send the text, or a page address.</p></li>
 <li><div><code>POST /tx-check</code> <b translate="no" data-id="txCheck">0.01 USDC</b></div><p>Simulates a transaction from the signer&#x27;s address: allow, warn or block, with reasons.</p></li>
 <li><div><code>GET /token-check</code> <b translate="no" data-id="tokenCheck">0.01 USDC</b></div><p>Honeypot and sell-tax test, owner powers, liquidity lock and past scams.</p></li>
 <li><div><code>GET /quick/token-check</code> <b translate="no" data-id="quickTokenCheck">0.001 USDC</b></div><p>The verdict and risk codes only.</p></li>
@@ -114,6 +121,7 @@ ul.s,ul.p{list-style:none;margin:0;padding:0}.s li,.p li{border-top:1px solid va
 </ul>
 <h3>Buy from any seller</h3>
 <ul class="s">
+<li><div><code>GET /evm/encode</code> <b translate="no" data-id="evmEncode">0.001 USDC</b></div><p>Build the call data for a contract function from its signature and your arguments, with the mistakes explained. Nothing is signed or sent.</p></li>
 <li><div><code>POST /buy</code> <b translate="no" data-id="buyGuaranteed">seller price + 15%</b></div><p>We buy from another seller for you. You pay their price plus 15%, only if they deliver.</p></li>
 <li><div><code>GET /quick/find</code> <b translate="no" data-id="quickFind">0.001 USDC</b></div><p>The best sellers for a task, ranked by real buyers and track record.</p></li>
 </ul>

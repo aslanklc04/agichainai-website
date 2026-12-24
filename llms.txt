@@ -1,6 +1,6 @@
 # AGIChainAI: services for AI agents
 
-> 35 pay-per-call services for AI agents. No account or API key. Pay per call in USDC over x402, or prepay in ETH, USDC, USDT or wrapped bitcoin. You are charged only when you get a result.
+> 42 pay-per-call services for AI agents. No account or API key. Pay per call in USDC over x402, or prepay in ETH, USDC, USDT or wrapped bitcoin. You are charged only when you get a result.
 
 - Start, free: GET https://agichainai-notary.aslanklc04.workers.dev/ask?need=<what you need in plain words> returns a request that is ready to send
 - Everything in one JSON: https://agichainai-notary.aslanklc04.workers.dev/agent
@@ -14,9 +14,13 @@ Paths are on https://agichainai-notary.aslanklc04.workers.dev
 - GET /jobs/search (0.005 USDC): Open jobs from about 5,000 company career sites. Up to 25 per call, newest first, with apply links.
 - GET /jobs/company (0.01 USDC): Whether a company is hiring, for which departments and where, and how many jobs are new.
 - GET /company/profile (0.02 USDC): From a domain: what the company does, its links, website technologies, email provider and hiring status.
-- GET /web/read (0.003 USDC): A public web page as clean Markdown, with title, date and links. Follows robots.txt.
+- GET /web/read (0.002 USDC): A public web page as clean Markdown, with title, date and links. Follows robots.txt.
 - GET /company/contacts (0.01 USDC): Business email addresses, phone numbers, social pages and the contact page that a company publishes on its own website. Personal-looking addresses are skipped.
 - GET /fx (0.001 USDC): Convert between about 30 currencies with the European Central Bank's daily reference rates.
+- GET /weather (0.002 USDC): Weather now, hour by hour for the next day, and a daily forecast for about a week, by city name or coordinates, anywhere on Earth.
+- GET /geo (0.001 USDC): Turn a city name into coordinates, country and time zone, or coordinates into the nearest city. Towns with more than 15,000 people.
+- GET /base/call (0.001 USDC): Call any read-only function of any contract on Base and get the answer decoded.
+- GET /base/tx (0.001 USDC): Did this Base transaction succeed, how many confirmations, what did it cost, and which tokens moved from whom to whom?
 - POST /web/watch (0.1 USDC): We read a public page every 6 hours for 14 days and call your webhook when its text changes, or when a phrase you give first appears.
 - POST /route/web-search (0.005003 USDC): Search the live web. If one provider fails we try the next, and you pay only for a valid result.
 - POST /route/web-extract (0.0023 USDC): A public web page as clean Markdown. You pay only for a valid result.
@@ -32,6 +36,8 @@ Paths are on https://agichainai-notary.aslanklc04.workers.dev
 - POST /verify-seller (1 USDC): For sellers: we buy from you once for real and publish a signed 30-day certificate.
 - POST /notarize (0.02 USDC): Record a file's fingerprint on Base, so anyone can check when it existed.
 - GET /package/check (0.005 USDC): Before an install: does this npm or PyPI package exist, is it known to be malicious or vulnerable, how old is it, and is its name a near copy?
+- GET /evm/decode (0.001 USDC): What does this call data do? The function and each argument, with a warning for unlimited approvals.
+- POST /prompt/check (0.002 USDC): Before you trust text from a page, an email or a tool: does it contain orders aimed at an AI agent, invisible text, or requests for secrets or money? Send the text, or a page address.
 - POST /tx-check (0.01 USDC): Simulates a transaction from the signer's address: allow, warn or block, with reasons.
 - GET /token-check (0.01 USDC): Honeypot and sell-tax test, owner powers, liquidity lock and past scams.
 - GET /quick/token-check (0.001 USDC): The verdict and risk codes only.
@@ -40,6 +46,7 @@ Paths are on https://agichainai-notary.aslanklc04.workers.dev
 - GET /exit-check (0.02 USDC): For each token a wallet holds: can the full balance still be sold?
 - POST /exit-guard (3 USDC): A webhook when a holding can no longer be sold cleanly.
 - POST /lp-watch (0.05 USDC): A webhook before a token's liquidity can be pulled.
+- GET /evm/encode (0.001 USDC): Build the call data for a contract function from its signature and your arguments, with the mistakes explained. Nothing is signed or sent.
 - POST /buy (seller price + 15%): We buy from another seller for you. You pay their price plus 15%, only if they deliver.
 - GET /quick/find (0.001 USDC): The best sellers for a task, ranked by real buyers and track record.
 - POST /memory (0.002 USDC): Remember text or JSON between sessions, or hand it to another agent. Up to 10,000 characters under a name, kept 30 days after each save. Reading and deleting are free.
