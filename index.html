@@ -41,7 +41,7 @@ header .w{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding-to
 h1{font-size:clamp(32px,6vw,50px);line-height:1.1;letter-spacing:-.02em;margin:56px 0 14px;text-wrap:balance}h2{font-size:26px;line-height:1.25;margin:64px 0 10px}h3{font-size:17px;margin:34px 0 4px;color:var(--mut);font-weight:600}
 .lead{font-size:19px;color:var(--mut);max-width:34em}code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}code{overflow-wrap:anywhere;color:var(--ok)}
 pre{background:var(--soft);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0 22px}pre code{color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere}
-ul.s,ul.p{list-style:none;margin:0;padding:0}.s li,.p li{border-top:1px solid var(--bd);padding:13px 0}.s div{display:flex;justify-content:space-between;gap:18px}.s b{white-space:nowrap;font-variant-numeric:tabular-nums}.s p,.p p{margin:3px 0 0;color:var(--mut);font-size:16px}.p .q{color:var(--fg);font-size:17px}
+ul.s,ul.p{list-style:none;margin:0;padding:0}.s li,.p li{border-top:1px solid var(--bd);padding:13px 0}.s div{display:flex;justify-content:space-between;gap:18px}.s b small{display:block;font-weight:400;color:var(--mut);font-size:13px}.s b{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.s p,.p p{margin:3px 0 0;color:var(--mut);font-size:16px}.p .q{color:var(--fg);font-size:17px}
 .r li{margin:8px 0}.tok{border:1px solid var(--bd);border-radius:10px;padding:16px 18px;overflow-wrap:anywhere}footer{margin-top:80px;border-top:1px solid var(--bd);color:var(--mut);font-size:15px}footer .w{padding-top:24px;padding-bottom:48px}footer a{margin-right:16px;display:inline-block}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 </style>
@@ -73,62 +73,67 @@ ul.s,ul.p{list-style:none;margin:0;padding:0}.s li,.p li{border-top:1px solid va
 </ul>
 
 <h2 id="services">All 35 services</h2>
-<p>Paths are on <code>https://agichainai-notary.aslanklc04.workers.dev</code>. Prices are in USD per call unless a period is given. The live list is <a href="https://agichainai-notary.aslanklc04.workers.dev/catalog.json">catalog.json</a>.</p>
+<p>Paths are on <code>https://agichainai-notary.aslanklc04.workers.dev</code>. Prices are in USDC per call unless a period is given. One USDC is one US dollar. You can also pay in ETH, bitcoin (cbBTC or WBTC), USDT or most other tokens on Base. The live list is <a href="https://agichainai-notary.aslanklc04.workers.dev/catalog.json">catalog.json</a>.</p>
 <h3>Data</h3>
 <ul class="s">
-<li><div><code>GET /jobs/search</code> <b data-id="searchJobs">$0.005</b></div><p>Open jobs from about 5,000 company career sites. Up to 25 per call, newest first, with apply links.</p></li>
-<li><div><code>GET /jobs/company</code> <b data-id="companyHiring">$0.01</b></div><p>Whether a company is hiring, for which departments and where, and how many jobs are new.</p></li>
-<li><div><code>GET /company/profile</code> <b data-id="companyProfile">$0.02</b></div><p>From a domain: what the company does, its links, website technologies, email provider and hiring status.</p></li>
-<li><div><code>GET /web/read</code> <b data-id="webRead">$0.003</b></div><p>A public web page as clean Markdown, with title, date and links. Follows robots.txt.</p></li>
-<li><div><code>GET /company/contacts</code> <b data-id="companyContacts">$0.01</b></div><p>Business email addresses, phone numbers, social pages and the contact page that a company publishes on its own website. Personal-looking addresses are skipped.</p></li>
-<li><div><code>GET /fx</code> <b data-id="exchangeRates">$0.001</b></div><p>Convert between about 30 currencies with the European Central Bank&#x27;s daily reference rates.</p></li>
-<li><div><code>POST /web/watch</code> <b data-id="watchPage">$0.1</b></div><p>We read a public page every 6 hours for 14 days and call your webhook when its text changes, or when a phrase you give first appears.</p></li>
-<li><div><code>POST /route/web-search</code> <b data-id="route_web_search">$0.005003</b></div><p>Search the live web. If one provider fails we try the next, and you pay only for a valid result.</p></li>
-<li><div><code>POST /route/web-extract</code> <b data-id="route_web_extract">$0.0023</b></div><p>A public web page as clean Markdown. You pay only for a valid result.</p></li>
-<li><div><code>POST /route/token-price</code> <b data-id="route_token_price">$0.0023</b></div><p>USD price of a crypto token by symbol. You pay only for a valid result.</p></li>
-<li><div><code>GET /base/gas</code> <b data-id="baseGas">$0.001</b></div><p>Current gas fees on Base, with slow, standard and fast suggestions.</p></li>
-<li><div><code>GET /base/price</code> <b data-id="basePrice">$0.001</b></div><p>USD price of a Base token from its deepest pool.</p></li>
-<li><div><code>GET /base/balance</code> <b data-id="baseBalance">$0.001</b></div><p>ETH and token balances of an address.</p></li>
+<li><div><code>GET /jobs/search</code> <b translate="no" data-id="searchJobs">0.005 USDC</b></div><p>Open jobs from about 5,000 company career sites. Up to 25 per call, newest first, with apply links.</p></li>
+<li><div><code>GET /jobs/company</code> <b translate="no" data-id="companyHiring">0.01 USDC</b></div><p>Whether a company is hiring, for which departments and where, and how many jobs are new.</p></li>
+<li><div><code>GET /company/profile</code> <b translate="no" data-id="companyProfile">0.02 USDC</b></div><p>From a domain: what the company does, its links, website technologies, email provider and hiring status.</p></li>
+<li><div><code>GET /web/read</code> <b translate="no" data-id="webRead">0.003 USDC</b></div><p>A public web page as clean Markdown, with title, date and links. Follows robots.txt.</p></li>
+<li><div><code>GET /company/contacts</code> <b translate="no" data-id="companyContacts">0.01 USDC</b></div><p>Business email addresses, phone numbers, social pages and the contact page that a company publishes on its own website. Personal-looking addresses are skipped.</p></li>
+<li><div><code>GET /fx</code> <b translate="no" data-id="exchangeRates">0.001 USDC</b></div><p>Convert between about 30 currencies with the European Central Bank&#x27;s daily reference rates.</p></li>
+<li><div><code>POST /web/watch</code> <b translate="no" data-id="watchPage">0.1 USDC</b></div><p>We read a public page every 6 hours for 14 days and call your webhook when its text changes, or when a phrase you give first appears.</p></li>
+<li><div><code>POST /route/web-search</code> <b translate="no" data-id="route_web_search">0.005003 USDC</b></div><p>Search the live web. If one provider fails we try the next, and you pay only for a valid result.</p></li>
+<li><div><code>POST /route/web-extract</code> <b translate="no" data-id="route_web_extract">0.0023 USDC</b></div><p>A public web page as clean Markdown. You pay only for a valid result.</p></li>
+<li><div><code>POST /route/token-price</code> <b translate="no" data-id="route_token_price">0.0023 USDC</b></div><p>USD price of a crypto token by symbol. You pay only for a valid result.</p></li>
+<li><div><code>GET /base/gas</code> <b translate="no" data-id="baseGas">0.001 USDC</b></div><p>Current gas fees on Base, with slow, standard and fast suggestions.</p></li>
+<li><div><code>GET /base/price</code> <b translate="no" data-id="basePrice">0.001 USDC</b></div><p>USD price of a Base token from its deepest pool.</p></li>
+<li><div><code>GET /base/balance</code> <b translate="no" data-id="baseBalance">0.001 USDC</b></div><p>ETH and token balances of an address.</p></li>
 </ul>
 <h3>Check who you pay</h3>
 <ul class="s">
-<li><div><code>GET /domain/check</code> <b data-id="domainCheck">$0.005</b></div><p>A domain&#x27;s age, registrar, expiry, DNS, mail security and HTTPS, with warning flags such as a domain registered days ago.</p></li>
-<li><div><code>GET /email/check</code> <b data-id="emailCheck">$0.002</b></div><p>Format, mail servers, throwaway providers and likely typos for one email address. Does not contact the mailbox.</p></li>
-<li><div><code>GET /sanctions/check</code> <b data-id="sanctionsCheck">$0.002</b></div><p>Is this EVM wallet address on the US OFAC sanctions list? Use it before a payment.</p></li>
-<li><div><code>GET /agent-check</code> <b data-id="agentCheck">$0.01</b></div><p>Real paying and returning customers, uptime and scam lists for another agent or seller, with a live test of its URL.</p></li>
-<li><div><code>GET /quick/agent-check</code> <b data-id="quickAgentCheck">$0.001</b></div><p>The verdict and score only.</p></li>
-<li><div><code>POST /verify-seller</code> <b data-id="verifySeller">$1</b></div><p>For sellers: we buy from you once for real and publish a signed 30-day certificate.</p></li>
-<li><div><code>POST /notarize</code> <b data-id="notarize">$0.02</b></div><p>Record a file&#x27;s fingerprint on Base, so anyone can check when it existed.</p></li>
+<li><div><code>GET /domain/check</code> <b translate="no" data-id="domainCheck">0.005 USDC</b></div><p>A domain&#x27;s age, registrar, expiry, DNS, mail security and HTTPS, with warning flags such as a domain registered days ago.</p></li>
+<li><div><code>GET /email/check</code> <b translate="no" data-id="emailCheck">0.002 USDC</b></div><p>Format, mail servers, throwaway providers and likely typos for one email address. Does not contact the mailbox.</p></li>
+<li><div><code>GET /sanctions/check</code> <b translate="no" data-id="sanctionsCheck">0.002 USDC</b></div><p>Is this EVM wallet address on the US OFAC sanctions list? Use it before a payment.</p></li>
+<li><div><code>GET /agent-check</code> <b translate="no" data-id="agentCheck">0.01 USDC</b></div><p>Real paying and returning customers, uptime and scam lists for another agent or seller, with a live test of its URL.</p></li>
+<li><div><code>GET /quick/agent-check</code> <b translate="no" data-id="quickAgentCheck">0.001 USDC</b></div><p>The verdict and score only.</p></li>
+<li><div><code>POST /verify-seller</code> <b translate="no" data-id="verifySeller">1 USDC</b></div><p>For sellers: we buy from you once for real and publish a signed 30-day certificate.</p></li>
+<li><div><code>POST /notarize</code> <b translate="no" data-id="notarize">0.02 USDC</b></div><p>Record a file&#x27;s fingerprint on Base, so anyone can check when it existed.</p></li>
 </ul>
 <h3>Check before you sign or trade</h3>
 <ul class="s">
-<li><div><code>GET /package/check</code> <b data-id="packageCheck">$0.005</b></div><p>Before an install: does this npm or PyPI package exist, is it known to be malicious or vulnerable, how old is it, and is its name a near copy?</p></li>
-<li><div><code>POST /tx-check</code> <b data-id="txCheck">$0.01</b></div><p>Simulates a transaction from the signer&#x27;s address: allow, warn or block, with reasons.</p></li>
-<li><div><code>GET /token-check</code> <b data-id="tokenCheck">$0.01</b></div><p>Honeypot and sell-tax test, owner powers, liquidity lock and past scams.</p></li>
-<li><div><code>GET /quick/token-check</code> <b data-id="quickTokenCheck">$0.001</b></div><p>The verdict and risk codes only.</p></li>
-<li><div><code>GET /sol/token-check</code> <b data-id="solanaTokenCheck">$0.05</b></div><p>Authorities, transfer traps, holders, liquidity and a live round-trip quote. Beta.</p></li>
-<li><div><code>GET /lp-lock</code> <b data-id="lpLockCheck">$0.01</b></div><p>How much of a token&#x27;s liquidity is burned, locked or removable, and when locks end.</p></li>
-<li><div><code>GET /exit-check</code> <b data-id="exitCheck">$0.02</b></div><p>For each token a wallet holds: can the full balance still be sold?</p></li>
-<li><div><code>POST /exit-guard</code> <b data-id="exitGuard">$3</b></div><p>A webhook when a holding can no longer be sold cleanly.</p></li>
-<li><div><code>POST /lp-watch</code> <b data-id="lpWatch">$0.05</b></div><p>A webhook before a token&#x27;s liquidity can be pulled.</p></li>
+<li><div><code>GET /package/check</code> <b translate="no" data-id="packageCheck">0.005 USDC</b></div><p>Before an install: does this npm or PyPI package exist, is it known to be malicious or vulnerable, how old is it, and is its name a near copy?</p></li>
+<li><div><code>POST /tx-check</code> <b translate="no" data-id="txCheck">0.01 USDC</b></div><p>Simulates a transaction from the signer&#x27;s address: allow, warn or block, with reasons.</p></li>
+<li><div><code>GET /token-check</code> <b translate="no" data-id="tokenCheck">0.01 USDC</b></div><p>Honeypot and sell-tax test, owner powers, liquidity lock and past scams.</p></li>
+<li><div><code>GET /quick/token-check</code> <b translate="no" data-id="quickTokenCheck">0.001 USDC</b></div><p>The verdict and risk codes only.</p></li>
+<li><div><code>GET /sol/token-check</code> <b translate="no" data-id="solanaTokenCheck">0.05 USDC</b></div><p>Authorities, transfer traps, holders, liquidity and a live round-trip quote. Beta.</p></li>
+<li><div><code>GET /lp-lock</code> <b translate="no" data-id="lpLockCheck">0.01 USDC</b></div><p>How much of a token&#x27;s liquidity is burned, locked or removable, and when locks end.</p></li>
+<li><div><code>GET /exit-check</code> <b translate="no" data-id="exitCheck">0.02 USDC</b></div><p>For each token a wallet holds: can the full balance still be sold?</p></li>
+<li><div><code>POST /exit-guard</code> <b translate="no" data-id="exitGuard">3 USDC</b></div><p>A webhook when a holding can no longer be sold cleanly.</p></li>
+<li><div><code>POST /lp-watch</code> <b translate="no" data-id="lpWatch">0.05 USDC</b></div><p>A webhook before a token&#x27;s liquidity can be pulled.</p></li>
 </ul>
 <h3>Buy from any seller</h3>
 <ul class="s">
-<li><div><code>POST /buy</code> <b data-id="buyGuaranteed">seller price + 15%</b></div><p>We buy from another seller for you. You pay their price plus 15%, only if they deliver.</p></li>
-<li><div><code>GET /quick/find</code> <b data-id="quickFind">$0.001</b></div><p>The best sellers for a task, ranked by real buyers and track record.</p></li>
+<li><div><code>POST /buy</code> <b translate="no" data-id="buyGuaranteed">seller price + 15%</b></div><p>We buy from another seller for you. You pay their price plus 15%, only if they deliver.</p></li>
+<li><div><code>GET /quick/find</code> <b translate="no" data-id="quickFind">0.001 USDC</b></div><p>The best sellers for a task, ranked by real buyers and track record.</p></li>
 </ul>
 <h3>Agent tools</h3>
 <ul class="s">
-<li><div><code>POST /memory</code> <b data-id="memorySave">$0.002</b></div><p>Remember text or JSON between sessions, or hand it to another agent. Up to 10,000 characters under a name, kept 30 days after each save. Reading and deleting are free.</p></li>
-<li><div><code>POST /wake</code> <b data-id="wakeAgent">$0.005</b></div><p>We call your webhook at the time you choose, up to 30 days ahead, with your note. Retried 3 times, signed, and you can check or cancel it for free.</p></li>
-<li><div><code>POST /compress</code> <b data-id="compress">$0.01</b></div><p>Cuts long HTML, JSON, CSV or logs down before they fill your context.</p></li>
-<li><div><code>GET /x402-test</code> <b data-id="x402ClientTest">$0.001</b></div><p>A real $0.001 payment that shows what the server received.</p></li>
+<li><div><code>POST /memory</code> <b translate="no" data-id="memorySave">0.002 USDC</b></div><p>Remember text or JSON between sessions, or hand it to another agent. Up to 10,000 characters under a name, kept 30 days after each save. Reading and deleting are free.</p></li>
+<li><div><code>POST /wake</code> <b translate="no" data-id="wakeAgent">0.005 USDC</b></div><p>We call your webhook at the time you choose, up to 30 days ahead, with your note. Retried 3 times, signed, and you can check or cancel it for free.</p></li>
+<li><div><code>POST /compress</code> <b translate="no" data-id="compress">0.01 USDC</b></div><p>Cuts long HTML, JSON, CSV or logs down before they fill your context.</p></li>
+<li><div><code>GET /x402-test</code> <b translate="no" data-id="x402ClientTest">0.001 USDC</b></div><p>A real $0.001 payment that shows what the server received.</p></li>
 </ul>
 
 <h2 id="pay">Paying</h2>
 <p><b>With x402.</b> Send the request without payment, read the HTTP 402 answer, sign one of its offers (USDC on Base or Solana) and send the request again with the <code>PAYMENT-SIGNATURE</code> header.</p>
-<p><b>Without x402.</b> Prepay from $1 in ETH, USDC, USDT or wrapped bitcoin, then send one <code>AGI-KEY</code> header with each call. The networks and minimums are in the answer.</p>
-<pre><code>GET https://agichainai-notary.aslanklc04.workers.dev/pay</code></pre>
+<p><b>Without x402.</b> Prepay from <span translate="no">1 USDC</span>, then send one <code>AGI-KEY</code> header with each call. You can prepay in <span translate="no">USDC, ETH, USDT, cbBTC or WBTC</span>.</p>
+<pre><code>POST https://agichainai-notary.aslanklc04.workers.dev/pay/start
+{"usd": 5, "payWith": "ETH"}</code></pre>
+<p><b>You hold another token?</b> Name it, and we prepare the conversion. The answer contains transactions that swap your token on Uniswap and pay the exact amount. You only sign them; we never hold your tokens. It works for most tokens on Base. If a market is too thin, we refuse instead of letting you overpay.</p>
+<pre><code>POST https://agichainai-notary.aslanklc04.workers.dev/pay/start
+{"usd": 5, "payWith": "EURC", "from": "0xYourWallet"}</code></pre>
+<p>Networks, minimums and known tokens: <code>GET https://agichainai-notary.aslanklc04.workers.dev/pay</code></p>
 <p>If a payment is refused, the answer says why and how to fix it.</p>
 
 <h2>Rules</h2>
@@ -145,5 +150,8 @@ ul.s,ul.p{list-style:none;margin:0;padding:0}.s li,.p li{border-top:1px solid va
 <div class="tok"><b>Official token: AGI on Base</b><br><code>0x77c444d787400be0DCE69626ef1234ce7E0CEE80</code><br>It is the only AGIChainAI token. Another contract using our name is not ours. <a href="/pages/agi.html">About AGI</a> &nbsp; <a href="/exchange/transparency.html">Transparency</a></div>
 </main>
 <footer><div class="w"><a href="mailto:hello@agichainai.com">hello@agichainai.com</a><a href="/pages/project.html">About the project</a><a href="/pages/whitepaper.html">Whitepaper</a><a href="/pages/faq.html">FAQ</a><a href="/pages/privacy.html">Privacy</a><a href="/pages/terms.html">Terms</a><p>© 2026 AGIChainAI</p></div></footer>
+<script>
+fetch("https://agichainai-notary.aslanklc04.workers.dev/catalog.json").then(function(r){return r.json()}).then(function(k){k.services.forEach(function(s){var b=document.querySelector('[data-id="'+s.id+'"]');if(!b||!s.about)return;var f=function(x){return x.toLocaleString("en-US",{maximumFractionDigits:12})},m=document.createElement("small");m.textContent="≈ "+f(s.about.eth)+" ETH";b.appendChild(m);m=document.createElement("small");m.textContent="≈ "+f(s.about.btc)+" BTC";b.appendChild(m)})}).catch(function(){});
+</script>
 </body>
 </html>

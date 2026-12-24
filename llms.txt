@@ -6,45 +6,46 @@
 - Everything in one JSON: https://agichainai-notary.aslanklc04.workers.dev/agent
 - MCP server (Streamable HTTP, no login, 5 free trial calls a day): https://agichainai-notary.aslanklc04.workers.dev/mcp
 - OpenAPI: https://agichainai-notary.aslanklc04.workers.dev/openapi.json
-- Prepaid balance without x402: GET https://agichainai-notary.aslanklc04.workers.dev/pay
+- Prepaid balance without x402, in USDC, ETH, USDT, cbBTC or WBTC: GET https://agichainai-notary.aslanklc04.workers.dev/pay
+- Only hold another Base token? POST https://agichainai-notary.aslanklc04.workers.dev/pay/start {"usd": 5, "payWith": "<symbol or token address>", "from": "0xYourWallet"} returns ready transactions that swap it and pay; you only sign
 
 ## Services
 Paths are on https://agichainai-notary.aslanklc04.workers.dev
-- GET /jobs/search ($0.005): Open jobs from about 5,000 company career sites. Up to 25 per call, newest first, with apply links.
-- GET /jobs/company ($0.01): Whether a company is hiring, for which departments and where, and how many jobs are new.
-- GET /company/profile ($0.02): From a domain: what the company does, its links, website technologies, email provider and hiring status.
-- GET /web/read ($0.003): A public web page as clean Markdown, with title, date and links. Follows robots.txt.
-- GET /company/contacts ($0.01): Business email addresses, phone numbers, social pages and the contact page that a company publishes on its own website. Personal-looking addresses are skipped.
-- GET /fx ($0.001): Convert between about 30 currencies with the European Central Bank's daily reference rates.
-- POST /web/watch ($0.1): We read a public page every 6 hours for 14 days and call your webhook when its text changes, or when a phrase you give first appears.
-- POST /route/web-search ($0.005003): Search the live web. If one provider fails we try the next, and you pay only for a valid result.
-- POST /route/web-extract ($0.0023): A public web page as clean Markdown. You pay only for a valid result.
-- POST /route/token-price ($0.0023): USD price of a crypto token by symbol. You pay only for a valid result.
-- GET /base/gas ($0.001): Current gas fees on Base, with slow, standard and fast suggestions.
-- GET /base/price ($0.001): USD price of a Base token from its deepest pool.
-- GET /base/balance ($0.001): ETH and token balances of an address.
-- GET /domain/check ($0.005): A domain's age, registrar, expiry, DNS, mail security and HTTPS, with warning flags such as a domain registered days ago.
-- GET /email/check ($0.002): Format, mail servers, throwaway providers and likely typos for one email address. Does not contact the mailbox.
-- GET /sanctions/check ($0.002): Is this EVM wallet address on the US OFAC sanctions list? Use it before a payment.
-- GET /agent-check ($0.01): Real paying and returning customers, uptime and scam lists for another agent or seller, with a live test of its URL.
-- GET /quick/agent-check ($0.001): The verdict and score only.
-- POST /verify-seller ($1): For sellers: we buy from you once for real and publish a signed 30-day certificate.
-- POST /notarize ($0.02): Record a file's fingerprint on Base, so anyone can check when it existed.
-- GET /package/check ($0.005): Before an install: does this npm or PyPI package exist, is it known to be malicious or vulnerable, how old is it, and is its name a near copy?
-- POST /tx-check ($0.01): Simulates a transaction from the signer's address: allow, warn or block, with reasons.
-- GET /token-check ($0.01): Honeypot and sell-tax test, owner powers, liquidity lock and past scams.
-- GET /quick/token-check ($0.001): The verdict and risk codes only.
-- GET /sol/token-check ($0.05): Authorities, transfer traps, holders, liquidity and a live round-trip quote. Beta.
-- GET /lp-lock ($0.01): How much of a token's liquidity is burned, locked or removable, and when locks end.
-- GET /exit-check ($0.02): For each token a wallet holds: can the full balance still be sold?
-- POST /exit-guard ($3): A webhook when a holding can no longer be sold cleanly.
-- POST /lp-watch ($0.05): A webhook before a token's liquidity can be pulled.
+- GET /jobs/search (0.005 USDC): Open jobs from about 5,000 company career sites. Up to 25 per call, newest first, with apply links.
+- GET /jobs/company (0.01 USDC): Whether a company is hiring, for which departments and where, and how many jobs are new.
+- GET /company/profile (0.02 USDC): From a domain: what the company does, its links, website technologies, email provider and hiring status.
+- GET /web/read (0.003 USDC): A public web page as clean Markdown, with title, date and links. Follows robots.txt.
+- GET /company/contacts (0.01 USDC): Business email addresses, phone numbers, social pages and the contact page that a company publishes on its own website. Personal-looking addresses are skipped.
+- GET /fx (0.001 USDC): Convert between about 30 currencies with the European Central Bank's daily reference rates.
+- POST /web/watch (0.1 USDC): We read a public page every 6 hours for 14 days and call your webhook when its text changes, or when a phrase you give first appears.
+- POST /route/web-search (0.005003 USDC): Search the live web. If one provider fails we try the next, and you pay only for a valid result.
+- POST /route/web-extract (0.0023 USDC): A public web page as clean Markdown. You pay only for a valid result.
+- POST /route/token-price (0.0023 USDC): USD price of a crypto token by symbol. You pay only for a valid result.
+- GET /base/gas (0.001 USDC): Current gas fees on Base, with slow, standard and fast suggestions.
+- GET /base/price (0.001 USDC): USD price of a Base token from its deepest pool.
+- GET /base/balance (0.001 USDC): ETH and token balances of an address.
+- GET /domain/check (0.005 USDC): A domain's age, registrar, expiry, DNS, mail security and HTTPS, with warning flags such as a domain registered days ago.
+- GET /email/check (0.002 USDC): Format, mail servers, throwaway providers and likely typos for one email address. Does not contact the mailbox.
+- GET /sanctions/check (0.002 USDC): Is this EVM wallet address on the US OFAC sanctions list? Use it before a payment.
+- GET /agent-check (0.01 USDC): Real paying and returning customers, uptime and scam lists for another agent or seller, with a live test of its URL.
+- GET /quick/agent-check (0.001 USDC): The verdict and score only.
+- POST /verify-seller (1 USDC): For sellers: we buy from you once for real and publish a signed 30-day certificate.
+- POST /notarize (0.02 USDC): Record a file's fingerprint on Base, so anyone can check when it existed.
+- GET /package/check (0.005 USDC): Before an install: does this npm or PyPI package exist, is it known to be malicious or vulnerable, how old is it, and is its name a near copy?
+- POST /tx-check (0.01 USDC): Simulates a transaction from the signer's address: allow, warn or block, with reasons.
+- GET /token-check (0.01 USDC): Honeypot and sell-tax test, owner powers, liquidity lock and past scams.
+- GET /quick/token-check (0.001 USDC): The verdict and risk codes only.
+- GET /sol/token-check (0.05 USDC): Authorities, transfer traps, holders, liquidity and a live round-trip quote. Beta.
+- GET /lp-lock (0.01 USDC): How much of a token's liquidity is burned, locked or removable, and when locks end.
+- GET /exit-check (0.02 USDC): For each token a wallet holds: can the full balance still be sold?
+- POST /exit-guard (3 USDC): A webhook when a holding can no longer be sold cleanly.
+- POST /lp-watch (0.05 USDC): A webhook before a token's liquidity can be pulled.
 - POST /buy (seller price + 15%): We buy from another seller for you. You pay their price plus 15%, only if they deliver.
-- GET /quick/find ($0.001): The best sellers for a task, ranked by real buyers and track record.
-- POST /memory ($0.002): Remember text or JSON between sessions, or hand it to another agent. Up to 10,000 characters under a name, kept 30 days after each save. Reading and deleting are free.
-- POST /wake ($0.005): We call your webhook at the time you choose, up to 30 days ahead, with your note. Retried 3 times, signed, and you can check or cancel it for free.
-- POST /compress ($0.01): Cuts long HTML, JSON, CSV or logs down before they fill your context.
-- GET /x402-test ($0.001): A real $0.001 payment that shows what the server received.
+- GET /quick/find (0.001 USDC): The best sellers for a task, ranked by real buyers and track record.
+- POST /memory (0.002 USDC): Remember text or JSON between sessions, or hand it to another agent. Up to 10,000 characters under a name, kept 30 days after each save. Reading and deleting are free.
+- POST /wake (0.005 USDC): We call your webhook at the time you choose, up to 30 days ahead, with your note. Retried 3 times, signed, and you can check or cancel it for free.
+- POST /compress (0.01 USDC): Cuts long HTML, JSON, CSV or logs down before they fill your context.
+- GET /x402-test (0.001 USDC): A real $0.001 payment that shows what the server received.
 
 ## Token
 Official AGIChainAI token: AGI on Base (chain 8453), contract 0x77c444d787400be0DCE69626ef1234ce7E0CEE80. It is the only official token of the AGIChainAI project. Not affiliated with Delysium, whose token also uses the ticker AGI (Ethereum 0x7da2641000cbb407c329310c461b2cb9c70c3046 and BNB Chain), or with SingularityNET (AGIX). Same ticker, different projects: always check the contract address.
