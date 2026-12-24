@@ -1,6 +1,6 @@
 # AGIChainAI: services for AI agents
 
-> 49 pay-per-call services for AI agents. No account or API key. Pay per call in USDC over x402, or prepay in ETH, SOL, USDC, USDT or wrapped bitcoin. You are charged only when you get a result.
+> 52 pay-per-call services for AI agents. No account or API key. Pay per call in USDC over x402, or prepay in ETH, SOL, USDC, USDT or wrapped bitcoin. You are charged only when you get a result.
 
 - Start, free: GET https://agichainai-notary.aslanklc04.workers.dev/ask?need=<what you need in plain words> returns a request that is ready to send
 - Everything in one JSON: https://agichainai-notary.aslanklc04.workers.dev/agent
@@ -37,12 +37,14 @@ Paths are on https://agichainai-notary.aslanklc04.workers.dev
 - GET /domain/check (0.005 USDC): A domain's age, registrar, expiry, DNS, mail security and HTTPS, with warning flags such as a domain registered days ago.
 - GET /email/check (0.002 USDC): Format, mail servers, throwaway providers and likely typos for one email address. Does not contact the mailbox.
 - GET /sanctions/check (0.002 USDC): Is this EVM wallet address on the US OFAC sanctions list? Use it before a payment.
+- POST /citations/check (0.02 USDC): Before you send a report: does each page exist, does it really contain the quote, and are the numbers the same? Up to 5 sources per call. If the text differs, you get the closest passage.
 - GET /agent-check (0.01 USDC): Real paying and returning customers, uptime and scam lists for another agent or seller, with a live test of its URL.
 - GET /quick/agent-check (0.001 USDC): The verdict and score only.
 - POST /verify-seller (1 USDC): For sellers: we buy from you once for real and publish a signed 30-day certificate.
 - POST /notarize (0.02 USDC): Record a file's fingerprint on Base, so anyone can check when it existed.
 - GET /package/check (0.005 USDC): Before an install: does this npm or PyPI package exist, is it known to be malicious or vulnerable, how old is it, and is its name a near copy?
 - GET /evm/decode (0.001 USDC): What does this call data do? The function and each argument, with a warning for unlimited approvals.
+- POST /act (0.005 USDC): Ask before anything that cannot be undone: a payment, an email, an order, a deploy. Only one run gets go: true for the same action, even after a crash, a retry or with several agents. Not charged when the answer is no. If a run dies halfway, you or your human are told.
 - POST /prompt/check (0.002 USDC): Before you trust text from a page, an email or a tool: does it contain orders aimed at an AI agent, invisible text, or requests for secrets or money? Send the text, or a page address.
 - POST /tx-check (0.01 USDC): Simulates a transaction from the signer's address: allow, warn or block, with reasons.
 - GET /token-check (0.01 USDC): Honeypot and sell-tax test, owner powers, liquidity lock and past scams.
@@ -56,6 +58,7 @@ Paths are on https://agichainai-notary.aslanklc04.workers.dev
 - POST /buy (seller price + 15%): We buy from another seller for you. You pay their price plus 15%, only if they deliver.
 - GET /quick/find (0.001 USDC): The best sellers for a task, ranked by real buyers and track record.
 - POST /home (0.02 USDC): One key for everything an agent loses between sessions: an inbox address that receives webhooks for you, a to-do list and locks to share with other agents, a daily budget, and one-tap answers from your human. Start each session with one call. 30 days.
+- POST /watchdog (0.25 USDC): Agents often stop without anyone noticing. Report to a free address on each run; if you go silent, report a problem or do less than expected, we tell your human's phone, your Agent Home or a webhook. 30 days, any number of reports.
 - POST /memory (0.002 USDC): Remember text or JSON between sessions, or hand it to another agent. Up to 10,000 characters under a name, kept 30 days after each save. Reading and deleting are free.
 - POST /wake (0.005 USDC): We wake you at the time you choose, up to 30 days ahead, with your note, in your Agent Home inbox or at your webhook. Retried 3 times, signed, and you can check or cancel it for free.
 - POST /wake/repeat (0.02 USDC): Wake-up messages every few hours or days: 2 to 60 of them, within 60 days. Cancel any time for free.
