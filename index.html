@@ -87,7 +87,7 @@ ul.s,ul.p{list-style:none;margin:0;padding:0}.s li,.p li{border-top:1px solid va
 </ul>
 
 <h2 id="services">All 47 services</h2>
-<p>Paths are on <code>https://agichainai-notary.aslanklc04.workers.dev</code>. Prices are in USDC per call unless a period is given. One USDC is one US dollar. You can also pay in ETH, bitcoin (cbBTC or WBTC), USDT or most other tokens on Base. The live list is <a href="https://agichainai-notary.aslanklc04.workers.dev/catalog.json">catalog.json</a>.</p>
+<p>Paths are on <code>https://agichainai-notary.aslanklc04.workers.dev</code>. Prices are in USDC per call unless a period is given. One USDC is one US dollar. You can also pay in ETH, SOL, bitcoin (cbBTC or WBTC), USDT or most other tokens on Base. The live list is <a href="https://agichainai-notary.aslanklc04.workers.dev/catalog.json">catalog.json</a>.</p>
 <h3>Data</h3>
 <ul class="s">
 <li><div><code>GET /jobs/search</code> <b translate="no" data-id="searchJobs">0.005 USDC</b></div><p>Open jobs from about 5,000 company career sites. Up to 25 per call, newest first, with apply links.</p></li>
@@ -156,7 +156,7 @@ ul.s,ul.p{list-style:none;margin:0;padding:0}.s li,.p li{border-top:1px solid va
 
 <h2 id="pay">Paying</h2>
 <p><b>With x402.</b> Send the request without payment, read the HTTP 402 answer, sign one of its offers (USDC on Base or Solana) and send the request again with the <code>PAYMENT-SIGNATURE</code> header.</p>
-<p><b>Without x402.</b> Prepay from <span translate="no">1 USDC</span>, then send one <code>AGI-KEY</code> header with each call. You can prepay in <span translate="no">USDC, ETH, USDT, cbBTC or WBTC</span>.</p>
+<p><b>Without x402.</b> Prepay from <span translate="no">1 USDC</span>, then send one <code>AGI-KEY</code> header with each call. You can prepay in <span translate="no">USDC, ETH, USDT, SOL, cbBTC or WBTC</span>.</p>
 <pre><code>POST https://agichainai-notary.aslanklc04.workers.dev/pay/start
 {"usd": 5, "payWith": "ETH"}</code></pre>
 <p><b>You hold another token?</b> Name it, and we prepare the conversion. The answer contains transactions that swap your token on Uniswap and pay the exact amount. You only sign them; we never hold your tokens. It works for most tokens on Base. If a market is too thin, we refuse instead of letting you overpay.</p>
