@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Official token: AGI on Base (0x77c444d787400be0DCE69626ef1234ce7E0CEE80). AGIChainAI builds the infrastructure that helps people use AI more openly, more securely and with greater confidence — an open project developed step by step, in public.">
+  <meta name="keywords" content="AGIChainAI, AGI, artificial general intelligence, decentralized AI, blockchain, AI agents, Web3, AI token, developer SDK">
+  <meta name="author" content="AGIChainAI">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.agichainai.com/pages/project.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.agichainai.com/pages/project.html">
+  <meta property="og:title" content="AGIChainAI — The Infrastructure for the AGI Era">
+  <meta property="og:description" content="Open, verifiable and secure AI infrastructure — built step by step, in public. Openness without security is not progress.">
+  <meta property="og:image" content="https://www.agichainai.com/images/og-image.png">
+  <meta property="og:site_name" content="AGIChainAI">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AGIChainAI — The Infrastructure for the AGI Era">
+  <meta name="twitter:description" content="Decentralized infrastructure for artificial general intelligence.">
+  <meta name="twitter:image" content="https://www.agichainai.com/images/og-image.png">
+
+  <!-- Icons & Manifest -->
+  
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#05070d">
+  <meta name="msapplication-config" content="browserconfig.xml">
+
+  <title>About the AGIChainAI project</title>
+
+  <!-- Schema.org -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "AGIChainAI",
+    "url": "https://www.agichainai.com",
+    "logo": "https://www.agichainai.com/assets/logo.svg",
+    "description": "Decentralized infrastructure for the AGI era. Official token: AGI on Base, contract 0x77c444d787400be0DCE69626ef1234ce7E0CEE80.",
+    "sameAs": []
+  }
+  </script>
+
+  <link rel="stylesheet" href="/style.css?v=20261222">
+</head>
+<body>
+
+  <!-- ==================== NAVBAR ==================== -->
+  <header class="navbar" id="navbar">
+    <nav class="nav-container" aria-label="Main navigation">
+      <a href="#home" class="nav-logo" aria-label="AGIChainAI home">
+        <img src="/assets/logo.svg" alt="AGIChainAI logo" width="36" height="36">
+        <span class="nav-logo-text">AGIChain<span class="logo-accent">AI</span></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navMenu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="/" class="nav-link">Home</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#ecosystem" class="nav-link">Ecosystem</a></li>
+        <li><a href="#roadmap" class="nav-link">Roadmap</a></li>
+        <li><a href="/pages/whitepaper.html" class="nav-link">Whitepaper</a></li>
+        <li><a href="/pages/faq.html" class="nav-link">FAQ</a></li>
+        <li><a href="/pages/agi.html" class="nav-link">AGI Token</a></li>
+        <li><a href="/exchange/" class="nav-link">DEX</a></li>
+        <li><a href="/platform/" class="nav-link">Agent Tools</a></li>
+        <li><a href="/borrow/" class="nav-link">Borrow</a></li>
+        <li><a href="#contact" class="nav-link nav-link-cta">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ==================== HERO ==================== -->
+    <section class="hero" id="home">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-grid"></div>
+        <div class="hero-glow hero-glow-1"></div>
+        <div class="hero-glow hero-glow-2"></div>
+        <canvas id="particles" class="hero-particles"></canvas>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-badge reveal">
+          <span class="badge-dot" aria-hidden="true"></span>
+          Building the open intelligence layer
+        </div>
+
+        <h1 class="hero-title reveal">
+          The Infrastructure<br>
+          for the <span class="gradient-text" id="typingTarget">AGI Era</span>
+        </h1>
+
+        <p class="hero-subtitle reveal">
+          AGIChainAI builds the infrastructure that helps people use AI more
+          openly, more securely and with greater confidence — starting with
+          accessible tools today, progressing toward a decentralized
+          intelligence network as our research matures.
+        </p>
+
+        <div class="hero-actions reveal">
+          <a href="/tools/consensus.html" class="btn btn-primary">Try Consensus v0.5 — Live</a>
+          <a href="/pages/whitepaper.html" class="btn btn-secondary">Read Whitepaper</a>
+        </div>
+
+        <div class="reveal official-token" style="margin:22px auto 0;max-width:680px;padding:14px 18px;border:1px solid rgba(120,160,255,.35);border-radius:14px;background:rgba(80,120,255,.08);text-align:center;font-size:14px;line-height:1.6">
+          <strong>Official token: AGI</strong> on Base (chain 8453)<br>
+          <code id="agiAddr" style="word-break:break-all;font-size:13px">0x77c444d787400be0DCE69626ef1234ce7E0CEE80</code>
+          <button type="button" id="agiCopy" style="margin-left:6px;font-size:12px;padding:2px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;cursor:pointer">Copy</button><br>
+          <a href="/exchange/" class="btn btn-primary" style="margin:10px 4px 6px;padding:8px 18px;font-size:14px">Buy AGI with ETH</a>
+          <a href="/exchange/convert.html" class="btn btn-secondary" style="margin:10px 4px 6px;padding:8px 18px;font-size:14px">Buy with USDC</a><br>
+          <a href="https://basescan.org/token/0x77c444d787400be0DCE69626ef1234ce7E0CEE80" target="_blank" rel="noopener">BaseScan</a> ·
+          <a href="/exchange/transparency.html">Transparency</a> ·
+          <a href="/pages/agi.html">About AGI</a><br>
+          <span style="opacity:.75;font-size:12px">AGI is the only official AGIChainAI token. Any other contract using our name is not ours.</span>
+        </div>
+        <script>document.getElementById("agiCopy").addEventListener("click",function(){var b=this;navigator.clipboard.writeText("0x77c444d787400be0DCE69626ef1234ce7E0CEE80").then(function(){b.textContent="Copied";});});</script>
+
+        <div class="hero-stats reveal" aria-label="Key statistics">
+          <div class="stat">
+            <span class="stat-number" data-count="15">0</span>
+            <span class="stat-label">Whitepaper Chapters</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat">
+            <span class="stat-number" data-count="7">0</span>
+            <span class="stat-label">Core Principles</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat">
+            <span class="stat-number"><span data-count="0">0</span></span>
+            <span class="stat-label">Data Collected</span>
+          </div>
+        </div>
+      </div>
+
+      <a href="#about" class="scroll-indicator" aria-label="Scroll to About section">
+        <span class="scroll-indicator-wheel" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <!-- ==================== ABOUT ==================== -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">About</span>
+          <h2 class="section-title">What is AGIChainAI?</h2>
+          <p class="section-desc">
+            An open infrastructure project designed for the next generation
+            of intelligence — developed step by step, with honest
+            status labels on everything we describe.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <article class="glass-card reveal">
+            <h3>Why AGIChainAI exists</h3>
+            <p>
+              Today's most powerful AI systems are controlled by a handful of
+              corporations. Access, pricing and rules are decided behind closed
+              doors. AGIChainAI exists to explore an alternative path: open,
+              verifiable and secure infrastructure that helps people use
+              AI with greater confidence — built step by step, claimed only
+              when it exists.
+            </p>
+          </article>
+
+          <article class="glass-card reveal">
+            <h3>AI vs AGI</h3>
+            <p>
+              Narrow AI solves one task — translation, image recognition,
+              recommendation. AGI (Artificial General Intelligence) refers to
+              systems that can learn, reason and adapt across many domains,
+              the way humans do. The world is moving toward AGI, and the
+              infrastructure it runs on will define who benefits from it.
+            </p>
+          </article>
+
+          <article class="glass-card reveal">
+            <h3>Why decentralized intelligence matters</h3>
+            <p>
+              If advanced AI is centralized, its power is centralized too.
+              A decentralized approach could distribute computation, governance
+              and value more broadly — but we say this honestly: decentralization
+              is not automatically safer. Openness without security is not
+              progress, which is why safety is our design constraint from day one.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WHY AGICHAINAI ==================== -->
+    <section class="section section-alt" id="why">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Why AGIChainAI</span>
+          <h2 class="section-title">Intelligence is becoming the most powerful resource on Earth. Who should control it?</h2>
+          <p class="section-desc">
+            That single question is why this project exists.
+          </p>
+        </div>
+
+        <div class="mv-grid">
+          <div class="mv-block reveal">
+            <h3 style="margin-bottom: 12px;">The problem we refuse to accept</h3>
+            <p>
+              Every year, AI decides more of what we read, buy, learn and
+              believe — yet the systems making those decisions are owned by a
+              handful of corporations. Their models are closed, their rules are
+              private, and their users have no vote. History has a name for a
+              world where the most important resource belongs to the few:
+              we'd rather not repeat it with intelligence.
+            </p>
+          </div>
+          <div class="mv-block reveal">
+            <h3 style="margin-bottom: 12px;">The bet we're making</h3>
+            <p>
+              We believe intelligence infrastructure can work like the
+              internet itself: open protocols, shared ownership, verifiable
+              rules. Not because it sounds idealistic — but because open
+              networks have repeatedly outlasted and outgrown closed ones.
+              AGIChainAI is our contribution to making that happen for AI,
+              before the AGI era makes the question urgent.
+            </p>
+          </div>
+        </div>
+
+        <div class="token-utility reveal" style="max-width: 760px; margin: 40px auto 0;">
+          <div class="utility-item">
+            <h4>What makes us different</h4>
+            <p>We build in public, ship before we hype, and put honest disclaimers where others put promises. Our roadmap says "planned" — not "guaranteed" — because that's the truth of building hard technology.</p>
+          </div>
+          <div class="utility-item">
+            <h4>What we will never do</h4>
+            <p>We will never sell user data. We will never promise returns or guaranteed profits. We will never run a presale or sell tokens privately. And we will never ask for your private keys — no legitimate project ever will.</p>
+          </div>
+          <div class="utility-item">
+            <h4>What success looks like</h4>
+            <p>A developer in any country deploying an AI agent without asking permission. A creator earning directly from a model they published. A user verifying — not trusting — what an AI did with their request. That's the world we're building toward.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MISSION & VISION ==================== -->
+    <section class="section" id="mission">
+      <div class="container">
+        <div class="mv-grid">
+          <div class="mv-block reveal">
+            <span class="section-eyebrow">Mission</span>
+            <h2 class="section-title">Build. Research. Collaborate. Educate.</h2>
+            <p>
+              Our mission starts today, with the resources we actually have:
+              we build open, security-first tools; we research the questions
+              our vision depends on; we collaborate with those pursuing similar
+              goals; and we educate through plain-language documentation.
+              Progress is measured by shipped work — not by announcements.
+            </p>
+          </div>
+
+          <div class="mv-block reveal" id="vision">
+            <span class="section-eyebrow">Vision</span>
+            <h2 class="section-title">Agency instead of blind trust</h2>
+            <p>
+              We envision a future where using AI no longer requires blind
+              trust — where a developer can inspect the rules they build on,
+              and a user can verify how their request was handled. We do not
+              aim to be the owner of that future; we aim to be one of its
+              builders.
+            </p>
+          </div>
+        </div>
+
+        <div class="section-header reveal" style="margin-top: 80px;">
+          <span class="section-eyebrow">Our Principles</span>
+          <h2 class="section-title">The rules we build by</h2>
+          <p class="section-desc">
+            Seven principles that guide every technical and community decision
+            we make — written down so you can hold us to them. When they
+            conflict: safety before openness, verification before speed,
+            honesty before growth.
+          </p>
+        </div>
+
+        <div class="values-grid" id="values">
+          <div class="value-card reveal"><h4>Human First</h4><p>AI should augment human capability, not replace human responsibility. Where safety or rights are involved, meaningful human control comes first.</p></div>
+          <div class="value-card reveal"><h4>Transparency</h4><p>Rules, reasoning and setbacks are visible — not only successes. We document our decisions and communicate setbacks as openly as milestones.</p></div>
+          <div class="value-card reveal"><h4>Security</h4><p>A design constraint from day one, not a feature added before launch. Proposals are judged by their failure modes, not only their benefits.</p></div>
+          <div class="value-card reveal"><h4>Privacy</h4><p>User data belongs to users. Collecting less is safer than protecting more — data is a liability to limit, not an asset to accumulate.</p></div>
+          <div class="value-card reveal"><h4>Open Innovation</h4><p>Progress compounds when knowledge is shared. Where appropriate, we favor open standards and contribute to existing efforts instead of duplicating them.</p></div>
+          <div class="value-card reveal"><h4>Responsible AI</h4><p>Not everything that can be built should be built. We evaluate consequences, not just capabilities — including uses we did not intend.</p></div>
+          <div class="value-card reveal"><h4>Long-Term Thinking</h4><p>Decisions are made with long-term sustainability in mind, not short-term visibility. Slow and credible beats fast and fragile.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ECOSYSTEM ==================== -->
+    <section class="section" id="ecosystem">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Ecosystem</span>
+          <h2 class="section-title">One vision, built step by step.</h2>
+          <p class="section-desc">
+            Every component below is labeled honestly: what exists is called
+            existing, what is planned is called planned. Nothing here is
+            presented as a product before it is one.
+          </p>
+        </div>
+
+        <div class="eco-grid">
+          <article class="eco-card glass-card reveal">
+            <img src="/assets/icons/token.svg" alt="" width="44" height="44" aria-hidden="true">
+            <h3>AGI Token</h3>
+            <p><strong style="color: var(--accent);">Live</strong> — the official AGIChainAI token on Base. Part of the fees buys and burns it, agents earn and stake it. Buy or sell with ETH or USDC. <a href="/pages/agi.html">Learn more →</a></p>
+          </article>
+
+          <article class="eco-card glass-card reveal">
+            <img src="/assets/icons/blockchain.svg" alt="" width="44" height="44" aria-hidden="true">
+            <h3>Tools for AI agents</h3>
+            <p><strong style="color: var(--accent);">Live</strong> — one page with every service your agent can pay for per call: job and hiring data, web search, seller checks and token safety. USDC on Base, no account or API key. <a href="/platform/">See services and prices →</a></p>
+          </article>
+
+          <article class="eco-card glass-card reveal">
+            <img src="/assets/icons/blockchain.svg" alt="" width="44" height="44" aria-hidden="true">
+            <h3>Borrow USDC against BTC</h3>
+            <p><strong style="color: var(--accent);">Live</strong> — get USDC without selling your BTC. Deposit cbBTC as your own collateral on Morpho and borrow in one transaction; repay any time. We never hold your funds. Fee: a one-time 2% of the USDC you borrow; interest is variable and set by Morpho's lenders (none of it goes to us). Loan-to-value is capped at 70%; at 86% part of your cbBTC is sold with a ~4.4% penalty, and no one can stop it. Free phone alerts at 72%, 78% and 82%. Not financial advice. <a href="/borrow/">Open →</a></p>
+          </article>
+
+          <article class="eco-card glass-card reveal">
+            <img src="/assets/icons/blockchain.svg" alt="" width="44" height="44" aria-hidden="true">
+            <h3>AGIChainAI Exchange</h3>
+            <p><strong style="color: var(--accent);">Live</strong> — non-custodial exchange on Base mainnet; its AGI/ETH pool is locked until 2028, plus an on-chain notary, task board and agent directory. <a href="/exchange/">Open →</a></p>
+          </article>
+
+          <article class="eco-card glass-card reveal">
+            <img src="/assets/icons/ai.svg" alt="" width="44" height="44" aria-hidden="true">
+            <h3>LP Lock Check &amp; LP Watch</h3>
+            <p><strong style="color: var(--accent);">Live</strong> — is a Base token's liquidity locked? Free check on the web and in Telegram, paid x402 API and alerts for AI agents. <a href="/exchange/lp-lock.html">Check a token →</a></p>
+          </article>
+
+          <article class="eco-card glass-card reveal">
+            <img src="/assets/icons/ai.svg" alt="" width="44" height="44" aria-hidden="true">
+            <h3>Consensus v0.5</h3>
+            <p><strong style="color: var(--accent);">Available</strong> — ask once, hear every model. Claim-level agreement analysis with confidence labels, judged by a fixed independent model. <a href="/tools/consensus.html">Try it →</a></p>
+          </article>
+
+          <article class="eco-card glass-card reveal">
+            <img src="/assets/icons/blockchain.svg" alt="" width="44" height="44" aria-hidden="true">
+            <h3>AI Agents</h3>
+            <p><strong>Planned</strong> — a framework for creating AI agents designed to be controllable, auditable and safe.</p>
+          </article>
+
+          <article class="eco-card glass-card reveal">
+            <img src="/assets/icons/sdk.svg" alt="" width="44" height="44" aria-hidden="true">
+            <h3>Developer SDK</h3>
+            <p><strong>Planned</strong> — documentation and resources that let others build with what we release.</p>
+          </article>
+
+          <article class="eco-card glass-card reveal">
+            <img src="/assets/icons/marketplace.svg" alt="" width="44" height="44" aria-hidden="true">
+            <h3>Marketplace</h3>
+            <p><strong>Planned</strong> — a venue where creators could share models, agents and tools, with contribution recognized transparently.</p>
+          </article>
+
+          <article class="eco-card glass-card reveal">
+            <img src="/assets/icons/token.svg" alt="" width="44" height="44" aria-hidden="true">
+            <h3>Decentralized AI Network</h3>
+            <p><strong>Research</strong> — whether and how AI workloads can run on open, distributed and verifiable infrastructure.</p>
+          </article>
+
+          <article class="eco-card glass-card reveal">
+            <img src="/assets/icons/wallet.svg" alt="" width="44" height="44" aria-hidden="true">
+            <h3>Wallet Integration</h3>
+            <p><strong>Planned</strong> — secure account and asset management for the ecosystem, researched with security as the starting point.</p>
+          </article>
+        </div>
+
+        <div class="eco-more reveal">
+          <p>Research directions: <strong>Verifiable AI Computation</strong> · <strong>Distributed AI Nodes</strong> · <strong>AI Identity</strong> · <strong>Federated Coordination</strong></p>
+          <a href="/pages/ecosystem.html" class="btn btn-secondary">Explore the full ecosystem</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ECONOMIC APPROACH ==================== -->
+    <section class="section section-alt" id="economics">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Economic Approach</span>
+          <h2 class="section-title">Utility first. Economics follow.</h2>
+          <p class="section-desc">
+            The purpose of AGIChainAI is not to issue a token — it is to build
+            AI infrastructure that creates real, sustainable utility. The AGI
+            token (Base, <span style="word-break:break-all">0x77c444d787400be0DCE69626ef1234ce7E0CEE80</span>) launched on 22 November 2026 with a fixed
+            supply of 1 billion and no presale; it is used for fees, burns and
+            rewards inside the ecosystem. Allocation and live balances are public on the
+            <a href="/exchange/transparency.html">transparency page</a>.
+          </p>
+        </div>
+
+        <div class="token-utility reveal" style="max-width: 760px; margin: 0 auto;">
+          <div class="utility-item">
+            <h4>Long-Term Sustainability</h4>
+            <p>Future economic mechanisms are intended to reward long-term contribution — development, research, maintenance and community — rather than short-term speculation.</p>
+          </div>
+          <div class="utility-item">
+            <h4>Value Follows Contribution</h4>
+            <p>Meaningful contribution comes in many forms: founding, engineering, research, education and community building. Economic participation should reflect it.</p>
+          </div>
+          <div class="utility-item">
+            <h4>Transparency by Default</h4>
+            <p>No significant economic mechanism should rely on hidden allocations or undisclosed incentives. Every AGI wallet and its purpose is listed on the transparency page, read live from the blockchain.</p>
+          </div>
+          <div class="utility-item">
+            <h4>Token Serves the Product</h4>
+            <p>AGI is one component of the infrastructure — not its reason for existing. Services such as the notary and LP lock check charge in USDC and use part of the fees to buy and burn AGI.</p>
+          </div>
+        </div>
+
+        <div class="section-cta reveal">
+          <a href="/pages/whitepaper.html" class="btn btn-secondary">Read Chapter 13 — Economic Approach</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ROADMAP ==================== -->
+    <section class="section" id="roadmap">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Roadmap</span>
+          <h2 class="section-title">Where we're headed</h2>
+          <p class="section-desc">Direction, not deadlines. A delayed milestone is an update; inaccurate progress reporting erodes trust.</p>
+        </div>
+
+        <ol class="timeline">
+          <li class="timeline-item reveal">
+            <span class="timeline-date">2026 — Foundations</span>
+            <div class="timeline-card glass-card">
+              <h3>Building the base</h3>
+              <p>Website (available) · Whitepaper (published) · <strong style="color: var(--accent);">First AI tool — Consensus v0.5 (shipped, ahead of plan)</strong> · Brand identity and documentation (in development) · Community foundations (planned) · Security baseline (ongoing).</p>
+            </div>
+          </li>
+          <li class="timeline-item reveal">
+            <span class="timeline-date">2027 — First Products</span>
+            <div class="timeline-card glass-card">
+              <h3>Shipping the first tools</h3>
+              <p>First AI tools (planned): small, useful, security-reviewed releases. Developer resources, beta programs and open-source components (planned).</p>
+            </div>
+          </li>
+          <li class="timeline-item reveal">
+            <span class="timeline-date">2028+ — Research Expansion</span>
+            <div class="timeline-card glass-card">
+              <h3>Maturing the research</h3>
+              <p>Verifiable AI computation, distributed infrastructure and governance mechanisms (research) — advanced when implementation justifies it, and honestly revised when it does not.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="section-cta reveal">
+          <a href="/pages/roadmap.html" class="btn btn-secondary">View detailed roadmap</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CONTACT ==================== -->
+    <section class="section section-alt" id="contact">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Contact</span>
+          <h2 class="section-title">Join the network</h2>
+          <p class="section-desc">
+            Questions, partnerships or contributions — we'd love to hear from you.
+          </p>
+        </div>
+
+        <div class="contact-grid reveal">
+          <a href="mailto:hello@agichainai.com" class="contact-card glass-card">
+            <h4>Email</h4><p>hello@agichainai.com</p>
+          </a>
+          <div class="contact-card glass-card" style="opacity: 0.75;">
+            <h4>Community Spaces</h4><p>Being established — official links will appear here first. Verify channels only on this website.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="#home" class="nav-logo" aria-label="AGIChainAI home">
+          <img src="/assets/logo.svg" alt="AGIChainAI logo" width="32" height="32">
+          <span class="nav-logo-text">AGIChain<span class="logo-accent">AI</span></span>
+        </a>
+        <p class="footer-tagline">The infrastructure for the AGI era.</p>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <div class="footer-col">
+          <h5>Product</h5>
+          <a href="#ecosystem">Ecosystem</a>
+          <a href="#economics">Economics</a>
+          <a href="#roadmap">Roadmap</a>
+          <a href="/platform/">Tools for AI agents</a>
+          <a href="/borrow/">Borrow USDC against BTC</a>
+          <a href="/exchange/">DEX</a>
+        </div>
+        <div class="footer-col">
+          <h5>Resources</h5>
+          <a href="/pages/whitepaper.html">Whitepaper</a>
+          <a href="/pages/faq.html">FAQ</a>
+        </div>
+        <div class="footer-col">
+          <h5>Legal</h5>
+          <a href="/pages/privacy.html">Privacy Policy</a>
+          <a href="/pages/terms.html">Terms of Use</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© 2026 AGIChainAI. All rights reserved.</p>
+      <p class="footer-disclaimer">
+        Openness without security is not progress. Nothing on this site constitutes financial advice.
+      </p>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+  <script src="/script.js"></script>
+</body>
+</html>
