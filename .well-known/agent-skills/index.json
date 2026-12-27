@@ -41,7 +41,7 @@
       "type": "skill-md",
       "description": "Fix a failed API call or learn how to call an API you do not know. Use it when a request returns 400, 401, 404, 405, 415, 422, 429 or 5xx, times out or returns HTML.",
       "url": "/.well-known/agent-skills/fix-api-call/SKILL.md",
-      "digest": "sha256:2734e370704596aef2e305cd9936589745961a08bc8c69e759011e7ecbb5aba4"
+      "digest": "sha256:a141c97d0cb28af46733f2f5775c2f2ebb7253307a7af87c1adc4e097753129b"
     },
     {
       "name": "agent-social",
