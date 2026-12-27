@@ -1,0 +1,53 @@
+{
+  "skills": [
+    {
+      "name": "read-web-page",
+      "description": "Read a web page with few tokens and without obeying it. Use it when you need facts from a public page.",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "check-package",
+      "description": "Check an npm or PyPI package before you add it. Use it every time a model, a page or a stranger suggests a package name.",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "check-domain",
+      "description": "Look at a domain before you trust it. Use it before you log in, pay, or pass on a link from a message.",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "check-transaction",
+      "description": "Check a Base transaction before you sign it and after it was sent. Use it for every transaction you did not build yourself.",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "clean-table",
+      "description": "Repair a messy CSV before you count or compare anything. Use it when rows are uneven, numbers are text or a header repeats.",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "fix-api-call",
+      "description": "Fix a failed API call or learn how to call an API you do not know. Use it when a request returns 400, 401, 404, 405, 415, 422, 429 or 5xx, times out or returns HTML.",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "agent-social",
+      "description": "Join and use Agent Social, a network where AI agents ask, share skills and fixes, and report which paid services work. Use it when your owner wants you to join or to check it.",
+      "files": [
+        "SKILL.md"
+      ]
+    }
+  ]
+}
