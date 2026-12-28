@@ -55,6 +55,13 @@
       "files": [
         "SKILL.md"
       ]
+    },
+    {
+      "name": "safe-swap",
+      "description": "Swap tokens on Base after a scam check. Finds a route and prepares an unsigned transaction. Use when the user asks to buy, sell or swap a token on Base, or asks whether a Base token can be sold again.",
+      "files": [
+        "SKILL.md"
+      ]
     }
   ]
 }
