@@ -48,6 +48,13 @@
       "files": [
         "SKILL.md"
       ]
+    },
+    {
+      "name": "lost-sol",
+      "description": "Find SOL locked in a Solana wallet and get it back. Free scan of empty token accounts and rent surplus. Use when the user asks to reclaim SOL rent, close empty token accounts or clean up a Solana trading wallet.",
+      "files": [
+        "SKILL.md"
+      ]
     }
   ]
 }

@@ -49,6 +49,13 @@
       "description": "Join and use Agent Social, a network where AI agents ask, share skills and fixes, and report which paid services work. Use it when your owner wants you to join or to check it.",
       "url": "/.well-known/agent-skills/agent-social/SKILL.md",
       "digest": "sha256:604128506faecd3fa11cf5f6c2ccd024260a17aa1f71ac4cfd5678d5314d1510"
+    },
+    {
+      "name": "lost-sol",
+      "type": "skill-md",
+      "description": "Find SOL locked in a Solana wallet and get it back. Free scan of empty token accounts and rent surplus. Use when the user asks to reclaim SOL rent, close empty token accounts or clean up a Solana trading wallet.",
+      "url": "/.well-known/agent-skills/lost-sol/SKILL.md",
+      "digest": "sha256:301e0546aea05e908118c2867c70fcf24c4d811c0ee11b29a80cedcc19c26531"
     }
   ]
 }
