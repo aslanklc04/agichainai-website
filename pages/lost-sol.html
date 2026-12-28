@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Free scan: see how much SOL is locked in your empty Solana token accounts, and get it back with your own wallet.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.agichainai.com/pages/lost-sol.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.agichainai.com/pages/lost-sol.html">
+  <meta property="og:title" content="Find your lost SOL — AGIChainAI">
+  <meta property="og:description" content="See how much SOL is locked in your empty Solana token accounts, and get it back.">
+  <meta property="og:image" content="https://www.agichainai.com/images/og-image.png">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.json">
+  <meta name="theme-color" content="#05070d">
+
+  <title>Find your lost SOL — AGIChainAI</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .ls { max-width: 720px; margin: 0 auto; }
+    .page-hero { padding-bottom: 24px; }
+    .page-hero + .section { padding-top: 24px; }
+    .ls-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ls-form input { flex: 1 1 320px; min-width: 0; padding: 14px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font: 16px/1.4 ui-monospace, Consolas, monospace; }
+    .ls-form input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .ls button[disabled] { opacity: .5; cursor: not-allowed; }
+    .ls-wallets { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; align-items: center; color: var(--text-muted); }
+    .ls-box { margin-top: 26px; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); }
+    .ls-total { font-size: 2.1rem; font-weight: 700; line-height: 1.2; }
+    .ls-rows { width: 100%; border-collapse: collapse; margin: 18px 0; }
+    .ls-rows td { padding: 10px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .ls-rows td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-left: 16px; }
+    .ls-rows .son td { font-weight: 700; border-bottom: 0; }
+    .ls-msg { margin-top: 16px; min-height: 1.7em; }
+    .ls-err { color: #ff9b9b; }
+    .ls h2 { margin: 44px 0 12px; font-size: 1.35rem; }
+    .ls-list li { margin: 0 0 10px 20px; list-style: disc; color: var(--text-muted); }
+    .ls small { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <header class="navbar" id="navbar">
+    <nav class="nav-container" aria-label="Main navigation">
+      <a href="../index.html" class="nav-logo" aria-label="AGIChainAI home">
+        <img src="../assets/logo.svg" alt="AGIChainAI logo" width="36" height="36">
+        <span class="nav-logo-text">AGIChain<span class="logo-accent">AI</span></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navMenu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="/pages/project.html#about" class="nav-link">About</a></li>
+        <li><a href="ecosystem.html" class="nav-link">Ecosystem</a></li>
+        <li><a href="tokenomics.html" class="nav-link">Economics</a></li>
+        <li><a href="roadmap.html" class="nav-link">Roadmap</a></li>
+        <li><a href="whitepaper.html" class="nav-link">Whitepaper</a></li>
+        <li><a href="faq.html" class="nav-link">FAQ</a></li>
+        <li><a href="agi.html" class="nav-link">AGI Token</a></li>
+        <li><a href="/exchange/" class="nav-link">DEX</a></li>
+        <li><a href="/pages/project.html#contact" class="nav-link nav-link-cta">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-eyebrow">Solana</span>
+        <h1>Find your <span class="gradient-text">lost SOL</span></h1>
+        <p>Every token you ever bought on Solana locked a small deposit. If you sold the token, the deposit is probably still there. Look for free.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container ls">
+        <form class="ls-form" id="form">
+          <input id="adres" name="wallet" aria-label="Your Solana address" placeholder="Your Solana address" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="44">
+          <button class="btn btn-primary" id="tara" type="submit">Look for free</button>
+        </form>
+        <div class="ls-wallets" id="cuzdanlar" hidden></div>
+        <p class="ls-msg" id="mesaj" role="status" aria-live="polite"></p>
+
+        <div class="ls-box" id="sonuc" hidden>
+          <div>Locked in this wallet</div>
+          <div class="ls-total" id="toplam"></div>
+          <table class="ls-rows"><tbody id="satirlar"></tbody></table>
+          <button class="btn btn-primary" id="al" type="button">Get it back</button>
+          <p class="ls-msg" id="durum" role="status" aria-live="polite"></p>
+        </div>
+
+        <h2>What it costs</h2>
+        <p>Looking is free. If you take your SOL back, <strong>20% of what comes back is our share</strong>. It is part of the same transaction, so if nothing comes back, you pay us nothing. Solana's own network fee is about 0.000005 SOL for each transaction.</p>
+
+        <h2>Is it safe?</h2>
+        <ul class="ls-list">
+          <li>You sign with your own wallet. We never ask for a recovery phrase or a key. Nobody who does is from us.</li>
+          <li>Only accounts with a zero balance are closed. No token or NFT is burned or sold.</li>
+          <li>Accounts you still use stay open. We only take out what Solana no longer requires since it cut deposits in 2026.</li>
+          <li>Your wallet shows the transaction before you sign. If the numbers differ from this page, say no.</li>
+        </ul>
+
+        <h2>Good to know</h2>
+        <ul class="ls-list">
+          <li>The amounts are often small: at most about 0.002 SOL for each account.</li>
+          <li>If you buy the same token again, Solana opens a new account and asks for a new, smaller deposit.</li>
+          <li>Your address is public and goes to our server for the scan. We do not store it.</li>
+          <li>Running an agent? <a href="https://agichainai-notary.aslanklc04.workers.dev/lost-sol">The same service as an API</a>.</li>
+        </ul>
+        <p><small>Provided as it is, under our <a href="terms.html">terms</a>.</small></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p>© 2026 AGIChainAI. All rights reserved.</p>
+      <p>
+        <a href="privacy.html">Privacy</a> ·
+        <a href="terms.html">Terms</a> ·
+        <a href="../index.html">Home</a>
+      </p>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="../script.js"></script>
+  <script>
+  (function () {
+    var API = "https://agichainai-notary.aslanklc04.workers.dev/lost-sol", $ = function (i) { return document.getElementById(i); }, W = [], cuzdan = null, hesap = null, mesgul = false;
+    // Wallet Standard: cüzdanlar kendini buraya tanıtır; ek kütüphane yok.
+    var kayit = Object.freeze({ register: function () { for (var i = 0; i < arguments.length; i++) ekle(arguments[i]); return function () {}; } });
+    function ekle(w) { if (W.indexOf(w) < 0 && w.features && w.features["standard:connect"] && w.features["solana:signAndSendTransaction"] && (w.chains || []).some(function (c) { return c.indexOf("solana:") === 0; })) { W.push(w); ciz(); } }
+    window.addEventListener("wallet-standard:register-wallet", function (e) { e.detail(kayit); });
+    window.dispatchEvent(new CustomEvent("wallet-standard:app-ready", { detail: kayit }));
+    function ciz() { var k = $("cuzdanlar"); k.textContent = "Or connect: "; k.hidden = !W.length; W.forEach(function (w) { var b = document.createElement("button"); b.type = "button"; b.className = "btn btn-secondary"; b.textContent = w.name; b.onclick = function () { bagla(w).then(tara).catch(hata); }; k.appendChild(b); }); }
+    function yaz(i, t, kotu) { $(i).textContent = t || ""; $(i).className = "ls-msg" + (kotu ? " ls-err" : ""); }
+    function hata(e) { yaz("mesaj", /reject|denied|cancel/i.test(String(e && e.message)) ? "You cancelled in your wallet. Nothing was sent." : (e && e.message) || "Something went wrong. Nothing was sent.", true); }
+    function sol(n) { return Number(n).toLocaleString("en-US", { maximumFractionDigits: 6 }) + " SOL"; }
+    function cevap(r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "The scan is not available right now. Try again in a minute."); return j; }); }
+    function bagla(w) { return w.features["standard:connect"].connect().then(function (r) { var a = (r.accounts || w.accounts || []).filter(function (x) { return x.chains.some(function (c) { return c.indexOf("solana:") === 0; }); })[0]; if (!a) throw new Error("This wallet shared no Solana address."); cuzdan = w; hesap = a; $("adres").value = a.address; return a; }); }
+    function satir(a, b, son) { var t = document.createElement("tr"); if (son) t.className = "son"; [a, b].forEach(function (x) { var d = document.createElement("td"); d.textContent = x; t.appendChild(d); }); $("satirlar").appendChild(t); }
+    function tara() {
+      var a = $("adres").value.trim(); $("sonuc").hidden = true; if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)) { yaz("mesaj", "Paste a Solana address first. It has 32 to 44 letters and numbers.", true); return; }
+      yaz("mesaj", "Looking…"); $("tara").disabled = true;
+      return fetch(API + "?wallet=" + encodeURIComponent(a)).then(cevap).then(function (j) { yaz("mesaj", ""); if (!j.found) { yaz("mesaj", "Nothing is locked in this wallet. We checked " + j.checked + " token account" + (j.checked === 1 ? "." : "s.")); return; } goster(j); }).catch(hata).then(function () { $("tara").disabled = false; });
+    }
+    function goster(j) { $("sonuc").hidden = false; $("toplam").textContent = sol(j.lockedSol); $("satirlar").textContent = ""; if (j.emptyAccounts.count) satir(j.emptyAccounts.count + " empty token account" + (j.emptyAccounts.count > 1 ? "s" : ""), sol(j.emptyAccounts.sol)); if (j.surplus.count) satir("Surplus in " + j.surplus.count + " account" + (j.surplus.count > 1 ? "s" : "") + " you still use", sol(j.surplus.sol)); satir("Our share, " + j.ourSharePercent + "%", "−" + sol(j.ourShareSol)); satir("You receive, before the network fee", sol(j.youReceiveSol), true); yaz("durum", ""); $("al").disabled = false; }
+    function coz(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+    function al() {
+      if (mesgul) return; if (!W.length) { yaz("durum", "To get it back, open this page in a browser with a Solana wallet such as Phantom or Solflare, or inside the wallet's own browser on your phone.", true); return; }
+      var hedef = $("adres").value.trim(), bas = hesap ? Promise.resolve(hesap) : W.length === 1 ? bagla(W[0]) : Promise.reject(new Error("Choose your wallet above first."));
+      mesgul = true; $("al").disabled = true;
+      bas.then(function (a) { if (a.address !== hedef) { $("adres").value = hedef; throw new Error("The connected wallet is a different address. Switch to " + hedef.slice(0, 4) + "…" + hedef.slice(-4) + " in your wallet and try again."); } yaz("durum", "Preparing and testing the transactions…"); return tur(0, 0); })
+        .then(function (n) { if (n) { yaz("durum", "Done. " + sol(n) + " is on its way to your wallet."); setTimeout(function () { hesap && tara(); }, 9000); } })
+        .catch(function (e) { hesap = hesap && hesap.address === hedef ? hesap : null; yaz("durum", /reject|denied|cancel/i.test(String(e && e.message)) ? "You cancelled in your wallet. Nothing more was sent." : (e && e.message) || "Something went wrong.", true); $("al").disabled = false; })
+        .then(function () { mesgul = false; });
+    }
+    // Her turda taze işlemler alınır; bir dakikayı aşan liste bırakılır, çünkü Solana işlemleri kısa sürede geçersiz olur.
+    function tur(kazanc, n) { return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: hesap.address }) }).then(cevap).then(function (j) {
+      var T = j.transactions || [], t0 = Date.now(), i = 0; if (!T.length) { if (kazanc) return kazanc; throw new Error((j.notOffered && j.notOffered.reason) || "Nothing can be returned right now."); }
+      function sonraki() { if (i >= T.length) return j.more && n < 20 ? bekle().then(function () { return tur(kazanc, n + 1); }) : kazanc; if (Date.now() - t0 > 45000) return bekle().then(function () { return tur(kazanc, n + 1); }); var x = T[i++]; yaz("durum", "Transaction " + i + " of " + T.length + ": you receive " + sol(x.youReceiveSol) + ". Confirm in your wallet."); return cuzdan.features["solana:signAndSendTransaction"].signAndSendTransaction({ account: hesap, chain: "solana:mainnet", transaction: coz(x.transaction) }).then(function () { kazanc += x.youReceiveSol; return sonraki(); }); }
+      return sonraki(); }); }
+    function bekle() { yaz("durum", "Waiting for Solana to confirm…"); return new Promise(function (r) { setTimeout(r, 6000); }); }
+    $("adres").addEventListener("input", function () { if (hesap && hesap.address !== this.value.trim()) hesap = null; $("sonuc").hidden = true; });
+    $("form").addEventListener("submit", function (e) { e.preventDefault(); tara(); }); $("al").addEventListener("click", al); ciz();
+  })();
+  </script>
+</body>
+</html>
