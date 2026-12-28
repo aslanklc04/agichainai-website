@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AGIChainAI — Düello kilidi kurulumu</title>
+<style>
+  :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--yazi); }
+  header { padding:14px 18px; border-bottom:1px solid var(--kenar); font-weight:700; font-size:18px; }
+  main { max-width:460px; margin:20px auto; padding:0 14px; }
+  section { background:var(--kart); border:1px solid var(--kenar); border-radius:14px; padding:16px; margin-bottom:14px; }
+  button { width:100%; background:var(--vurgu); color:#fff; border:none; border-radius:10px; padding:13px; font-size:16px; margin-top:10px; }
+  button:disabled { opacity:.45; } .ince { font-size:13px; color:var(--soluk); line-height:1.5; }
+  .durum { min-height:20px; font-size:13px; margin-top:10px; word-break:break-word; } .hata { color:var(--hata); } .ok { color:var(--ok); }
+  pre { background:var(--bg); border:1px solid var(--kenar); border-radius:8px; padding:10px; font-size:12px; white-space:pre-wrap; word-break:break-all; }
+</style>
+</head>
+<body>
+<header>Düello kilidi kurulumu</header>
+<main>
+  <section>
+    <p class="ince">Düello parasını kilitleyen sözleşmeyi kendi cüzdanınızla <b id="ag"></b> ağına kurar. Tek onay gerekir. <b>Cüzdanınızdan yalnız ağ ücreti çıkar</b>, para gönderilmez. MetaMask'ta gönderilen tutar 0 ETH görünmeli.</p><p class="ince">Payımız (%20) şu cüzdana gelir: 0x0F3A…0426. Sözleşmenin sahibi veya yöneticisi yoktur; kurulduktan sonra kimse değiştiremez.</p>
+    <button id="baglan">Cüzdan bağla</button>
+    <a id="mm-ac" href="#" style="display:none;margin-top:10px;text-align:center;background:#f6851b;color:#fff;border-radius:10px;padding:13px;font-size:16px;text-decoration:none">🦊 Bu sayfayı MetaMask'ta aç</a>
+    <button id="kur" disabled>Sözleşmeyi kur</button>
+    <div class="durum" id="durum"></div>
+  </section>
+  <section id="sonuc" style="display:none">
+    <b>Sözleşme kuruldu</b><p class="ince">Claude'a "imzaladım" yazmanız yeterli. Adres:</p><pre id="adres"></pre>
+  </section>
+</main>
+<script src="ethers.umd.min.js"></script>
+<script src="duello-kontrat.js"></script>
+<script>
+(() => {
+  const C = { chainId: 8453, agAdi: "Base" }, K = window.DUELLO_KONTRAT, $ = (id) => document.getElementById(id);
+  const AGLAR = { 84532: { chainId: "0x14a34", chainName: "Base Sepolia", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: ["https://sepolia.base.org"], blockExplorerUrls: ["https://sepolia.basescan.org"] },
+                  8453: { chainId: "0x2105", chainName: "Base", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: ["https://mainnet.base.org"], blockExplorerUrls: ["https://basescan.org"] } };
+  let provider, hesap;
+  $("ag").textContent = C.agAdi || C.chainId;
+  const durum = (m, t) => { $("durum").textContent = m; $("durum").className = "durum " + (t || ""); };
+
+  // Telefonda normal tarayıcıdaysa: sayfayı MetaMask uygulamasında açan bağlantıyı göster
+  if (!window.ethereum) { const a = document.getElementById("mm-ac"); a.href = "https://metamask.app.link/dapp/" + location.host + location.pathname + location.search; a.style.display = "block"; }
+  // MetaMask mobil, ağ değişince siteye verilen hesap iznini sıfırlayabiliyor: izni tekrar iste ve adresi doğrula
+  async function hesapIste() {
+    let h = await window.ethereum.request({ method: "eth_requestAccounts" });
+    if (!h || !h.length) h = await window.ethereum.request({ method: "eth_accounts" });
+    if (!h || !h.length || !ethers.isAddress(h[0])) throw Object.assign(new Error("HESAP_YOK"), { hesapYok: true });
+    return ethers.getAddress(h[0]);
+  }
+
+  // MetaMask mobil, site iznini ağ başına tutuyor; ağ değişince 'from' reddedilebiliyor
+  // ("must provide an Ethereum address"). Sırayla: küçük harf adres → izni yenile → adresi MetaMask doldursun.
+  async function guvenliGonder(tx) {
+    const adresHatasi = (e) => /must provide an Ethereum address|not been authorized|unauthorized/i.test((e && e.message) || "") || (e && e.code === 4100);
+    const gonder = (t) => window.ethereum.request({ method: "eth_sendTransaction", params: [t] });
+    try { return await gonder({ ...tx, from: tx.from.toLowerCase() }); }
+    catch (e1) {
+      if (!adresHatasi(e1)) throw e1;
+      try {
+        await window.ethereum.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] });
+        const h = await window.ethereum.request({ method: "eth_accounts" });
+        if (h && h.length) return await gonder({ ...tx, from: h[0].toLowerCase() });
+      } catch (e2) { if (e2 && e2.code === 4001) throw e2; if (!adresHatasi(e2)) throw e2; }
+      const { from, ...adressiz } = tx;
+      return await gonder(adressiz);
+    }
+  }
+  $("baglan").onclick = async () => {
+    try {
+      if (!window.ethereum) return durum("Bu sayfayı MetaMask uygulamasının tarayıcısında açın (yukarıdaki turuncu düğme).", "hata");
+      hesap = await hesapIste();
+      const hex = "0x" + Number(C.chainId).toString(16);
+      if ((await window.ethereum.request({ method: "eth_chainId" })).toLowerCase() !== hex) {
+        try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
+        catch (e) { if (AGLAR[C.chainId]) await window.ethereum.request({ method: "wallet_addEthereumChain", params: [AGLAR[C.chainId]] }); else throw e; }
+        hesap = await hesapIste();   // ağ değişiminden sonra izni yenile
+      }
+      provider = new ethers.BrowserProvider(window.ethereum);
+      const b = await provider.getBalance(hesap);
+      durum(`Bağlandı: ${hesap.slice(0, 8)}… · Bakiye ${Number(ethers.formatEther(b)).toFixed(5)} ETH`, b > 0n ? "ok" : "hata");
+      $("baglan").disabled = true; $("kur").disabled = b === 0n;
+      if (b === 0n) durum(`Bağlandı ama ${C.agAdi || "bu ağda"} bakiyeniz 0. Ağ ücreti için biraz ETH gerekir.`, "hata");
+    } catch (e) {
+      if (e.hesapYok) durum("MetaMask hesap adresini vermedi. MetaMask'ta sağ üstteki bağlantı simgesinden bu siteye 'Account 1' için izin verin, sayfayı yenileyip tekrar deneyin.", "hata");
+      else if (e.code === 4001) durum("Bağlantıyı reddettiniz. Tekrar deneyin.", "hata");
+      else durum("Hata: " + (e.shortMessage || e.message), "hata");
+    }
+  };
+  $("kur").onclick = async () => {
+    $("kur").disabled = true;
+    try {
+      durum("MetaMask'ta onay bekleniyor…");
+      const tahmin = await provider.estimateGas({ from: hesap, data: K.veri });
+      const hash = await guvenliGonder({ from: hesap, value: "0x0", data: K.veri, gas: "0x" + (tahmin * 115n / 100n).toString(16) });
+      durum("Gönderildi, bekleniyor… " + hash.slice(0, 12) + "…");
+      let m = null; for (let i = 0; i < 180 && !m; i++) { m = await provider.getTransactionReceipt(hash).catch(() => null); if (!m) await new Promise((r) => setTimeout(r, 2000)); }
+      if (!m || m.status !== 1 || !m.contractAddress) throw new Error("Kurulum başarısız. Hash: " + hash);
+      const f = new ethers.Contract(m.contractAddress, ["function implementation() view returns (address)", "function count() view returns (uint256)"], provider);
+      const d = new ethers.Contract(await f.implementation(), ["function feeTo() view returns (address)"], provider);
+      if ((await f.count()) !== 0n || (await d.feeTo()).toLowerCase() !== "0x0f3a5d0f1977c2b3863a6903ed18568c55700426") throw new Error("Beklenmeyen sözleşme durumu");
+      $("adres").textContent = ethers.getAddress(m.contractAddress); $("sonuc").style.display = "block"; durum("Sözleşme kuruldu ve kontrol edildi.", "ok");
+    } catch (e) { durum(e.code === 4001 || e.code === "ACTION_REJECTED" ? "Onayı reddettiniz." : "Hata: " + (e.shortMessage || e.message), "hata"); $("kur").disabled = false; }
+  };
+})();
+</script>
+</body>
+</html>
