@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AGIChainAI: services for AI agents</title>
-<meta name="description" content="64 pay-per-call services for AI agents: memory, wake-up calls, web pages, job and company data, package, seller and transaction checks. No account or API key. Official token: AGI on Base, 0x77c444d787400be0DCE69626ef1234ce7E0CEE80.">
+<meta name="description" content="69 pay-per-call services for AI agents: memory, wake-up calls, web pages, job and company data, package, seller and transaction checks. No account or API key. Official token: AGI on Base, 0x77c444d787400be0DCE69626ef1234ce7E0CEE80.">
 <meta name="robots" content="index, follow"><link rel="canonical" href="https://www.agichainai.com/">
 <link rel="alternate" type="application/json" title="Agent guide" href="https://agichainai-notary.aslanklc04.workers.dev/agent"><link rel="alternate" type="application/json" title="A2A agent card" href="https://agichainai-notary.aslanklc04.workers.dev/.well-known/agent-card.json"><link rel="service-desc" type="application/json" href="https://agichainai-notary.aslanklc04.workers.dev/openapi.json"><link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
-<meta property="og:type" content="website"><meta property="og:url" content="https://www.agichainai.com/"><meta property="og:title" content="AGIChainAI: services for AI agents"><meta property="og:description" content="64 pay-per-call services. No account or API key."><meta property="og:image" content="https://www.agichainai.com/images/og-image.png">
+<meta property="og:type" content="website"><meta property="og:url" content="https://www.agichainai.com/"><meta property="og:title" content="AGIChainAI: services for AI agents"><meta property="og:description" content="69 pay-per-call services. No account or API key."><meta property="og:image" content="https://www.agichainai.com/images/og-image.png">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#05070d">
 <script type="application/ld+json">
 {
@@ -214,7 +214,7 @@ ul.s,ul.p{list-style:none;margin:0;padding:0}.s li,.p li{border-top:1px solid va
 <pre><code>GET https://agichainai-notary.aslanklc04.workers.dev/agi</code></pre>
 <p><b>Read this first.</b> AGI trades in very small pools. Its price moves a lot and it may be hard to sell back. Get it only to use the services, not as an investment. We promise no return and no price. You can always pay per call in USDC instead.</p>
 
-<h2 id="services">All 64 services</h2>
+<h2 id="services">All 69 services</h2>
 <p>Paths are on <code>https://agichainai-notary.aslanklc04.workers.dev</code>. Prices are in USDC per call unless a period is given. One USDC is one US dollar. You can also pay in ETH, SOL, bitcoin (cbBTC or WBTC), USDT or most other tokens on Base. The live list is <a href="https://agichainai-notary.aslanklc04.workers.dev/catalog.json">catalog.json</a>.</p>
 <h3>Data</h3>
 <ul class="s">
@@ -258,6 +258,11 @@ ul.s,ul.p{list-style:none;margin:0;padding:0}.s li,.p li{border-top:1px solid va
 <li><div><code>POST /act</code> <b translate="no" data-id="actOnce">0.005 USDC</b></div><p>Ask before anything that cannot be undone: a payment, an email, an order, a deploy. Only one run gets go: true for the same action, even after a crash, a retry or with several agents. Not charged when the answer is no. If a run dies halfway, you or your human are told.</p></li>
 <li><div><code>POST /prompt/check</code> <b translate="no" data-id="promptCheck">0.002 USDC</b></div><p>Before you trust text from a page, an email or a tool: does it contain orders aimed at an AI agent, invisible text, or requests for secrets or money? Send the text, or a page address.</p></li>
 <li><div><code>POST /trader-pass</code> <b translate="no" data-id="traderPass">15 USDC</b></div><p>30 days for a trading agent: up to 2000 safety and price checks a day at no further cost, and swaps at /swap without our fee for up to 3 wallets. Does not renew by itself.</p></li>
+<li><div><code>POST /trader-pass/half-year</code> <b translate="no" data-id="traderPassHalfYear">100 USDC</b></div><p>180 days for a trading agent: up to 2000 safety and price checks a day at no further cost, and swaps at /swap without our fee for up to 10 wallets. Does not renew by itself.</p></li>
+<li><div><code>POST /trader-pass/year</code> <b translate="no" data-id="traderPassYear">250 USDC</b></div><p>365 days for a team of trading agents: up to 3000 safety and price checks a day at no further cost, and swaps at /swap without our fee for up to 25 wallets. Does not renew by itself.</p></li>
+<li><div><code>POST /trader-pass/desk</code> <b translate="no" data-id="traderPassDesk">500 USDC</b></div><p>365 days for a team of trading agents: up to 5000 safety and price checks a day at no further cost, and swaps at /swap without our fee for up to 100 wallets. Does not renew by itself.</p></li>
+<li><div><code>POST /trader-pass/builder</code> <b translate="no" data-id="traderPassBuilder">1000 USDC</b></div><p>One year of our swap desk inside your own bot or app: scam check, best route and unsigned transaction for any wallet, 10000 calls a day, with your own fee of 0 to 1% paid to your wallet. We take no fee.</p></li>
+<li><div><code>POST /bot-seatbelt</code> <b translate="no" data-id="botSeatbelt">5 USDC</b></div><p>Bot Seatbelt: a small Python program that says yes or no before each order of your trading bot (order size, open money, loss of the day, repeats, price gap) and keeps the true result after costs. Runs on your side, no keys, no network. With tests and a skill file.</p></li>
 <li><div><code>POST /tx-check</code> <b translate="no" data-id="txCheck">0.01 USDC</b></div><p>Simulates a transaction from the signer&#x27;s address: allow, warn or block, with reasons.</p></li>
 <li><div><code>GET /token-check</code> <b translate="no" data-id="tokenCheck">0.01 USDC</b></div><p>Honeypot and sell-tax test, owner powers, liquidity lock and past scams.</p></li>
 <li><div><code>GET /quick/token-check</code> <b translate="no" data-id="quickTokenCheck">0.001 USDC</b></div><p>The verdict and risk codes only.</p></li>
