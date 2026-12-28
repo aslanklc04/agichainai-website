@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Stop repeated orders and big losses, avoid tokens that cannot be sold, and see your real result after costs. Short Python code you can copy.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.agichainai.com/pages/trading-bot-checks.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.agichainai.com/pages/trading-bot-checks.html">
+  <meta property="og:title" content="Three checks to put in front of a trading bot, with code">
+  <meta property="og:description" content="Stop repeated orders and big losses, avoid tokens that cannot be sold, and see your real result after costs. Short Python code you can copy.">
+  <meta property="og:image" content="https://www.agichainai.com/images/og-image.png">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.json">
+  <meta name="theme-color" content="#05070d">
+
+  <title>Three checks to put in front of a trading bot, with code — AGIChainAI</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .yz { max-width: 720px; margin: 0 auto; }
+    .page-hero { padding-bottom: 12px; }
+    .page-hero + .section { padding-top: 24px; }
+    .yz h2 { margin: 44px 0 12px; font-size: 1.4rem; }
+    .yz p { margin: 0 0 16px; line-height: 1.7; }
+    .yz ul { list-style: disc; margin: 0 0 16px 22px; }
+    .yz li { margin-bottom: 9px; line-height: 1.6; }
+    .yz pre { font: 14px/1.55 ui-monospace, Consolas, monospace; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; overflow-x: auto; margin: 0 0 18px; }
+    .yz code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
+    .yz p > code, .yz li > code, .yz strong > code { background: var(--bg-card); padding: 2px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+    .yz em { color: var(--text-muted); font-style: normal; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar" id="navbar">
+    <nav class="nav-container" aria-label="Main navigation">
+      <a href="../index.html" class="nav-logo" aria-label="AGIChainAI home">
+        <img src="../assets/logo.svg" alt="AGIChainAI logo" width="36" height="36">
+        <span class="nav-logo-text">AGIChain<span class="logo-accent">AI</span></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navMenu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="/pages/project.html#about" class="nav-link">About</a></li>
+        <li><a href="ecosystem.html" class="nav-link">Ecosystem</a></li>
+        <li><a href="tokenomics.html" class="nav-link">Economics</a></li>
+        <li><a href="roadmap.html" class="nav-link">Roadmap</a></li>
+        <li><a href="whitepaper.html" class="nav-link">Whitepaper</a></li>
+        <li><a href="faq.html" class="nav-link">FAQ</a></li>
+        <li><a href="agi.html" class="nav-link">AGI Token</a></li>
+        <li><a href="/exchange/" class="nav-link">DEX</a></li>
+        <li><a href="/pages/project.html#contact" class="nav-link nav-link-cta">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-eyebrow">Guide</span>
+        <h1>Three checks to put in front of a <span class="gradient-text">trading bot</span></h1>
+      </div>
+    </section>
+
+    <section class="section">
+      <article class="container yz">
+<p><em>Disclosure: I run AGIChainAI, the service named in step 2 and at the end. This post was written with the help of AI. Steps 1 and 3 need nothing from us. Nothing here is advice to buy or sell.</em></p>
+<p>A trading bot rarely fails with an error message. It keeps running and does the wrong thing quickly: it sends the same order twice after a timeout, it buys a token that nobody can sell, or it shows a profit that is gone once you count the costs.</p>
+<p>Here are three small checks for that. They sit between your strategy and the function that sends orders. Python 3.8 or newer, no packages.</p>
+<h2>1. Ask before every order</h2>
+<p>The rule is simple: the bot may only send an order when a function says yes. That function knows four numbers which <strong>you</strong> choose, not the bot.</p>
+<pre><code class="language-python">import json, os, time
+
+LIMITS = {&quot;max_order&quot;: 50, &quot;max_open&quot;: 200, &quot;day_loss&quot;: 30}  # dollars
+FILE = &quot;guard.json&quot;
+
+def load():
+    if not os.path.exists(FILE):
+        return {&quot;day&quot;: &quot;&quot;, &quot;pnl&quot;: 0.0, &quot;open&quot;: 0.0, &quot;ids&quot;: []}
+    with open(FILE) as f:
+        return json.load(f)  # a damaged file raises, and no order goes out
+
+def save(s):
+    with open(FILE + &quot;.tmp&quot;, &quot;w&quot;) as f:
+        json.dump(s, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(FILE + &quot;.tmp&quot;, FILE)
+
+def may_buy(order_id, usd):
+    s, today = load(), time.strftime(&quot;%Y-%m-%d&quot;, time.gmtime())
+    if s[&quot;day&quot;] != today:
+        s[&quot;day&quot;], s[&quot;pnl&quot;] = today, 0.0
+    why = None
+    if not 0 &lt; usd &lt;= LIMITS[&quot;max_order&quot;]:
+        why = &quot;order size&quot;
+    elif order_id in s[&quot;ids&quot;]:
+        why = &quot;this order was already sent&quot;
+    elif s[&quot;open&quot;] + usd &gt; LIMITS[&quot;max_open&quot;]:
+        why = &quot;too much money in the market&quot;
+    elif s[&quot;pnl&quot;] &lt;= -LIMITS[&quot;day_loss&quot;]:
+        why = &quot;loss limit for today&quot;
+    if why is None:
+        s[&quot;ids&quot;] = (s[&quot;ids&quot;] + [order_id])[-5000:]
+        s[&quot;open&quot;] += usd
+    save(s)
+    return why is None, why
+
+def closed(cost_basis, result_after_costs):
+    s = load()
+    s[&quot;open&quot;] = max(0.0, s[&quot;open&quot;] - cost_basis)
+    s[&quot;pnl&quot;] += result_after_costs
+    save(s)
+</code></pre>
+<p>A few details matter more than they seem to:</p>
+<ul>
+<li><strong>The order id is written before the order goes out.</strong> If the exchange times out and your bot tries again with the same id, the second try is refused. Look up what happened to the first one instead.</li>
+<li><strong>A broken file means no.</strong> <code>load()</code> raises on damaged JSON. Do not catch that and start from zero, because zero means "no losses today".</li>
+<li><strong>It must be outside the strategy.</strong> A limit that the strategy can change is not a limit.</li>
+<li><strong>Selling is not checked.</strong> A loss limit that stops you from getting out makes things worse.</li>
+<li><code>not 0 &lt; usd &lt;= max</code> also refuses <code>nan</code>, which <code>usd &gt; max</code> would let through.</li>
+</ul>
+<p>This short version is for one process. If two bots share it, you need a lock around load and save.</p>
+<h2>2. Check that the token can be sold</h2>
+<p>Some tokens let you buy and then refuse the sale. A price feed will not show it, because the price looks fine.</p>
+<p>The reliable way is to simulate the whole trip on the current state of the chain: buy, move, sell. You can build that yourself with <code>eth_call</code> and a state override. If you prefer to ask someone, our swap endpoint for Base does the simulation and returns a quote. Asking is free and needs no key. If you send the transaction it returns, 0.5% of the swap is our fee.</p>
+<pre><code class="language-python">import json, urllib.request
+
+def can_be_sold(token, wallet, usd=&quot;20&quot;):
+    body = json.dumps({&quot;sell&quot;: &quot;USDC&quot;, &quot;buy&quot;: token, &quot;amount&quot;: usd, &quot;wallet&quot;: wallet}).encode()
+    req = urllib.request.Request(
+        &quot;https://agichainai-notary.aslanklc04.workers.dev/swap&quot;, data=body,
+        headers={&quot;content-type&quot;: &quot;application/json&quot;, &quot;user-agent&quot;: &quot;my-bot/1.0&quot;})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        a = json.load(r)
+    return a[&quot;decision&quot;] in (&quot;ALLOW&quot;, &quot;ALLOW_WITH_WARNING&quot;), a[&quot;decision&quot;], a[&quot;reason&quot;]
+</code></pre>
+<p>Treat an exception as no. Treat <code>FLAG</code> as no as well, since it means that the sale could not be verified. And a yes is only true for this moment: the owner of a token can often change its rules later.</p>
+<h2>3. Count what is left after costs</h2>
+<p>Say a bot trades $40 at a time and makes 20 round trips a day. If fee, spread and price movement together cost 0.5% each way, that is 40 cents per round trip and <strong>$8 a day</strong>. On $200 of capital the bot has to earn 4% a day before it makes its first cent.</p>
+<p>So record the costs with each trade and always print both numbers:</p>
+<pre><code class="language-python">def result(qty, buy_price, sell_price, costs):
+    before = qty * (sell_price - buy_price)
+    return {&quot;before_costs&quot;: round(before, 4), &quot;after_costs&quot;: round(before - sum(costs), 4)}
+
+print(result(0.0133, 3000, 3020, costs=[0.20, 0.20, 0.01, 0.01]))
+# {'before_costs': 0.266, 'after_costs': -0.154}
+</code></pre>
+<p>The trade in the example went the right way and still lost money. If you only log <code>before_costs</code>, you will never notice.</p>
+<p>One more thing: wait before you believe a result. With 20 or 30 trades, luck and skill look the same. I would want at least 100 closed trades, with costs, before I raise a limit.</p>
+<h2>Put together</h2>
+<pre><code class="language-python">ok, why = may_buy(&quot;2026-12-28-eth-17&quot;, 40)
+if ok:
+    ok, *why = can_be_sold(TOKEN, MY_WALLET)
+if ok:
+    send_order()      # your code
+else:
+    print(&quot;no order:&quot;, why)
+</code></pre>
+<p>If the second check says no, call <code>closed(40, 0)</code> so the reserved money is free again.</p>
+<h2>If you want more than this</h2>
+<p>I turned step 1 and step 3 into a tested program with a lock, partial fills, open losses, a pause after several losses in a row and a full report. It is called Bot Seatbelt, runs on your side and costs 5 USDC. It is on <a href="https://agichainai.com/pages/skills.html">our skills page</a>, next to the free skills. The code above is enough for a small bot, and you may use it as you like.</p>
+<p>None of this makes a bot profitable. It keeps a bad day from becoming a very bad one, and it tells you the truth about the good ones.</p>
+<p>See also: <a href="skills.html">skills for trading agents</a> and <a href="lost-sol.html">finding SOL locked in old token accounts</a>.</p>
+      </article>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p>© 2026 AGIChainAI. All rights reserved.</p>
+      <p>
+        <a href="privacy.html">Privacy</a> ·
+        <a href="terms.html">Terms</a> ·
+        <a href="../index.html">Home</a>
+      </p>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+  <script src="../script.js"></script>
+</body>
+</html>
