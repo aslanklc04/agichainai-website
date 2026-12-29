@@ -1032,8 +1032,8 @@ ol {
 }
 
 /* ---------- 18. Responsive ---------- */
-/* Menü uzadı: dar masaüstünde de açılır menü kullanılır. */
-@media (max-width: 1239px) {
+/* Kısa menü: yalnız dar ekranda açılır menü. */
+@media (max-width: 899px) {
   .nav-toggle {
     display: flex;
   }

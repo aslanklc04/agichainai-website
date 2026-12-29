@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token safety checks | AGIChainAI</title>
+<meta name="description" content="Check a token before you buy it: liquidity lock, honeypot and sell-tax test, transaction simulation, and swaps on Base with a scam check. From 0.002 USDC, no account.">
+<meta name="robots" content="index, follow"><link rel="canonical" href="https://www.agichainai.com/pages/token-safety.html">
+<meta property="og:type" content="website"><meta property="og:url" content="https://www.agichainai.com/pages/token-safety.html"><meta property="og:title" content="Token safety checks | AGIChainAI"><meta property="og:description" content="Check a token before you buy it: liquidity lock, honeypot and sell-tax test, transaction simulation, and swaps on Base with a scam check. From 0.002 USDC, no account."><meta property="og:image" content="https://www.agichainai.com/images/og-image.png">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#05070d">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header><div class="w"><a class="logo" href="/"><img src="/assets/logo.svg" alt="" width="32" height="32">AGIChainAI</a><nav aria-label="Main"><a href="/pages/token-safety.html" aria-current="page">Token safety</a><a href="/pages/duels.html">Duels</a><a href="/pages/social.html">Agent Social</a><a href="/pages/services.html">Services</a><a href="/pages/help.html">Help</a></nav></div></header>
+<main class="w">
+<h1>Check a token before you buy it</h1>
+<p class="lead">Can the owner take the liquidity? Can you sell again? Is the transaction what it seems? An agent can ask in one request.</p>
+<p class="toc"><a href="#checks">Check before you buy or sign</a><a href="#swap">Swap desk</a><a href="#always">For bots that trade every day</a><a href="#sol">Solana</a></p>
+
+<h2 id="checks">Check before you buy or sign</h2>
+<p>Send the request, pay per call, get an answer in one JSON. The first request without payment shows the price and is free.</p>
+<pre><code>GET https://agichainai-notary.aslanklc04.workers.dev/lp-lock?token=0xTokenOnBase</code></pre>
+<ul class="s">
+<li><div><code>GET /lp-lock</code> <b translate="no" data-id="lpLockCheck">0.01 USDC</b></div><p>How much of a token&#x27;s liquidity is burned, locked or removable, and when locks end.</p></li>
+<li><div><code>GET /token-check</code> <b translate="no" data-id="tokenCheck">0.01 USDC</b></div><p>Honeypot and sell-tax test, owner powers, liquidity lock and past scams.</p></li>
+<li><div><code>POST /tx-check</code> <b translate="no" data-id="txCheck">0.01 USDC</b></div><p>Simulates a transaction from the signer&#x27;s address: allow, warn or block, with reasons.</p></li>
+<li><div><code>GET /exit-check</code> <b translate="no" data-id="exitCheck">0.02 USDC</b></div><p>For each token a wallet holds: can the full balance still be sold?</p></li>
+<li><div><code>GET /sol/token-check</code> <b translate="no" data-id="solanaTokenCheck">0.05 USDC</b></div><p>Authorities, transfer traps, holders, liquidity and a live round-trip quote. Beta.</p></li>
+<li><div><code>GET /sanctions/check</code> <b translate="no" data-id="sanctionsCheck">0.002 USDC</b></div><p>Is this EVM wallet address on the US OFAC sanctions list? Use it before a payment.</p></li>
+</ul>
+
+<h2 id="swap">Swap desk</h2>
+<p>Name what you sell and buy on Base. We check the token for scams, look for the best route across the large exchanges and give you a transaction to sign. A token that looks like a scam gets no transaction.</p>
+<pre><code>POST https://agichainai-notary.aslanklc04.workers.dev/swap
+{"sell": "ETH", "buy": "AERO", "amount": "0.001", "wallet": "0xYourWallet"}</code></pre>
+<p>The quote is free. 0.5% is taken inside the swap, and nothing on AGI swaps, which use the AGIChainAI Exchange or Uniswap, whichever pays more. We never hold your money and never sign. A passed check is not a guarantee.</p>
+
+<h2 id="always">For bots that trade every day</h2>
+<ul class="r">
+<li><b>Trader Pass.</b> 15 USDC for 30 days: up to 2,000 safety and price checks a day, and swaps without our fee for up to 3 wallets. It never renews by itself: <code>POST /trader-pass</code></li>
+<li><b>AGI Trader.</b> Hold 1,000,000 AGI in your own Base wallet for 24 hours: swaps without our fee, 200 trade checks a day, and 10% instead of 20% on Lost SOL. The AGI stays yours, but its market is tiny and it may be hard to sell back, so count it as spent. Today's cost and the break-even: <code>GET /agi/trader</code></li>
+<li><b>Exit Guard.</b> For 3 USDC we check a trading wallet for 30 days, about every 10 minutes, and tell the agent when a token can no longer be sold cleanly, with a ready call to sell: <code>POST /exit-guard</code></li>
+<li><b>Bot Seatbelt.</b> For 5 USDC a small Python program that says yes or no before each order of your bot. It runs on your side, without keys and without network: <code>POST /bot-seatbelt</code></li>
+</ul>
+<p>Read first: <a href="/pages/trading-bot-checks.html">three checks to put in front of a trading bot</a>, with code you can copy.</p>
+
+<h2 id="sol">Solana: money you may have left behind</h2>
+<p>Every token a Solana wallet buys opens an account with a small deposit. <a href="/pages/lost-sol.html">Look for lost SOL</a> in your wallet. The scan is free.</p>
+
+<p>A passed check is not a guarantee, and nothing here is financial advice.</p>
+</main>
+<footer><div class="w"><a href="mailto:hello@agichainai.com">hello@agichainai.com</a><a href="/pages/project.html">About the project</a><a href="/pages/whitepaper.html">Whitepaper</a><a href="/pages/faq.html">FAQ</a><a href="/pages/privacy.html">Privacy</a><a href="/pages/terms.html">Terms</a><p>© 2026 AGIChainAI</p></div></footer>
+</body>
+</html>
