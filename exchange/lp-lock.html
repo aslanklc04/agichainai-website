@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AGIChainAI — Is this Base token's liquidity locked? Free check</title>
+<title>Is this Base token's liquidity locked? Free LP lock check | AGIChainAI</title>
+<link rel="canonical" href="https://agichainai.com/exchange/lp-lock.html">
 <meta name="description" content="Check whether a Base token's liquidity is burned, locked (UNCX, Team Finance, AGIChainAI) or removable. Free on-chain verdict and rug risk; full pool-by-pool report for $0.01 USDC over x402.">
 <meta property="og:title" content="Is this Base token's liquidity locked?">
 <meta property="og:description" content="Free on-chain LP lock verdict and rug risk for any Base token. Burned, locked (UNCX, Team Finance) or removable.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I check if a token's liquidity is locked on Base?", "acceptedAnswer": {"@type": "Answer", "text": "Paste the token's contract address above. The page finds its pools, looks up who holds the LP tokens, and tells you for free how much is burned or locked and whether the rest can still be pulled."}}, {"@type": "Question", "name": "What is the difference between burned and locked liquidity?", "acceptedAnswer": {"@type": "Answer", "text": "Burned LP tokens sit in an address nobody controls, so that liquidity cannot be taken out again. Locked LP tokens sit in a locker contract until a date. After that date the owner can take the liquidity out, so the date matters as much as the lock."}}, {"@type": "Question", "name": "The project says \"LP locked\". Is that enough?", "acceptedAnswer": {"@type": "Answer", "text": "No. Look at the share and the date. If only a small part is locked, the rest can still be pulled. If the lock ends next week, it protects you until next week."}}, {"@type": "Question", "name": "Does locked liquidity mean the token is safe?", "acceptedAnswer": {"@type": "Answer", "text": "No. The contract can still block selling, take a high tax or let the owner create new tokens. Check that you can sell before you buy."}}]}</script>
 <style>
   :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; --uyar:#f5d77a; }
   * { box-sizing:border-box; }
@@ -46,6 +48,17 @@
     <button id="kontrol" class="gizli">Get the full report for $0.01 USDC</button>
   </section>
   <section class="kart gizli" id="sonuc"></section>
+  <section class="kart" id="sorular">
+    <h2 style="font-size:16px;margin:0 0 4px">How do I check if a token's liquidity is locked on Base?</h2>
+    <p class="ince" style="margin:0">Paste the token's contract address above. The page finds its pools, looks up who holds the LP tokens, and tells you for free how much is burned or locked and whether the rest can still be pulled.</p>
+    <h2 style="font-size:16px;margin:18px 0 4px">What is the difference between burned and locked liquidity?</h2>
+    <p class="ince" style="margin:0">Burned LP tokens sit in an address nobody controls, so that liquidity cannot be taken out again. Locked LP tokens sit in a locker contract until a date. After that date the owner can take the liquidity out, so the date matters as much as the lock.</p>
+    <h2 style="font-size:16px;margin:18px 0 4px">The project says "LP locked". Is that enough?</h2>
+    <p class="ince" style="margin:0">No. Look at the share and the date. If only a small part is locked, the rest can still be pulled. If the lock ends next week, it protects you until next week.</p>
+    <h2 style="font-size:16px;margin:18px 0 4px">Does locked liquidity mean the token is safe?</h2>
+    <p class="ince" style="margin:0">No. The contract can still block selling, take a high tax or let the owner create new tokens. Check that you can sell before you buy.</p>
+    <p class="ince" style="margin:18px 0 0">For the sell test and tax check see <a href="../pages/token-safety.html">token safety checks</a>.</p>
+  </section>
   <p class="ince">Also on Telegram: <a href="https://t.me/AGIChainAI_LPCheck_bot" target="_blank" rel="noopener">@AGIChainAI_LPCheck_bot</a>. Send <code>/lpcheck 0x…</code>, or <code>/watch 0x…</code> to get a message before an LP lock unlocks or if liquidity is pulled (free, 30 days). Add it to your group.</p>
   <p class="ince"><a href="x402.html">Notarize with x402</a> · <a href="agents.html">For AI agents</a> · <a href="transparency.html">Transparency</a></p>
 </main>

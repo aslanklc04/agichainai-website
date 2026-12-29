@@ -2,7 +2,7 @@
 
 The official website of **AGIChainAI** — decentralized infrastructure for the AGI era.
 
-🌐 **Live site:** [www.agichainai.com](https://www.agichainai.com)
+🌐 **Live site:** [www.agichainai.com](https://agichainai.com)
 
 ## About
 
@@ -60,8 +60,8 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 
 ## Links
 
-- Website: https://www.agichainai.com
-- Whitepaper: https://www.agichainai.com/pages/whitepaper.html
+- Website: https://agichainai.com
+- Whitepaper: https://agichainai.com/pages/whitepaper.html
 - Contact: hello@agichainai.com
 
 ---
