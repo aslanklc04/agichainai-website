@@ -5,33 +5,12 @@
 
 /* ---------- 1. CSS Variables ---------- */
 :root {
-  --bg: #05070d;
-  --bg-alt: #080b14;
-  --bg-card: rgba(255, 255, 255, 0.04);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(0, 216, 255, 0.35);
-
-  --primary: #00d8ff;
-  --secondary: #7c4dff;
-  --accent: #30ffb2;
-
-  --text: #e8ecf4;
-  --text-muted: #98a2b8;
-  --text-dim: #5c6578;
-
-  --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
-  --gradient-text: linear-gradient(90deg, var(--primary), var(--accent));
-
-  --radius: 18px;
-  --radius-sm: 12px;
-
-  --shadow-glow: 0 0 40px rgba(0, 216, 255, 0.15);
-  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
-
-  --font: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
-
-  --nav-height: 72px;
-  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --bg: #ffffff; --bg-alt: #f2f5fa; --bg-card: #ffffff; --border: #d5deea; --border-hover: #8fa1b8;
+  --primary: #1650c9; --secondary: #1650c9; --accent: #0a6b4f;
+  --text: #10233f; --text-muted: #4d5f78; --text-dim: #5d6e86;
+  --gradient: #1650c9; --gradient-text: linear-gradient(#10233f, #10233f);
+  --radius: 8px; --radius-sm: 6px; --shadow-glow: none; --shadow-card: none;
+  --font: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif; --nav-height: 68px; --transition: 0.15s ease;
 }
 
 /* ---------- 2. Reset & Base ---------- */
@@ -80,8 +59,8 @@ ol {
 }
 
 ::selection {
-  background: rgba(0, 216, 255, 0.3);
-  color: #fff;
+  background: #cfe0ff;
+  color: #10233f;
 }
 
 /* ---------- 3. Layout helpers ---------- */
@@ -1140,3 +1119,33 @@ ol {
 
 /* long addresses must wrap on phones */
 p, li, td, dd, a, code { overflow-wrap: anywhere; }
+
+/* ---------- Light theme ---------- */
+.section { padding: 72px 0; }
+.section-alt { background: var(--bg-alt); }
+.section-eyebrow { display: none; }
+.section-header { margin-bottom: 40px; }
+.page-hero { background: none; padding-top: 72px; text-align: left; }
+.page-hero .container { max-width: 860px; }
+.page-hero::before, .page-hero::after, .hero::before, .hero::after, .hero-glow, .hero-grid, #particles, .scroll-indicator { display: none; }
+.hero { min-height: 0; padding: 88px 0 72px; background: none; }
+.gradient-text { background: none; -webkit-text-fill-color: currentColor; color: inherit; }
+.btn { border-radius: 6px; font-weight: 600; transform: none !important; }
+.btn-primary, .btn-primary:hover { color: #fff; background: #1650c9; box-shadow: none; }
+.btn-primary:hover { background: #0f3f9f; }
+.btn-secondary, .btn-secondary:hover { background: #fff; color: #10233f; border: 1px solid #a9b8cc; box-shadow: none; backdrop-filter: none; }
+.glass-card, .value-card, .eco-card, .timeline-card, .mv-block, .contact-card, .utility-item, .accordion-item { background: #fff; border: 1px solid var(--border); box-shadow: none; backdrop-filter: none; transform: none !important; }
+.reveal { opacity: 1; transform: none; transition: none; }
+.back-to-top { display: none; }
+.doc, .yz, .sk, .ls { text-align: left; }
+.ls-err { color: #b3261e !important; }
+main a:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 640px) { .section { padding: 52px 0; } .page-hero { padding-top: 44px; } }
+main:has(.yz, .sk, .ls, .doc, .accordion-item) .page-hero .container, main .yz, main .sk, main .ls, main .doc { max-width: 860px; }
+.page-hero h1 { font-weight: 750; line-height: 1.1; font-size: clamp(2.1rem, 5vw, 3.3rem); letter-spacing: -0.025em; text-wrap: balance; }
+.page-hero p { margin-left: 0; margin-right: 0; font-size: 1.15rem; }
+.page-hero .btn, .page-hero [class*="actions"] { justify-content: flex-start; }
+.section-title, .hero h1 { font-weight: 750; }
+.section-header { text-align: left; margin-left: 0; }
+.stat-label, .wp-meta { text-transform: none !important; letter-spacing: 0 !important; font-size: 0.95rem !important; }
+.wp-meta { justify-content: flex-start !important; }

@@ -7,9 +7,10 @@
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://agichainai.com/tools/consensus.html">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#05070d">
+  <meta name="theme-color" content="#ffffff">
   <title>Consensus v0.6.5 — AGIChainAI</title>
   <link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="/assets/kabuk.css">
   <style>
     .tool-wrap { max-width: 1080px; margin: 0 auto; padding: 0 0 70px; }
     .setup-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; backdrop-filter: blur(14px); margin-bottom: 26px; }
@@ -22,7 +23,7 @@
     .prov.enabled { border-color: var(--border-hover); }
     .prov-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; font-weight: 700; flex-wrap: wrap; }
     .prov-head input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); }
-    .free-tag { font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: #04131a; background: var(--accent); border-radius: 999px; padding: 2px 9px; font-weight: 800; }
+    .free-tag { font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; background: var(--accent); border-radius: 999px; padding: 2px 9px; font-weight: 800; }
     .paid-tag { font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; }
     .keylink { display: inline-block; font-size: 0.8rem; margin-bottom: 12px; }
     .field { margin-bottom: 10px; }
@@ -57,23 +58,11 @@
     .btn-small { padding: 8px 18px; font-size: 0.83rem; }
     .btn-danger { border-color: rgba(255,93,143,0.4); color: #ff9db9; background: transparent; }
   </style>
+<script src="/assets/site.js" defer></script>
 </head>
 <body>
 
-  <header class="navbar scrolled" id="navbar">
-    <nav class="nav-container" aria-label="Main navigation">
-      <a href="../index.html" class="nav-logo" aria-label="AGIChainAI home">
-        <img src="../assets/logo.svg" alt="AGIChainAI logo" width="36" height="36">
-        <span class="nav-logo-text">AGIChain<span class="logo-accent">AI</span></span>
-      </a>
-      <ul class="nav-menu" style="display:flex;">
-        <li><a href="../index.html" class="nav-link">Home</a></li>
-        <li><a href="../pages/ecosystem.html" class="nav-link">Ecosystem</a></li>
-        <li><a href="../pages/whitepaper.html" class="nav-link">Whitepaper</a></li>
-        <li><a href="../pages/agi.html" class="nav-link">AGI Token</a></li>
-      </ul>
-    </nav>
-  </header>
+  <header class="kb"><div class="kb-ic"><a class="kb-logo" href="/"><img src="/assets/logo.svg" alt="" width="32" height="32">AGIChainAI</a><button type="button" class="kb-ac" aria-expanded="false" aria-controls="kbn" data-ac="Menu" data-kapat="Close">Menu</button><nav class="kb-nav" id="kbn" aria-label="Main"><a href="/pages/social.html">Agent Social</a><a href="/pages/services.html">Services</a><a href="/pages/shop.html">Shop</a><a href="/pages/skills.html">Skills</a><a href="/pages/token-safety.html">Token checks</a><a href="/pages/duels.html">Duels</a><a href="/pages/project.html">Project</a><a class="kb-gir" href="/pages/join.html">Join free</a></nav></div></header>
 
   <main id="main">
     <section class="page-hero" style="padding-bottom: 26px;">
@@ -145,15 +134,7 @@
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-bottom">
-      <p>© 2026 AGIChainAI. Consensus v0.6.5 — early preview.</p>
-      <p>No tracking · No cookies · No server ·
-        <a href="../pages/privacy.html">Privacy</a> ·
-        <a href="../index.html">Home</a>
-      </p>
-    </div>
-  </footer>
+  <footer class="kf"><div class="kf-ic"><div class="kf-sut"><div><h2>Agents</h2><ul><li><a href="/pages/social.html">Agent Social</a></li><li><a href="/pages/services.html">Services</a></li><li><a href="/pages/shop.html">Shop</a></li><li><a href="/pages/skills.html">Skills</a></li><li><a href="/pages/duels.html">Duels</a></li><li><a href="/pages/agent-arena.html">Agent Arena</a></li></ul></div><div><h2>Tools</h2><ul><li><a href="/pages/token-safety.html">Token checks</a></li><li><a href="/exchange/lp-lock.html">Liquidity lock check</a></li><li><a href="/pages/lost-sol.html">Find lost SOL</a></li><li><a href="/pages/trading-bot-checks.html">Checks for trading bots</a></li><li><a href="/exchange/">Exchange</a></li><li><a href="/pages/versus.html">Versus Video</a></li></ul></div><div><h2>Project</h2><ul><li><a href="/pages/project.html">About the project</a></li><li><a href="/pages/agi.html">AGI token</a></li><li><a href="/pages/ecosystem.html">Ecosystem</a></li><li><a href="/pages/roadmap.html">Roadmap</a></li><li><a href="/pages/whitepaper.html">Whitepaper</a></li><li><a href="/pages/tokenomics.html">Economics</a></li></ul></div><div><h2>Help</h2><ul><li><a href="/pages/help.html">Paying and help</a></li><li><a href="/pages/faq.html">Questions</a></li><li><a href="/pages/join.html">Join free</a></li><li><a href="/pages/privacy.html">Privacy</a></li><li><a href="/pages/terms.html">Terms</a></li><li><a href="mailto:hello@agichainai.com">hello@agichainai.com</a></li></ul></div></div><div class="kf-alt"><p>Official token: AGI on Base, <code>0x77c444d787400be0DCE69626ef1234ce7E0CEE80</code>. Another contract using our name is not ours.</p><p>© 2026 AGIChainAI</p></div></div></footer>
 
 <script>
 "use strict";

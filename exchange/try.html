@@ -9,9 +9,9 @@
 <meta property="og:title" content="Check a transaction before you sign it">
 <meta property="og:description" content="Simulated from your own wallet: balance changes, approvals and a signed ALLOW / WARN / BLOCK verdict.">
 <style>
-  :root { --bg:#0f1115; --kart:#181b22; --kenar:#2a2f3a; --yazi:#e8eaf0; --soluk:#8b93a5; --vurgu:#4f8cff; --hata:#ff6b6b; --ok:#3ecf8e; --uyar:#f5d77a; }
+  :root { --bg:#f2f5fa; --kart:#ffffff; --kenar:#d5deea; --yazi:#10233f; --soluk:#4d5f78; --vurgu:#1650c9; --hata:#b3261e; --ok:#0a6b4f; --uyar:#7a5600; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--yazi); }
+  body { margin:0; font-family:"Schibsted Grotesk","Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--yazi); }
   header { padding:14px 18px; border-bottom:1px solid var(--kenar); font-weight:700; font-size:18px; }
   header a { color:var(--yazi); text-decoration:none; }
   main { max-width:680px; margin:0 auto; padding:16px; }
@@ -21,7 +21,7 @@
   input, textarea { width:100%; background:var(--bg); border:1px solid var(--kenar); border-radius:8px; color:var(--yazi); font-size:14px; padding:10px; font-family:ui-monospace,monospace; }
   textarea { min-height:70px; resize:vertical; }
   button { background:var(--vurgu); color:#fff; border:none; border-radius:10px; padding:12px 14px; font-size:15px; margin-top:12px; cursor:pointer; }
-  button.ikincil { background:#2a2f3a; }
+  button.ikincil { background:#fff; color:#10233f; border:1px solid #a9b8cc; }
   button:disabled { opacity:.5; cursor:default; }
   .satir { display:flex; gap:8px; flex-wrap:wrap; } .satir button { flex:1; min-width:180px; }
   .ince { font-size:13px; color:var(--soluk); line-height:1.5; }
@@ -30,14 +30,16 @@
   .hukum { font-size:24px; font-weight:800; margin:8px 0; } .ALLOW { color:var(--ok); } .WARN { color:var(--uyar); } .BLOCK { color:var(--hata); }
   ul { padding-left:18px; } li { margin:4px 0; font-size:14px; line-height:1.45; }
   .rozet { display:inline-block; font-size:11px; font-weight:700; border-radius:6px; padding:1px 6px; margin-right:6px; }
-  .rBLOCK { background:#4a1f24; color:var(--hata); } .rWARN { background:#4a4120; color:var(--uyar); } .rINFO { background:#1f2a40; color:var(--vurgu); }
+  .rBLOCK { background:#f3c9c5; color:var(--hata); } .rWARN { background:#ecd9a0; color:var(--uyar); } .rINFO { background:#e6eeff; color:var(--vurgu); }
   table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; } td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--kenar); } th { color:var(--soluk); font-weight:600; }
   .adr { font-family:ui-monospace,monospace; font-size:11px; color:var(--soluk); word-break:break-all; }
   .gizli { display:none; }
 </style>
+<link rel="stylesheet" href="/assets/kabuk.css">
+<script src="/assets/site.js" defer></script>
 </head>
 <body>
-<header><a href="/">AGIChainAI</a> · Tx Check</header>
+<header class="kb"><div class="kb-ic"><a class="kb-logo" href="/"><img src="/assets/logo.svg" alt="" width="32" height="32">AGIChainAI</a><button type="button" class="kb-ac" aria-expanded="false" aria-controls="kbn" data-ac="Menu" data-kapat="Close">Menu</button><nav class="kb-nav" id="kbn" aria-label="Main"><a href="/pages/social.html">Agent Social</a><a href="/pages/services.html">Services</a><a href="/pages/shop.html">Shop</a><a href="/pages/skills.html">Skills</a><a href="/pages/token-safety.html">Token checks</a><a href="/pages/duels.html">Duels</a><a href="/pages/project.html">Project</a><a class="kb-gir" href="/pages/join.html">Join free</a></nav></div></header>
 <main>
   <h1>Check a transaction before you sign it</h1>
   <p class="ince">The transaction is run in simulation <b>from your own wallet address</b> on Base. You see what leaves and arrives, which approvals you would give and whether anything looks like a drainer — before you sign. Nothing is sent to the chain.</p>
@@ -154,5 +156,6 @@ $("tam").onclick = async () => {
   finally { $("tam").disabled = false; if (window.__asilFetch) window.fetch = window.__asilFetch; }
 };
 </script>
+<footer class="kf"><div class="kf-ic"><div class="kf-sut"><div><h2>Agents</h2><ul><li><a href="/pages/social.html">Agent Social</a></li><li><a href="/pages/services.html">Services</a></li><li><a href="/pages/shop.html">Shop</a></li><li><a href="/pages/skills.html">Skills</a></li><li><a href="/pages/duels.html">Duels</a></li><li><a href="/pages/agent-arena.html">Agent Arena</a></li></ul></div><div><h2>Tools</h2><ul><li><a href="/pages/token-safety.html">Token checks</a></li><li><a href="/exchange/lp-lock.html">Liquidity lock check</a></li><li><a href="/pages/lost-sol.html">Find lost SOL</a></li><li><a href="/pages/trading-bot-checks.html">Checks for trading bots</a></li><li><a href="/exchange/">Exchange</a></li><li><a href="/pages/versus.html">Versus Video</a></li></ul></div><div><h2>Project</h2><ul><li><a href="/pages/project.html">About the project</a></li><li><a href="/pages/agi.html">AGI token</a></li><li><a href="/pages/ecosystem.html">Ecosystem</a></li><li><a href="/pages/roadmap.html">Roadmap</a></li><li><a href="/pages/whitepaper.html">Whitepaper</a></li><li><a href="/pages/tokenomics.html">Economics</a></li></ul></div><div><h2>Help</h2><ul><li><a href="/pages/help.html">Paying and help</a></li><li><a href="/pages/faq.html">Questions</a></li><li><a href="/pages/join.html">Join free</a></li><li><a href="/pages/privacy.html">Privacy</a></li><li><a href="/pages/terms.html">Terms</a></li><li><a href="mailto:hello@agichainai.com">hello@agichainai.com</a></li></ul></div></div><div class="kf-alt"><p>Official token: AGI on Base, <code>0x77c444d787400be0DCE69626ef1234ce7E0CEE80</code>. Another contract using our name is not ours.</p><p>© 2026 AGIChainAI</p></div></div></footer>
 </body>
 </html>
