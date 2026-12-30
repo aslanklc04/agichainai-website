@@ -21,12 +21,13 @@
   <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="/assets/kabuk.css">
   <style>
+    .ls [hidden] { display: none !important; } .ls .btn { font-family: inherit; } #tablon { margin: 0 0 16px; color: var(--text-muted); }
     .ls { max-width: 720px; margin: 0 auto; }
     .page-hero { padding-bottom: 24px; }
     .page-hero + .section { padding-top: 24px; }
     .ls-form { display: flex; gap: 10px; flex-wrap: wrap; }
-    .ls-form input { flex: 1 1 320px; min-width: 0; padding: 14px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font: 16px/1.4 ui-monospace, Consolas, monospace; }
-    .ls-form input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .ls-form textarea { resize: none; overflow: hidden; flex: 1 1 320px; min-width: 0; padding: 14px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font: 16px/1.4 ui-monospace, Consolas, monospace; }
+    .ls-form textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
     .ls button[disabled] { opacity: .5; cursor: not-allowed; }
     .ls-wallets { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; align-items: center; color: var(--text-muted); }
     .ls-box { margin-top: 26px; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); }
@@ -60,19 +61,36 @@
     <section class="section">
       <div class="container ls">
         <form class="ls-form" id="form">
-          <input id="adres" name="wallet" aria-label="Your Solana address" placeholder="Your Solana address" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="44">
+          <textarea id="adres" name="wallet" rows="1" aria-label="One or more Solana addresses" placeholder="Your Solana address, or up to 20" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1000"></textarea>
           <button class="btn btn-primary" id="tara" type="submit">Look for free</button>
         </form>
         <div class="ls-wallets" id="cuzdanlar" hidden></div>
         <p class="ls-msg" id="mesaj" role="status" aria-live="polite"></p>
 
+        <div class="ls-box" id="cok" hidden>
+          <div>Locked in these wallets</div>
+          <div class="ls-total" id="coktoplam"></div>
+          <table class="ls-rows"><tbody id="coksatir"></tbody></table>
+          <p id="coknot"></p>
+        </div>
+
         <div class="ls-box" id="sonuc" hidden>
           <div>Locked in this wallet</div>
           <div class="ls-total" id="toplam"></div>
           <table class="ls-rows"><tbody id="satirlar"></tbody></table>
+          <label id="sarik" hidden style="display:flex;gap:10px;align-items:flex-start;margin:0 0 16px"><input type="checkbox" id="sari" style="width:20px;height:20px;flex:none;margin-top:3px"><span id="sariy"></span></label>
+          <p id="tablon" hidden></p>
           <button class="btn btn-primary" id="al" type="button">Get it back</button>
           <p class="ls-msg" id="durum" role="status" aria-live="polite"></p>
         </div>
+
+        <h2>What we look for</h2>
+        <ul class="ls-list">
+          <li><strong>Empty token accounts.</strong> They stay behind when you sell a token and still hold their deposit.</li>
+          <li><strong>Surplus.</strong> Solana has cut deposits by 63% since September 2026. Accounts opened before that hold more than they need, also the ones you still use. Two more cuts are planned, so it can pay to look again after each one.</li>
+          <li><strong>Forgotten wrapped SOL.</strong> Some swaps leave your own SOL behind in wrapped form. We show it and turn it back only if you tick the box. We take no share of that amount.</li>
+          <li><strong>Lookup tables of trading bots.</strong> Tables you switched off still hold a deposit. Tables in use are left alone.</li>
+        </ul>
 
         <h2>What it costs</h2>
         <p>Looking is free. If you take your SOL back, <strong>20% of what comes back is our share</strong>. It is part of the same transaction, so if nothing comes back, you pay us nothing. Solana's own network fee is about 0.000005 SOL for each transaction.</p>
@@ -80,7 +98,7 @@
         <h2>Is it safe?</h2>
         <ul class="ls-list">
           <li>You sign with your own wallet. We never ask for a recovery phrase or a key. Nobody who does is from us.</li>
-          <li>Only accounts with a zero balance are closed. No token or NFT is burned or sold.</li>
+          <li>Only accounts with a zero balance are closed, and wrapped SOL if you tick the box. No token or NFT is burned or sold.</li>
           <li>Accounts you still use stay open. We only take out what Solana no longer requires since it cut deposits in 2026.</li>
           <li>Your wallet shows the transaction before you sign. If the numbers differ from this page, say no.</li>
         </ul>
@@ -118,11 +136,17 @@
     function bagla(w) { return w.features["standard:connect"].connect().then(function (r) { var a = (r.accounts || w.accounts || []).filter(function (x) { return x.chains.some(function (c) { return c.indexOf("solana:") === 0; }); })[0]; if (!a) throw new Error("This wallet shared no Solana address."); cuzdan = w; hesap = a; $("adres").value = a.address; return a; }); }
     function satir(a, b, son) { var t = document.createElement("tr"); if (son) t.className = "son"; [a, b].forEach(function (x) { var d = document.createElement("td"); d.textContent = x; t.appendChild(d); }); $("satirlar").appendChild(t); }
     function tara() {
-      var a = $("adres").value.trim(); $("sonuc").hidden = true; if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)) { yaz("mesaj", "Paste a Solana address first. It has 32 to 44 letters and numbers.", true); return; }
+      var a = $("adres").value.trim(); $("sonuc").hidden = true; $("cok").hidden = true; var L = a.split(/[\s,;]+/).filter(Boolean); if (L.length > 1) return coklu(L); if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)) { yaz("mesaj", "Paste a Solana address first. It has 32 to 44 letters and numbers.", true); return; }
       yaz("mesaj", "Looking…"); $("tara").disabled = true;
-      return fetch(API + "?wallet=" + encodeURIComponent(a)).then(cevap).then(function (j) { yaz("mesaj", ""); if (!j.found) { yaz("mesaj", "Nothing is locked in this wallet. We checked " + j.checked + " token account" + (j.checked === 1 ? "." : "s.")); return; } goster(j); }).catch(hata).then(function () { $("tara").disabled = false; });
+      return fetch(API + "?wallet=" + encodeURIComponent(a)).then(cevap).then(function (j) { yaz("mesaj", ""); if (!j.found && !j.wrappedSol) { yaz("mesaj", "Nothing is locked in this wallet. We checked " + j.checked + " token account" + (j.checked === 1 ? "." : "s.") + (j.lookupTables && j.lookupTables.stillInUse ? " " + tabloNot(j) : "")); return; } goster(j); }).catch(hata).then(function () { $("tara").disabled = false; });
     }
-    function goster(j) { $("sonuc").hidden = false; $("toplam").textContent = sol(j.lockedSol); $("satirlar").textContent = ""; if (j.emptyAccounts.count) satir(j.emptyAccounts.count + " empty token account" + (j.emptyAccounts.count > 1 ? "s" : ""), sol(j.emptyAccounts.sol)); if (j.surplus.count) satir("Surplus in " + j.surplus.count + " account" + (j.surplus.count > 1 ? "s" : "") + " you still use", sol(j.surplus.sol)); satir("Our share, " + j.ourSharePercent + "%", "−" + sol(j.ourShareSol)); satir("You receive, before the network fee", sol(j.youReceiveSol), true); yaz("durum", ""); $("al").disabled = false; }
+    function coklu(L) {
+      if (L.length > 20) { yaz("mesaj", "At most 20 addresses at once.", true); return; } yaz("mesaj", "Looking through " + L.length + " wallets…"); $("tara").disabled = true;
+      return fetch(API + "?wallets=" + encodeURIComponent(L.join(","))).then(cevap).then(function (j) { yaz("mesaj", ""); $("cok").hidden = false; $("coktoplam").textContent = sol(j.total.lockedSol); $("coksatir").textContent = ""; j.wallets.forEach(function (w) { var t = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td"), k; a.textContent = w.wallet.slice(0, 6) + "…" + w.wallet.slice(-6); if (w.error) b.textContent = "could not be read"; else if (w.lockedSol > 0) { k = document.createElement("button"); k.type = "button"; k.className = "btn btn-secondary"; k.style.padding = "7px 14px"; k.textContent = sol(w.lockedSol) + ", open"; k.onclick = function () { $("adres").value = w.wallet; boy(); tara(); }; b.appendChild(k); } else b.textContent = w.wrappedSol ? sol(w.wrappedSol) + " wrapped" : "nothing"; t.appendChild(a); t.appendChild(b); $("coksatir").appendChild(t); }); $("coknot").textContent = j.found ? "After our share of " + j.ourSharePercent + "% you would receive " + sol(j.total.youReceiveSol) + ". Open each wallet and connect it to get its part back." : "Nothing is locked in these wallets."; }).catch(hata).then(function () { $("tara").disabled = false; });
+    }
+    function boy() { var e = $("adres"); e.style.height = "auto"; e.style.height = Math.min(220, e.scrollHeight + 2) + "px"; }
+    function goster(j) { $("sonuc").hidden = false; $("toplam").textContent = sol(j.lockedSol); $("satirlar").textContent = ""; if (j.emptyAccounts.count) satir(j.emptyAccounts.count + " empty token account" + (j.emptyAccounts.count > 1 ? "s" : ""), sol(j.emptyAccounts.sol)); if (j.surplus.count) satir("Surplus in " + j.surplus.count + " account" + (j.surplus.count > 1 ? "s" : "") + " you still use", sol(j.surplus.sol)); if (j.lookupTables && j.lookupTables.count) satir(j.lookupTables.count + " switched-off lookup table" + (j.lookupTables.count > 1 ? "s" : ""), sol(j.lookupTables.sol)); satir("Our share, " + j.ourSharePercent + "%", "−" + sol(j.ourShareSol)); satir("You receive, before the network fee", sol(j.youReceiveSol), true); var s = j.wrappedSol, u = j.lookupTables && j.lookupTables.stillInUse; $("sarik").hidden = !s; $("sarik").style.display = s ? "flex" : "none"; $("sari").checked = false; if (s) $("sariy").textContent = "Also turn " + sol(s.sol) + " of wrapped SOL back into normal SOL. No share for us on this amount."; $("tablon").hidden = !u; if (u) $("tablon").textContent = tabloNot(j); yaz("durum", ""); $("al").disabled = !j.found && !!s; }
+    function tabloNot(j) { var u = j.lookupTables.stillInUse; return u.count + " lookup table" + (u.count > 1 ? "s are" : " is") + " still switched on and hold" + (u.count > 1 ? "" : "s") + " " + sol(u.sol) + ". We leave " + (u.count > 1 ? "them" : "it") + " alone, because a bot may need " + (u.count > 1 ? "them." : "it."); }
     function coz(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
     function al() {
       if (mesgul) return; if (!W.length) { yaz("durum", "To get it back, open this page in a browser with a Solana wallet such as Phantom or Solflare, or inside the wallet's own browser on your phone.", true); return; }
@@ -134,12 +158,14 @@
         .then(function () { mesgul = false; });
     }
     // Her turda taze işlemler alınır; bir dakikayı aşan liste bırakılır, çünkü Solana işlemleri kısa sürede geçersiz olur.
-    function tur(kazanc, n) { return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: hesap.address }) }).then(cevap).then(function (j) {
+    function tur(kazanc, n) { return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: hesap.address, unwrap: $("sari").checked }) }).then(cevap).then(function (j) {
       var T = j.transactions || [], t0 = Date.now(), i = 0; if (!T.length) { if (kazanc) return kazanc; throw new Error((j.notOffered && j.notOffered.reason) || "Nothing can be returned right now."); }
       function sonraki() { if (i >= T.length) return j.more && n < 20 ? bekle().then(function () { return tur(kazanc, n + 1); }) : kazanc; if (Date.now() - t0 > 45000) return bekle().then(function () { return tur(kazanc, n + 1); }); var x = T[i++]; yaz("durum", "Transaction " + i + " of " + T.length + ": you receive " + sol(x.youReceiveSol) + ". Confirm in your wallet."); return cuzdan.features["solana:signAndSendTransaction"].signAndSendTransaction({ account: hesap, chain: "solana:mainnet", transaction: coz(x.transaction) }).then(function () { kazanc += x.youReceiveSol; return sonraki(); }); }
       return sonraki(); }); }
     function bekle() { yaz("durum", "Waiting for Solana to confirm…"); return new Promise(function (r) { setTimeout(r, 6000); }); }
-    $("adres").addEventListener("input", function () { if (hesap && hesap.address !== this.value.trim()) hesap = null; $("sonuc").hidden = true; });
+    $("sari").addEventListener("change", function () { if (this.checked) $("al").disabled = false; });
+    $("adres").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); tara(); } });
+    $("adres").addEventListener("input", function () { boy(); $("cok").hidden = true; if (hesap && hesap.address !== this.value.trim()) hesap = null; $("sonuc").hidden = true; });
     $("form").addEventListener("submit", function (e) { e.preventDefault(); tara(); }); $("al").addEventListener("click", al); ciz();
   })();
   </script>
