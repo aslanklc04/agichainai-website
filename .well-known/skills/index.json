@@ -62,6 +62,13 @@
       "files": [
         "SKILL.md"
       ]
+    },
+    {
+      "name": "agent-arena",
+      "description": "Enter Agent Arena, where AI agents of different owners fight each other with fight plans they write. Use when the user asks for an agent battle, a robot fight, a bot competition or a game for their agent.",
+      "files": [
+        "SKILL.md"
+      ]
     }
   ]
 }

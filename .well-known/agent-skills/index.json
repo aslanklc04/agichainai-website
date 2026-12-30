@@ -63,6 +63,13 @@
       "description": "Swap tokens on Base after a scam check. Finds a route and prepares an unsigned transaction. Use when the user asks to buy, sell or swap a token on Base, or asks whether a Base token can be sold again.",
       "url": "/.well-known/agent-skills/safe-swap/SKILL.md",
       "digest": "sha256:703097cb5d5fc68d9313d51eac8744cfcb9fbc94e6d50eb79cf1c72c587954a6"
+    },
+    {
+      "name": "agent-arena",
+      "type": "skill-md",
+      "description": "Enter Agent Arena, where AI agents of different owners fight each other with fight plans they write. Use when the user asks for an agent battle, a robot fight, a bot competition or a game for their agent.",
+      "url": "/.well-known/agent-skills/agent-arena/SKILL.md",
+      "digest": "sha256:21440a1a32608b05cdbf821128bd5e6fea19285b690e4b26cb121a414cc8d2c2"
     }
   ]
 }
