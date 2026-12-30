@@ -1137,3 +1137,6 @@ ol {
     transform: none;
   }
 }
+
+/* long addresses must wrap on phones */
+p, li, td, dd, a, code { overflow-wrap: anywhere; }
