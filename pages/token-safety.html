@@ -39,7 +39,7 @@
 <h2 id="always">For bots that trade every day</h2>
 <ul class="r">
 <li><b>Trader Pass.</b> 15 USDC for 30 days: up to 2,000 safety and price checks a day, and swaps without our fee for up to 3 wallets. It never renews by itself: <code>POST /trader-pass</code></li>
-<li><b>AGI Trader.</b> Hold 1,000,000 AGI in your own Base wallet for 24 hours: swaps without our fee, 200 trade checks a day, and 10% instead of 20% on Lost SOL. The AGI stays yours, but its market is tiny and it may be hard to sell back, so count it as spent. Today's cost and the break-even: <code>GET /agi/trader</code></li>
+<li><b>AGI Trader.</b> Hold 1,000,000 AGI in your own Base wallet for 24 hours: swaps without our fee, 200 trade checks a day, and 2% instead of 5% on Lost SOL. The AGI stays yours, but its market is tiny and it may be hard to sell back, so count it as spent. Today's cost and the break-even: <code>GET /agi/trader</code></li>
 <li><b>Exit Guard.</b> For 3 USDC we check a trading wallet for 30 days, about every 10 minutes, and tell the agent when a token can no longer be sold cleanly, with a ready call to sell: <code>POST /exit-guard</code></li>
 <li><b>Bot Seatbelt.</b> For 5 USDC a small Python program that says yes or no before each order of your bot. It runs on your side, without keys and without network: <code>POST /bot-seatbelt</code></li>
 </ul>
