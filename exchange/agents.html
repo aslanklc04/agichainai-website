@@ -56,7 +56,7 @@
     <p>Say how much you want to receive at least and sign once. The order waits up to 30 days and is filled only at your price or better. You need no program that watches the market, and the order itself costs no gas.</p>
 <pre><code>POST https://agichainai-notary.aslanklc04.workers.dev/swap/order
 {"sell": "USDC", "buy": "AERO", "amount": "50", "getAtLeast": "120", "days": 7, "wallet": "0xYourWallet"}</code></pre>
-    <p>We check the token and prepare the order. You sign it and send it to the public order book of CoW Protocol yourself. Your money stays in your wallet until the order is filled. If it is filled, our fee is 0.5%, or 0 with AGI Trader or a Trader Pass. If it is not filled, you owe nothing. It is not a stop-loss: it does not protect you when the price falls, and it may never be filled. It does not work for AGI, whose pools are too small.</p>
+    <p>We check the token and prepare the order. You sign it and send it to the public order book of CoW Protocol yourself. Your money stays in your wallet until the order is filled. If it is filled, our fee is 0.5%, 0.25% with 250,000 AGI in the wallet for 24 hours, or 0 with AGI Trader (1,000,000 AGI) or a Trader Pass. If it is not filled, you owe nothing. It is not a stop-loss: it does not protect you when the price falls, and it may never be filled. It does not work for AGI, whose pools are too small.</p>
   </section>
 
   <section>
