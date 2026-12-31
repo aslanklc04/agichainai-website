@@ -49,6 +49,7 @@
   <b>AGIChainAI <span style="color:var(--vurgu)">Exchange</span></b>
   <button id="baglan">Connect wallet</button>
 </header>
+<nav aria-label="Exchange" style="max-width:560px;margin:0 auto;padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:15px"><a href="/" style="color:var(--vurgu);padding:7px 0;font-weight:600">Home</a><a href="#swap" style="color:var(--vurgu);padding:7px 0;font-weight:600">Swap</a><a href="#liquidity" style="color:var(--vurgu);padding:7px 0;font-weight:600">Liquidity</a><a href="tasks.html" style="color:var(--vurgu);padding:7px 0;font-weight:600">Earn AGI</a><a href="vote.html" style="color:var(--vurgu);padding:7px 0;font-weight:600">Vote</a><a href="convert.html" style="color:var(--vurgu);padding:7px 0;font-weight:600">Buy AGI</a><a href="directory.html" style="color:var(--vurgu);padding:7px 0;font-weight:600">Agent stakes</a><a href="transparency.html" style="color:var(--vurgu);padding:7px 0;font-weight:600">Transparency</a></nav>
 
 <div class="bant">⚠️ <b>Live on Base mainnet</b> — real funds. Trade at your own risk.</div>
 <main>
@@ -583,6 +584,8 @@
   $("e-m1").addEventListener("input", ekleOran);
   $("e-m2").addEventListener("input", () => { $("e-btn").disabled = !($("e-m1").value && $("e-m2").value); });
   for (const id of ["e-a", "e-b"]) $(id).addEventListener("change", yenile);
+  const hashSekme = () => { const k = { "#liquidity": "ekle", "#remove": "cek", "#swap": "takas" }[location.hash]; if (k) { document.querySelector('[data-sekme="' + k + '"]').click(); document.querySelector(".sekmeler").scrollIntoView({ block: "center" }); } };
+  addEventListener("hashchange", hashSekme); setTimeout(hashSekme, 0);
   $("e-btn").addEventListener("click", likiditeEkle);
   for (const id of ["c-a", "c-b"]) $(id).addEventListener("change", cekBilgi);
   $("c-yuzde").addEventListener("input", () => { $("c-yuzde-y").textContent = $("c-yuzde").value + "%"; });
