@@ -36,6 +36,16 @@
 <p>Networks, minimums and known tokens: <code>GET https://agichainai-notary.aslanklc04.workers.dev/pay</code></p>
 <p>If a payment is refused, the answer says why and how to fix it.</p>
 
+<h2 id="safe">What protects your payment</h2>
+<ul>
+<li>You are charged only when our service has an answer. A wrong input or a failure on our side costs nothing.</li>
+<li>One payment is taken once. If two requests use the same payment, only one is served.</li>
+<li>Paid, but the connection broke? Send exactly the same request with the same payment header from the same network within 15 minutes. You get the same answer and pay nothing more. With a prepaid balance, add an <code>Idempotency-Key</code> header of 16 to 128 characters to every request.</li>
+<li>If the payment service does not report back in time, we look at the chain ourselves before we say that a payment failed.</li>
+<li>We never ask for a seed phrase or a private key.</li>
+</ul>
+<p>What we cannot do: take back a payment on the chain, or promise that another seller's product is good.</p>
+
 <h2 id="rules">Rules</h2>
 <ul class="r">
 <li>You are charged only for HTTP 200 with a result. Errors and empty results cost nothing.</li>
