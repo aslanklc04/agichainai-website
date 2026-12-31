@@ -16,3 +16,4 @@
 .js .kb.kb-acik{max-height:100vh;overflow-y:auto}.kf{margin-top:64px}.kf-sut{grid-template-columns:repeat(2,1fr)}.kf-ic{padding:44px 20px 32px}}
 @media print{.kb,.kf{position:static}.kb-nav,.kb-ac{display:none}}
 header.kb{display:block;padding:0;font-size:16px}.kb .kb-ac{margin-top:0;margin-bottom:0;font-weight:600;width:auto}.kf h2::before,.kf h2::after{content:none}
+.kb-logo{white-space:nowrap;flex:none}
