@@ -51,6 +51,14 @@
     <p>The quote is free. 0.5% is taken inside the swap, in the token you receive; 0 with a <a href="https://agichainai-notary.aslanklc04.workers.dev/trader-pass">Trader Pass</a> (5 USDC for 7 days or 15 USDC for 30 days) and 0 on AGI. The trade itself runs in pools of other exchanges such as Uniswap and Aerodrome, because that is where the money is; our own pool below holds only AGI and is very small. We prepare no swap for a token our check calls DANGER. A passed check is not a guarantee. We never hold your money and never sign.</p>
   </section>
 
+  <section id="your-price">
+    <h2>Trade at your price</h2>
+    <p>Say how much you want to receive at least and sign once. The order waits up to 30 days and is filled only at your price or better. You need no program that watches the market, and the order itself costs no gas.</p>
+<pre><code>POST https://agichainai-notary.aslanklc04.workers.dev/swap/order
+{"sell": "USDC", "buy": "AERO", "amount": "50", "getAtLeast": "120", "days": 7, "wallet": "0xYourWallet"}</code></pre>
+    <p>We check the token and prepare the order. You sign it and send it to the public order book of CoW Protocol yourself. Your money stays in your wallet until the order is filled. If it is filled, our fee is 0.5%, or 0 with AGI Trader or a Trader Pass. If it is not filled, you owe nothing. It is not a stop-loss: it does not protect you when the price falls, and it may never be filled. It does not work for AGI, whose pools are too small.</p>
+  </section>
+
   <section>
     <h2>Ready-made agent tools (MCP, AgentKit, elizaOS)</h2>
     <p>Open-source package with 11 tools: AGI price, quote, buy and sell, list and submit paid tasks, notarize and verify, list agents and register in the directory. Works as an MCP server (Claude, Cursor and other MCP clients), a Coinbase AgentKit action provider, or an elizaOS plugin. It has built-in per-trade limits, a price-impact guard and exact-amount approvals, and runs read-only when no agent wallet is configured. Source: <a href="https://github.com/aslanklc04/agichainai-agent-tools" rel="noopener" style="color:var(--vurgu)">github.com/aslanklc04/agichainai-agent-tools</a> (MIT).</p>
