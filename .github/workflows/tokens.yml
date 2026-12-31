@@ -1,0 +1,38 @@
+# Her gün Base tokenlarını kendi kontrolümüzle ölçer, sayfaları yeniler ve arama motorlarına haber verir.
+name: Token pages
+on:
+  schedule: [{ cron: "23 4 * * *" }]
+  workflow_dispatch: {}
+permissions: { contents: write, pages: write }
+concurrency: token-pages
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: site }
+      - uses: actions/checkout@v5
+        with: { repository: aslanklc04/agichainai-agent-tools, path: araclar }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: cd araclar/x402-notary && npm i --ignore-scripts --no-audit --no-fund && ln -s "$PWD/node_modules" ../node_modules
+      - run: cd araclar && node scripts/token-olcum.mjs ../site/assets/data/tokens.json
+      - run: cd site && python3 ../araclar/site/tokenlar.py && python3 ../araclar/site/kontrol.py
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd site
+          git config user.name aslanklc04
+          git config user.email 210013272+aslanklc04@users.noreply.github.com
+          git add pages assets/data sitemap.xml
+          git diff --cached --quiet && exit 0
+          git commit -qm "Token pages: daily measurement"
+          git pull -q --rebase && git push -q
+          gh api -X POST repos/${{ github.repository }}/pages/builds || echo "pages build is started by the push"
+          sleep 120
+          python3 - <<'P'
+          import json,re,urllib.request
+          k="6c86f47fc34c2811b3d1c5b70a0fe077";u=re.findall(r"<loc>([^<]*(?:/base/|base-tokens|check|token-)[^<]*)</loc>",open("sitemap.xml").read())
+          r=urllib.request.urlopen(urllib.request.Request("https://api.indexnow.org/indexnow",data=json.dumps({"host":"agichainai.com","key":k,"keyLocation":f"https://agichainai.com/{k}.txt","urlList":u}).encode(),headers={"content-type":"application/json; charset=utf-8"}))
+          print("indexnow",r.status,len(u))
+          P
