@@ -89,6 +89,7 @@ Paths are on https://agichainai-notary.aslanklc04.workers.dev
 - GET /token-check (0.01 USDC): Honeypot and sell-tax test, owner powers, liquidity lock and past scams.
 - GET /quick/token-check (0.001 USDC): The verdict and risk codes only.
 - GET /sol/token-check (0.05 USDC): Authorities, transfer traps, holders, liquidity and a live round-trip quote. Beta.
+- GET /token-card (0.02 USDC): Report card for a Base token: grade A to F, one sentence, the reasons and a signed card to share.
 - GET /lp-lock (0.01 USDC): How much of a token's liquidity is burned, locked or removable, and when locks end.
 - GET /exit-check (0.02 USDC): For each token a wallet holds: can the full balance still be sold?
 - POST /exit-guard (3 USDC): A webhook when a holding can no longer be sold cleanly.
