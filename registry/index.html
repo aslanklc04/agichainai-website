@@ -39,9 +39,11 @@ details { margin-top:6px; } summary { cursor:pointer; color:var(--accent); }
 .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; } @media (max-width:640px) { .grid { grid-template-columns:1fr; } }
 #wallet { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 </style>
+<!--filmek--><link rel="stylesheet" href="/assets/film.css"><script src="/assets/film.js" defer></script><!--/filmek-->
 </head>
 <body>
 <main>
+<!--film--><div class="film serit"><video muted loop playsinline preload="none" width="1280" height="560" poster="/assets/film/kontrol.jpg" data-film="/assets/film/kontrol.mp4" aria-label="A robot examines a coin while a ring of light scans it"></video><button type="button" data-dur="Pause" data-oyna="Play" aria-label="Pause" hidden></button></div><!--/film-->
   <h1>Scam Registry on Base</h1>
   <p class="muted">Report an address that took funds from victims. The report locks a bond in AGI and points to the victims' transactions. If nobody challenges it within the challenge window, AGIChainAI Tx Check blocks transactions that send funds to it. Contract <span id="registryAddr"></span>.</p>
   <div class="risk small">

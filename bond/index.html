@@ -31,10 +31,12 @@
   #durum { min-height:20px; font-size:14px; margin-top:10px; word-break:break-word; }
   code { font-size:12px; }
 </style>
+<!--filmek--><link rel="stylesheet" href="/assets/film.css"><script src="/assets/film.js" defer></script><!--/filmek-->
 </head>
 <body>
 <header><b>AGIChainAI <span style="color:var(--vurgu)">VerdictBond</span></b><button id="baglan" class="ikincil" style="margin:0">Connect wallet</button></header>
 <main>
+<!--film--><div class="film serit"><video muted loop playsinline preload="none" width="1280" height="560" poster="/assets/film/kontrol.jpg" data-film="/assets/film/kontrol.mp4" aria-label="A robot examines a coin while a ring of light scans it"></video><button type="button" data-dur="Pause" data-oyna="Play" aria-label="Pause" hidden></button></div><!--/film-->
   <h1>Claim when a verdict was wrong</h1>
   <p class="alt">Every paid AGIChainAI check (Tx Check, Token Check, Exit Check…) returns a receipt signed by the service wallet. If that verdict proves wrong, you can open a claim here, on-chain, within 7 days. An arbiter reviews each claim and pays from the VerdictBond pool or rejects it with a public reason.</p>
   <div class="bant" id="deger">Claims are paid in AGI from an on-chain pool. AGI has thin liquidity, so the dollar value shown below is an estimate from the AGIChainAI pool price and may not be realisable. This is a goodwill guarantee on our verdicts, not insurance.</div>
