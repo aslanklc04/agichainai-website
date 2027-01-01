@@ -291,6 +291,18 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
+  <url>
+    <loc>https://agichainai.com/pages/film-studyosu.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://agichainai.com/pages/film-studio.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
   <url><loc>https://agichainai.com/pages/tr.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://agichainai.com/pages/versus-business.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://agichainai.com/pages/versus-isletme.html</loc><lastmod>2026-12-30</lastmod></url>
